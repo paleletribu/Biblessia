@@ -240,7 +240,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <div id="trStatus" class="hidden"><span class="spin"></span><span id="trTxt"></span><button id="trFerma">Annulla</button></div>
     <div id="sortRow"><label for="sortSel">Ordina per</label><select id="sortSel"><option value="added">Caricamento</option><option value="title">Titolo</option><option value="author">Autore</option><option value="year">Anno</option></select><button class="btn2" id="sortDir" aria-label="Inverti ordine"></button></div>
     <div id="grid"></div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 31</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 32</footer>
   </div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
   <input type="file" id="fileDir" webkitdirectory multiple hidden>
@@ -1980,7 +1980,7 @@ function salvaProgresso(p, bib, io) {
   });
 }
 `;
-const ELENCO_URL='https://script.google.com/macros/s/AKfycbxFxRAqclbPLzFHti6H9Qy08sGKyd5aGW7EysBmFJ-E1dtSMCCPSQW2S-ryOGoLIFklqQ/exec';
+const ELENCO_URL='https://script.google.com/macros/s/AKfycbzMwaCcMf0mxYn-QSQugUIj6GGr3hWFakQFK0gqvA4lkyweCWO0MrBU7epRTpowhbNFCw/exec';
 const MIA={k:'mia',url:'',token:'',l:'',list:[],v:8,last:0,nome:'',ruolo:''};
 let LIBS=[];try{LIBS=JSON.parse(localStorage.getItem('biblessia.libs')||'[]');}catch(e){}
 let D=MIA;try{const k=localStorage.getItem('biblessia.lib');D=LIBS.find(x=>x.k===k&&x.stato!=='attesa')||MIA;}catch(e){}
