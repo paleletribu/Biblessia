@@ -1,16 +1,27 @@
 // L'app funziona anche senza rete; con la rete prende sempre l'ultima versione.
 const C='biblessia-app-1',BASE=['./','manifest.webmanifest','icona-192.png'];
+// Queste due intestazioni permettono alle voci di usare più processori insieme.
+const iso=r=>{
+  if(!r||!r.ok||r.type==='opaque') return r;
+  const h=new Headers(r.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','credentialless');
+  return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h});
+};
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(BASE)));self.skipWaiting();});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/motore/enit/')) return;
-  if(u.pathname.includes('/motore/')){   // motore di traduzione: una volta scaricato resta
-    e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(e.request,y));}return x;})));
+  const u=new URL(e.request.url),p=u.pathname;
+  if(e.request.method!=='GET'||u.origin!==location.origin) return;
+  if(p.includes('/motore/enit/')||/\/voci\/(supertonic|piper|kokoro|prova)\//.test(p)) return;   // file grandi: li conserva l'app
+  if(p.includes('/motore/')){   // motori di traduzione e di voce: una volta scaricati restano
+    const nuovo=/voce-worker/.test(p);
+    e.respondWith(caches.match(e.request).then(r=>{
+      const rete=()=>fetch(e.request).then(x=>{if(x.ok){const y=x.clone();caches.open(C).then(c=>c.put(e.request,y));}return x;});
+      return nuovo?rete().catch(()=>r):(r||rete());
+    }).then(iso));
     return;
   }
   e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{
     if(r.ok){const y=r.clone();caches.open(C).then(c=>c.put(e.request,y));}
     return r;
-  }).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./'))));
+  }).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./'))).then(iso));
 });
