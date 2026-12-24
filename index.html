@@ -79,6 +79,10 @@ select{width:100%;height:42px;border-radius:10px;border:1px solid var(--bd);back
 .vrow .vn{flex:1;min-width:0;font-size:15px}
 .vrow .vl{font-size:12px;color:var(--mut);font-weight:400}
 .vrow .ck{width:20px;text-align:center}
+.vgr{font-weight:700;font-size:15px;margin:18px 0 2px}
+.vgr small{display:block;font-weight:400;font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
+.vrow .btn2{flex:none}
+#voiceDl{position:sticky;top:0;z-index:2;background:var(--acc);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600;margin:6px 0}
 .toci{padding:12px 8px;border-bottom:1px solid var(--bd);font-size:15px;cursor:pointer}
 .toci.on{color:var(--acc);font-weight:700}
 /* tutorial */
@@ -236,7 +240,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <div id="trStatus" class="hidden"><span class="spin"></span><span id="trTxt"></span><button id="trFerma">Annulla</button></div>
     <div id="sortRow"><label for="sortSel">Ordina per</label><select id="sortSel"><option value="added">Caricamento</option><option value="title">Titolo</option><option value="author">Autore</option><option value="year">Anno</option></select><button class="btn2" id="sortDir" aria-label="Inverti ordine"></button></div>
     <div id="grid"></div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 29</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 30</footer>
   </div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
   <input type="file" id="fileDir" webkitdirectory multiple hidden>
@@ -329,8 +333,9 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="sheetVoice" class="sheet hidden">
   <h2 id="vTitle">Scegli la voce</h2>
   <div class="row2"><div class="seg"><button data-vf="book">Lingua del libro</button><button data-vf="all">Tutte le lingue</button></div></div>
+  <div id="voiceDl" class="hidden"></div>
   <div id="voiceList"></div>
-  <div id="voiceHelp" style="font-size:13px;color:var(--mut);margin-top:12px;line-height:1.45">Tocca una voce per sceglierla e ascoltarne un'anteprima. La scelta vale per questo libro e viene ricordata ogni volta che lo riapri; i libri nuovi partono con l'ultima voce usata. Le voci disponibili sono quelle installate sul telefono: per averne altre, in Android vai in Impostazioni › Sintesi vocale (Google) › Installa dati vocali, poi riapri l'app.</div>
+  <div id="voiceHelp" style="font-size:13px;color:var(--mut);margin-top:12px;line-height:1.45">"Ascolta" fa sentire la voce senza scaricare niente. Toccando il nome la scegli: le voci di Biblessia si scaricano una volta sola, meglio con il Wi-Fi, poi funzionano anche senza rete e sono gratuite. La scelta vale per questo libro; i libri nuovi partono con l'ultima voce usata. Altre voci del telefono: Impostazioni › Sintesi vocale (Google) › Installa dati vocali.</div>
 </div>
 
 <div id="sheetClip" class="sheet hidden">
@@ -3020,7 +3025,7 @@ function splitSentences(text){
   const res=[];
   for(let s of out){
     while(s.length>260){
-      let k=s.lastIndexOf(' ',240);if(k<80) k=240;
+      let k=Math.max(...[...',;:—–'].map(x=>s.lastIndexOf(x+' ',240)))+1;if(k<80) k=s.lastIndexOf(' ',240);if(k<80) k=240;
       res.push(s.slice(0,k));s=s.slice(k);
     }
     if(s.trim()) res.push(s);
@@ -3047,6 +3052,7 @@ function bookLang(){return((cur&&cur.lang)||'it').slice(0,2).toLowerCase();}
 function vLang(v){return v.lang.toLowerCase().replace('_','-');}
 function curVoiceLabel(){
   const w=voiceId();
+  const nv=nvDi(w);if(nv) return nv.nome;
   const v=w&&('speechSynthesis' in window)&&speechSynthesis.getVoices().find(x=>x.voiceURI===w);
   return v?v.name:'Automatica';
 }
@@ -3054,24 +3060,27 @@ function renderVoices(){
   $('#voiceCur').textContent=curVoiceLabel();
   document.querySelectorAll('[data-vf]').forEach(x=>x.classList.toggle('on',x.dataset.vf===voiceFilter));
   const box=$('#voiceList');
-  if(!('speechSynthesis' in window)){box.innerHTML='<div class="empty" style="margin:20px 0">Questo browser non ha la lettura vocale.</div>';return;}
-  const all=speechSynthesis.getVoices(),L=bookLang();
+  const all=('speechSynthesis' in window)?speechSynthesis.getVoices():[],L=bookLang();
   const isBook=v=>vLang(v).startsWith(L);
   let list=voiceFilter==='book'?all.filter(isBook):all.slice();
   list.sort((a,b)=>(isBook(b)-isBook(a))||vLang(a).localeCompare(vLang(b))||a.name.localeCompare(b.name));
   const w=voiceId();
   let html=`<div class="vrow${!w?' on':''}" data-v=""><span class="ck">${!w?'✓':''}</span><span class="vn">Automatica<br><span class="vl">sceglie da sola in base alla lingua del libro</span></span></div>`;
+  html+=nvElenco(w,L)+'<div class="vgr">Voci del telefono<small>già presenti, niente da scaricare</small></div>';
   html+=list.map(v=>`<div class="vrow${w===v.voiceURI?' on':''}" data-v="${esc(v.voiceURI)}"><span class="ck">${w===v.voiceURI?'✓':''}</span><span class="vn">${esc(v.name)}<br><span class="vl">${esc(v.lang)}${v.localService?' · sul telefono':' · online'}</span></span></div>`).join('');
   if(!list.length) html+=`<div class="empty" style="margin:16px 0">${all.length?'Nessuna voce per questa lingua: tocca "Tutte le lingue".':'Nessuna voce trovata (se il telefono le sta ancora caricando, riprova tra qualche secondo).'}</div>`;
   box.innerHTML=html;
 }
 function openVoices(){
-  voiceFilter=('speechSynthesis' in window&&speechSynthesis.getVoices().some(v=>vLang(v).startsWith(bookLang())))?'book':'all';
+  nvGuarda();
+  voiceFilter=('speechSynthesis' in window&&speechSynthesis.getVoices().some(v=>vLang(v).startsWith(bookLang())))||bookLang()==='it'?'book':'all';
   closeSheets();
   $('#vTitle').textContent=cur?'Voce per questo libro':'Scegli la voce';
   renderVoices();openSheet('#sheetVoice');
 }
 function previewVoice(v){
+  if(!('speechSynthesis' in window)) return;
+  nvZitta();
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(SAMPLE[(v?v.lang:bookLang()).slice(0,2).toLowerCase()]||SAMPLE.en);
@@ -3080,13 +3089,17 @@ function previewVoice(v){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-$('#voiceList').addEventListener('click',e=>{
+$('#voiceList').addEventListener('click',async e=>{
+  const pr=e.target.closest('[data-prova]');if(pr){nvProva(pr.dataset.prova);return;}
+  const tg=e.target.closest('[data-togli]');if(tg){nvTogli(tg.dataset.togli);return;}
   const r=e.target.closest('.vrow');if(!r) return;
-  const val=r.dataset.v;
+  const val=r.dataset.v,nv=nvDi(val);
+  if(nv&&!await nvScarica(nv.fam)) return;
   S.voice=val;saveS();
   if(cur){cur.meta.voice=val||'auto';rq(store('books','readwrite').put(cur.meta)).catch(()=>{});}
   renderVoices();
   if(tts.playing) restartTTS();
+  else if(nv) nvProva(val);
   else previewVoice(pickVoice());
 });
 $('#sheetVoice').addEventListener('click',e=>{
@@ -3121,6 +3134,8 @@ function speak(){
   highlight(tts.bi);
   const ss=b.sent||(b.sent=splitSentences(b.text));
   if(tts.si>=ss.length){tts.bi++;tts.si=0;speak();return;}
+  if(nvDi(voiceId())){nvParla();return;}
+  if(!('speechSynthesis' in window)){pauseTTS();toast('Qui manca la voce del telefono: scegli una voce di Biblessia');openVoices();return;}
   const u=new SpeechSynthesisUtterance(ss[tts.si]);
   const v=pickVoice();
   if(v) u.voice=v;
@@ -3142,29 +3157,29 @@ function inView(el){
   return r.bottom>c.top&&r.top<c.bottom;
 }
 function setPlayIcon(){$('#btnPlay').innerHTML=tts.playing?ICON_PAUSE:ICON_PLAY;}
+function zittoTel(){try{speechSynthesis.cancel();}catch(e){}}
 function restartTTS(){
-  tts.token++;
-  speechSynthesis.cancel();
+  tts.token++;nvZitta();
+  zittoTel();
   setTimeout(()=>{if(tts.playing) speak();},90);
 }
 function toggleTTS(){
   if(!cur) return;
-  if(!('speechSynthesis' in window)){toast('Questo browser non ha la lettura vocale');return;}
   if(tts.playing){pauseTTS();return;}
   const el=cur.els[tts.bi];
   if(!(el&&inView(el))){tts.bi=cur.idx;tts.si=0;}
   tts.playing=true;tts.err=0;
-  setPlayIcon();lockOn();
-  speechSynthesis.cancel();
+  setPlayIcon();lockOn();nvSblocca();
+  zittoTel();
   setTimeout(()=>{if(tts.playing) speak();},90);
 }
 function pauseTTS(){
-  tts.playing=false;tts.token++;
+  tts.playing=false;tts.token++;nvZitta();
   try{speechSynthesis.cancel();}catch(e){}
   lockOff();setPlayIcon();
 }
 function stopTTS(){
-  pauseTTS();
+  pauseTTS();nvVuota();
   if(hlEl){hlEl.classList.remove('reading');hlEl=null;}
 }
 function jumpTo(i){
@@ -3183,13 +3198,192 @@ function setRate(dir){
   let k=RATES.reduce((bi,r,j)=>Math.abs(r-S.rate)<Math.abs(RATES[bi]-S.rate)?j:bi,0);
   k=Math.max(0,Math.min(RATES.length-1,k+dir));
   S.rate=RATES[k];saveS();applyS();
-  if(tts.playing) restartTTS();
+  if(nvDi(voiceId())) nvVel(); else if(tts.playing) restartTTS();
 }
 $('#btnPlay').onclick=toggleTTS;
 $('#btnPrev').onclick=()=>skip(-1);
 $('#btnNext').onclick=()=>skip(1);
 $('#rateDn').onclick=()=>setRate(-1);
 $('#rateUp').onclick=()=>setRate(1);
+
+/* ---------- voci di Biblessia: Supertonic, Piper e Kokoro, tutte sul dispositivo (voci/) ---------- */
+const NVF={
+  super:{tipo:'supertonic',tit:'Le più espressive',nota:'dieci voci, 141 MB in tutto; leggono anche altre lingue. Vanno bene su un telefono recente',peso:144999107,dir:'supertonic/',lingue:'it en es fr de pt pl nl ro cs el hu ru uk tr',
+    file:{dp:'duration_predictor.onnx',te:'text_encoder.onnx',ve:'vector_estimator.onnx',vo:'vocoder.onnx'},json:['tts.json','unicode_indexer.json',...['F1','F2','F3','F4','F5','M1','M2','M3','M4','M5'].map(x=>x+'.json')],
+    conf:j=>({tts:j['tts.json'],indice:j['unicode_indexer.json'],voci:Object.fromEntries(Object.keys(j).filter(k=>/^[FM]\d/.test(k)).map(k=>[k.slice(0,2),j[k]]))}),
+    voci:[['F1','Donna 1'],['F2','Donna 2'],['F3','Donna 3'],['F4','Donna 4'],['F5','Donna 5'],['M1','Uomo 1'],['M2','Uomo 2'],['M3','Uomo 3'],['M4','Uomo 4'],['M5','Uomo 5']]},
+  paola:{tipo:'piper',tit:'Naturale e veloce',nota:'60 MB; adatta anche a telefoni meno potenti',peso:63226000,dir:'piper/',lingue:'it',file:{modello:'paola.onnx'},json:['paola.json'],conf:j=>j['paola.json'],voci:[['paola','Paola']]},
+  riccardo:{tipo:'piper',tit:'La più leggera',nota:'27 MB; più meccanica, per dispositivi lenti',peso:28135000,dir:'piper/',lingue:'it',file:{modello:'riccardo.onnx'},json:['riccardo.json'],conf:j=>j['riccardo.json'],voci:[['riccardo','Riccardo']]},
+  kokoro:{tipo:'kokoro',tit:'Kokoro',nota:'89 MB; bella ma lenta: può fermarsi a preparare le frasi',peso:93410000,dir:'kokoro/',lingue:'it en',file:{modello:'model.onnx',if_sara:'if_sara.bin',im_nicola:'im_nicola.bin'},json:['tokenizer.json'],conf:j=>({vocab:j['tokenizer.json'].model.vocab}),voci:[['if_sara','Sara'],['im_nicola','Nicola']]}
+};
+const NV={w:null,n:0,pend:{},fam:null,pronto:null,clip:new Map(),libro:'',attesa:null,aud:null,url:null,rit:0,gira:false,giro:0,ci:{},giu:null,errori:0};
+const VOCI_C='biblessia-voci-1';
+function nvDi(id){
+  const m=/^bib:(\w+):(\w+)$/.exec(id||'');if(!m||!NVF[m[1]]) return null;
+  const v=NVF[m[1]].voci.find(x=>x[0]===m[2]);return v?{fam:m[1],voce:m[2],nome:v[1]}:null;
+}
+const nvUrl=f=>new URL('voci/'+f,location.href).href;
+const nvFile=k=>{const F=NVF[k];return [...Object.values(F.file),...F.json].map(x=>F.dir+x);};
+async function nvGuarda(){
+  let c;try{c=await caches.open(VOCI_C);}catch(e){return;}
+  for(const k in NVF){let ok=true;for(const f of nvFile(k)) if(!await c.match(nvUrl(f))){ok=false;break;}NV.ci[k]=ok;}
+  renderVoices();
+}
+function nvElenco(w,L){
+  let h='';
+  for(const k in NVF){
+    const F=NVF[k];if(voiceFilter==='book'&&!F.lingue.split(' ').includes(L)) continue;
+    h+=`<div class="vgr">${F.tit}<small>${F.nota}</small></div>`;
+    h+=F.voci.map(([v,n])=>{const id='bib:'+k+':'+v,on=w===id;return `<div class="vrow${on?' on':''}" data-v="${id}"><span class="ck">${on?'✓':''}</span><span class="vn">${n}<br><span class="vl">${NV.ci[k]?'pronta, anche senza rete':'da scaricare'}</span></span><button class="btn2" data-prova="${id}">Ascolta</button></div>`;}).join('');
+    if(NV.ci[k]) h+=`<div style="text-align:right;margin-top:6px"><button class="btn2" data-togli="${k}">Togli ${F.voci.length>1?'queste voci':'questa voce'} dal dispositivo</button></div>`;
+  }
+  return h;
+}
+function nvAud(){
+  if(!NV.aud){NV.aud=new Audio();NV.aud.preload='auto';}
+  return NV.aud;
+}
+const NV_MUTO='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+function nvSblocca(){   // il primo suono deve partire dal tocco, altrimenti il telefono blocca quelli dopo
+  if(!nvDi(voiceId())) return;
+  const a=nvAud();a.onended=a.onerror=null;a.src=NV_MUTO;a.play().catch(()=>{});
+}
+function nvZitta(){NV.attesa=null;if(NV.aud){NV.aud.onended=NV.aud.onerror=null;NV.aud.pause();}}
+function nvVuota(){NV.clip.clear();NV.giro++;NV.libro='';}
+function nvProva(id){
+  const v=nvDi(id);if(!v) return;
+  if(tts.playing) pauseTTS();
+  zittoTel();nvZitta();const a=nvAud();a.src=nvUrl('prova/'+v.fam+'-'+v.voce+'.mp3');a.playbackRate=1;
+  a.play().catch(()=>toast('Per sentire la prova serve la rete'));
+}
+async function nvLeggi(f,cb){
+  const u=nvUrl(f);let c=null,r=null;
+  try{c=await caches.open(VOCI_C);r=await c.match(u);}catch(e){}
+  if(r) return r;
+  const x=await fetch(u);if(!x.ok) throw new Error('la voce non si scarica ('+x.status+')');
+  const rd=x.body.getReader(),ps=[];
+  for(;;){const {done,value}=await rd.read();if(done) break;ps.push(value);cb&&cb(value.length);}
+  const bl=new Blob(ps);
+  if(c) try{await c.put(u,new Response(bl));}catch(e){throw new Error('non c’è abbastanza spazio sul dispositivo');}
+  return new Response(bl);
+}
+function nvScarica(k){
+  if(NV.ci[k]) return Promise.resolve(true);
+  if(NV.giu){toast('Sto già scaricando una voce: aspetta che finisca');return Promise.resolve(false);}
+  const d=$('#voiceDl');let n=0;
+  const di=()=>{d.textContent='Scarico la voce… '+Math.min(100,Math.round(n/NVF[k].peso*100))+'%';};
+  d.classList.remove('hidden');di();
+  return NV.giu=(async()=>{
+    try{
+      try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+      for(const f of nvFile(k)) await nvLeggi(f,x=>{n+=x;di();});
+      NV.ci[k]=true;return true;
+    }catch(e){toast('Scaricamento interrotto: '+(e.message==='Failed to fetch'?'manca la rete':e.message)+'. Tocca di nuovo per riprendere.');return false;}
+    finally{NV.giu=null;d.classList.add('hidden');renderVoices();}
+  })();
+}
+async function nvTogli(k){
+  try{const c=await caches.open(VOCI_C);for(const f of nvFile(k)) await c.delete(nvUrl(f));}catch(e){}
+  NV.ci[k]=false;
+  if(NV.fam===k) nvSpegni();
+  if((nvDi(S.voice)||{}).fam===k){S.voice='';saveS();}
+  if(cur&&(nvDi(cur.meta.voice)||{}).fam===k){if(tts.playing) pauseTTS();cur.meta.voice='auto';rq(store('books','readwrite').put(cur.meta)).catch(()=>{});}
+  renderVoices();toast('Voce tolta dal dispositivo');
+}
+function nvSpegni(er){
+  if(NV.w) NV.w.terminate();NV.w=null;NV.pronto=null;NV.fam=null;NV.rit=0;
+  const p=NV.pend;NV.pend={};for(const i in p) p[i][1](er||new Error('voce cambiata'));
+}
+function nvChiama(m,tr){return new Promise((a,b)=>{const id=++NV.n;NV.pend[id]=[a,b];NV.w.postMessage({id,...m},tr||[]);});}
+function nvPronta(k){
+  if(NV.fam===k&&NV.pronto) return NV.pronto;
+  nvSpegni();NV.fam=k;const F=NVF[k];
+  const mio=NV.pronto=(async()=>{
+    if(typeof WebAssembly==='undefined') throw new Error('questo dispositivo è troppo vecchio');
+    const file={},j={};
+    for(const n in F.file) file[n]=await (await nvLeggi(F.dir+F.file[n])).arrayBuffer();
+    for(const n of F.json) j[n]=await (await nvLeggi(F.dir+n)).json();
+    if(NV.pronto!==mio) throw new Error('voce cambiata');
+    const w=NV.w=new Worker('voci/motore/voce-worker.js');
+    w.onmessage=({data:d})=>{const q=NV.pend[d.id];if(!q) return;delete NV.pend[d.id];d.error?q[1](new Error(d.error)):q[0](d);};
+    w.onerror=e=>{if(NV.w===w) nvSpegni(new Error(e.message||'la voce si è fermata'));};
+    await nvChiama({a:'carica',tipo:F.tipo,file,conf:F.conf(j)},Object.values(file));
+  })();
+  mio.catch(()=>{if(NV.pronto===mio) nvSpegni();});
+  return mio;
+}
+/* frasi pronte in anticipo, così la lettura non si interrompe */
+function nvDopo(bi,si){
+  for(let b=cur.blocks[bi];b;b=cur.blocks[++bi],si=0){
+    if(!speakable(b)) continue;
+    const ss=b.sent||(b.sent=splitSentences(b.text));
+    if(si<ss.length) return {bi,si,k:bi+':'+si,t:ss[si],fine:si===ss.length-1};
+  }
+  return null;
+}
+function nvScorta(){   // secondi pronti da adesso; .manca è la prima frase da preparare
+  let s=0,p=nvDopo(tts.bi,tts.si);
+  while(p&&NV.clip.has(p.k)){s+=NV.clip.get(p.k).sec;p=nvDopo(p.bi,p.si+1);}
+  return {s:s/S.rate,manca:p};
+}
+function nvLibro(){return cur?[cur.meta&&cur.meta.id,cur.ch,voiceId()].join('|'):'';}
+function nvBlob(pcm,hz,pausa){
+  const n=pcm.length+Math.round(hz*pausa),d=new DataView(new ArrayBuffer(44+n*2)),s=(o,t)=>{for(let i=0;i<t.length;i++) d.setUint8(o+i,t.charCodeAt(i));};
+  s(0,'RIFF');d.setUint32(4,36+n*2,true);s(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+  d.setUint32(24,hz,true);d.setUint32(28,hz*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);s(36,'data');d.setUint32(40,n*2,true);
+  let mx=0;for(let i=0;i<pcm.length;i++){const a=Math.abs(pcm[i]);if(a>mx) mx=a;}
+  const g=Math.min(3,.85/(mx||1))*32767;for(let i=0;i<pcm.length;i++) d.setInt16(44+i*2,pcm[i]*g,true);
+  return new Blob([d.buffer],{type:'audio/wav'});
+}
+async function nvPompa(){
+  if(NV.gira) return;NV.gira=true;
+  try{
+    for(;;){
+      const v=nvDi(voiceId());if(!v||!cur||NV.libro!==nvLibro()||!tts.playing) break;
+      const {s,manca}=nvScorta();
+      if(!manca||s>(NV.rit&&NV.rit<1.6*S.rate?240:60)) break;
+      const giro=NV.giro,L=bookLang();
+      await nvPronta(v.fam);
+      const t0=performance.now();
+      const r=await nvChiama({a:'parla',testo:manca.t,lingua:NVF[v.fam].lingue.split(' ').includes(L)?L:'it',voce:v.voce,vel:v.fam==='super'?1.2:1,passi:8});
+      const sec=r.pcm.length/r.hz,q=sec/((performance.now()-t0)/1000);
+      if(sec>1) NV.rit=NV.rit?NV.rit*.7+q*.3:q;
+      if(giro!==NV.giro) continue;
+      NV.errori=0;
+      const pausa=manca.fine?.45:.18;
+      NV.clip.set(manca.k,{sec:sec+pausa,bl:nvBlob(r.pcm,r.hz,pausa)});
+      if(NV.attesa) nvSuona();
+    }
+  }catch(e){
+    if(e.message!=='voce cambiata'){
+      console.warn('voce',e);
+      if(++NV.errori<2){setTimeout(()=>{if(tts.playing) nvPompa();},300);}
+      else{NV.errori=0;if(tts.playing) pauseTTS();toast('Questa voce non funziona qui: '+e.message.slice(0,90)+'. Provane un’altra.');}
+    }else setTimeout(()=>{if(tts.playing&&nvDi(voiceId())) nvPompa();},50);
+  }finally{NV.gira=false;}
+}
+function nvParla(){
+  if(NV.libro!==nvLibro()){nvVuota();NV.libro=nvLibro();}
+  for(const k of [...NV.clip.keys()]) if(+k.split(':')[0]<tts.bi-1) NV.clip.delete(k);
+  tts.token++;
+  const k=tts.bi+':'+tts.si,era=NV.suonava===tts.token-1;
+  NV.attesa={k,token:tts.token,fila:era,t:performance.now()};
+  nvSuona();nvPompa();
+  if(NV.attesa) setTimeout(()=>{if(NV.attesa&&NV.attesa.k===k&&tts.playing) toast('Preparo la voce…');},700);
+}
+function nvSuona(){
+  const a=NV.attesa;if(!a||!tts.playing) return;
+  const c=NV.clip.get(a.k);if(!c) {a.fila=false;return;}
+  if(!a.fila&&NV.rit&&NV.rit<1.15*S.rate){const x=nvScorta();if(x.manca&&x.s<20) return;}   // dispositivo lento: prima un po' di scorta
+  NV.attesa=null;
+  const e=nvAud(),my=a.token;
+  if(NV.url) URL.revokeObjectURL(NV.url);
+  e.src=NV.url=URL.createObjectURL(c.bl);e.defaultPlaybackRate=e.playbackRate=S.rate;e.preservesPitch=true;
+  const via=()=>{if(my!==tts.token||!tts.playing) return;NV.suonava=tts.token;tts.si++;speak();};
+  e.onended=via;e.onerror=via;
+  e.play().catch(x=>{if(my===tts.token&&x.name==='NotAllowedError'){pauseTTS();toast('Tocca di nuovo play per avviare la voce');}});
+}
+function nvVel(){if(NV.aud&&tts.playing) NV.aud.defaultPlaybackRate=NV.aud.playbackRate=S.rate;}
 
 /* ---------- traduzione dall'inglese (motore Bergamot e modello di Mozilla, tutto sul dispositivo) ---------- */
 const MOT={w:null,n:0,pend:{},pronto:null};
@@ -3355,7 +3549,7 @@ const TOUR_R=[
   {sel:'#btnSet',t:'Impostazioni: grandezza e tipo di carattere, tema chiaro, seppia o scuro, interlinea e scelta della voce.'},
   {sel:'#btnPlay',t:'Tocca per far leggere il libro ad alta voce da dove sei arrivato. Mentre legge, tocca un paragrafo per saltare lì. Lo schermo resta acceso.'},
   {sel:'#btnPrev',t:'Salta al paragrafo precedente (o al successivo, col tasto a destra del play).'},
-  {sel:'#btnVoice',t:'Qui scegli la voce: tocca un nome per sentirne un\'anteprima.'},
+  {sel:'#btnVoice',t:'Qui scegli la voce: ci sono quelle di Biblessia, più espressive, e quelle del telefono. "Ascolta" te le fa provare.'},
   {sel:'#rateBox',t:'Qui cambi la velocità della voce.'}
 ];
 function tour(steps,key){
@@ -3412,7 +3606,7 @@ $('#btnHelp').onclick=()=>tour(TOUR_L,null);
     if(!localStorage.getItem('lettoreEpub.tourL')) setTimeout(()=>tour(TOUR_L,'lettoreEpub.tourL'),400);
   };
   applyMode();
-  if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(entra){showWho();await entraCodice(entra[1]);return;}
   let gia='';try{gia=localStorage.getItem('biblessia.start');}catch(e){}
   if(!gia&&D===MIA&&!books.length){$('#start').classList.remove('hidden');controllaAttese();return;}
