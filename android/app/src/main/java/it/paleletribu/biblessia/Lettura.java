@@ -19,7 +19,9 @@ public class Lettura extends Service {
         String t = i == null ? null : i.getStringExtra("titolo");
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("lettura", "Lettura ad alta voce", NotificationManager.IMPORTANCE_LOW));
+            NotificationChannel ch = new NotificationChannel("lettura", "Lettura ad alta voce", NotificationManager.IMPORTANCE_LOW);
+            ch.setShowBadge(false);
+            getSystemService(NotificationManager.class).createNotificationChannel(ch);
             b = new Notification.Builder(this, "lettura");
         } else b = new Notification.Builder(this);
         Notification n = b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("Biblessia sta leggendo").setContentText(t == null ? "" : t).setOngoing(true)

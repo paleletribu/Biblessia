@@ -219,6 +219,14 @@ public class Principale extends Activity {
                 try { if (si) { if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i); } else stopService(i); } catch (Exception e) { }
             });
         }
+        @JavascriptInterface public void sorveglia(String j) {
+            getSharedPreferences("sorveglia", MODE_PRIVATE).edit().putString("biblioteche", j).apply();
+            Sentinella.programma(Principale.this, !"[]".equals(j));
+        }
+        @JavascriptInterface public void chiediAvvisi() {
+            if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9));
+        }
+        @JavascriptInterface public void viaAvviso() { Sentinella.via(Principale.this); }
         @JavascriptInterface public String ttsVoci() {
             JSONArray r = new JSONArray();
             if (ttsPronto) try {

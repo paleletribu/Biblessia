@@ -23,6 +23,7 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(e.request.method!=='GET'||u.origin!==location.origin) return;
+  if(/\/(versione\.json|Biblessia\.apk)$/.test(p)) return;   // sempre dalla rete
   if(p.includes('/motore/enit/')||/\/voci\/(supertonic|piper|prova)\//.test(p)) return;   // file grandi: li conserva l'app
   if(p.includes('/motore/')){   // motori di traduzione e di voce: una volta scaricati restano
     const nuovo=/voce-worker/.test(p);
@@ -36,4 +37,25 @@ self.addEventListener('fetch',e=>{
     if(r.ok){const y=r.clone();caches.open(C).then(c=>c.put(e.request,y));}
     return r;
   }).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./'))).then(iso));
+});
+
+/* app chiusa: ogni tanto guarda se ci sono libri nuovi e avvisa */
+self.addEventListener('periodicsync',e=>{if(e.tag==='libri') e.waitUntil(guardaLibri());});
+async function guardaLibri(){
+  const c=await caches.open('biblessia-sorveglia-1'),r=await c.match('./sorveglia');if(!r) return 0;
+  let n=0;const nomi=[];
+  for(const x of await r.json()) try{
+    const j=await (await fetch(x.u+'?'+new URLSearchParams({t:x.t,l:x.l}))).json(),k=(j.files||[]).filter(f=>!x.v.includes(f.id)).length;
+    if(k){n+=k;nomi.push(x.n);}
+  }catch(q){}
+  if(!n) return 0;
+  try{if(self.navigator.setAppBadge) await self.navigator.setAppBadge(n);}catch(q){}
+  const m=await c.match('./detti');if(m&&+(await m.text())===n) return n;   // già avvisato
+  await c.put('./detti',new Response(String(n)));
+  await self.registration.showNotification(n===1?'Un libro nuovo':n+' libri nuovi',{body:'In '+nomi.join(', '),tag:'libri',icon:'icona-192.png',badge:'icona-192.png',silent:true});
+  return n;
+}
+self.addEventListener('notificationclick',e=>{
+  e.notification.close();
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{const x=l.find(k=>k.url.startsWith(self.registration.scope));return x?x.focus():clients.openWindow('./');}));
 });
