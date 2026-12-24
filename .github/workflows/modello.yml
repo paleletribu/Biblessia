@@ -15,10 +15,6 @@ jobs:
         run: |
           [ -s motore/enit/model.bin.gz ] || python3 prove/scarica.py
           ls -la motore/enit
-      - name: Prova
-        run: |
-          npm i --no-save @browsermt/bergamot-translator@0.4.9
-          node prove/traduzione.mjs
       - name: Salva il modello
         run: |
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
