@@ -1,0 +1,33 @@
+name: Modello di traduzione
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/modello.yml', 'prove/traduzione.mjs']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  modello:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica il modello di Mozilla
+        run: |
+          mkdir -p motore/enit
+          if [ ! -s motore/enit/model.bin.gz ]; then
+            GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/mozilla/firefox-translations-models /tmp/m
+            cd /tmp/m && git lfs install --local && git lfs pull --include "models/base-memory/enit/*"
+            cd models/base-memory/enit && ls -la
+            for f in model.enit.intgemm.alphas.bin lex.50.50.enit.s2t.bin vocab.enit.spm; do gzip -t $f.gz; done
+            cp model.enit.intgemm.alphas.bin.gz "$GITHUB_WORKSPACE/motore/enit/model.bin.gz"
+            cp lex.50.50.enit.s2t.bin.gz "$GITHUB_WORKSPACE/motore/enit/lex.bin.gz"
+            cp vocab.enit.spm.gz "$GITHUB_WORKSPACE/motore/enit/vocab.spm.gz"
+          fi
+      - name: Prova
+        run: |
+          npm i --no-save @browsermt/bergamot-translator@0.4.9
+          node prove/traduzione.mjs
+      - name: Salva il modello
+        run: |
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add motore/enit && (git diff --cached --quiet || (git commit -m "Modello inglese-italiano di Mozilla" && git pull --rebase && git push))
