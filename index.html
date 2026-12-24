@@ -8,6 +8,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona-192.png">
 <link rel="apple-touch-icon" href="icona-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Biblessia">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -123,6 +126,14 @@ select{width:100%;height:42px;border-radius:10px;border:1px solid var(--bd);back
 .cacts button{width:42px;height:38px;border:0;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;padding:0;border-radius:8px}
 .cacts button.on{color:var(--acc)}
 .cacts svg{width:24px;height:24px;fill:currentColor;pointer-events:none}
+#instBar{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 4px 8px 10px;margin-bottom:12px;font-size:13px;color:var(--mut)}
+#instBar span{flex:1;min-width:0}#instBar .btn{flex:none}
+#sheetInst ol{padding-left:22px;line-height:1.6;font-size:16px}
+.cvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:10px 0}
+.cvg button{border:2px solid var(--bd);border-radius:10px;padding:0;background:var(--bg);overflow:hidden;cursor:pointer;aspect-ratio:2/3;display:block}
+.cvg img{width:100%;height:100%;object-fit:cover;display:block}
+.cvb{position:absolute;left:0;right:0;bottom:0;border:0;background:var(--acc);color:#fff;font:600 12px/1.2 system-ui;padding:7px 2px;cursor:pointer}
+.card .cover{position:relative}
 .grp{font-weight:700;font-size:14px;color:var(--acc);padding:10px 4px 2px}
 #viewTitle{font-weight:700;font-size:20px;padding:4px 14px 0}
 #dback{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150}
@@ -234,13 +245,14 @@ body.eink .seg button.on{outline:3px solid #000}
     <button class="btn" id="btnAdd" aria-label="Aggiungi un libro"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Aggiungi</span></button>
   </div>
   <div id="main">
+    <div id="instBar" class="hidden"><button class="btn" data-inst>Installa Biblessia</button><span>Con la sua icona, anche senza rete</span><button class="ib" id="instNo" aria-label="Non ora">×</button></div>
     <div id="empty" class="empty hidden">Nessun libro ancora.<br>Tocca <b>Aggiungi</b> e scegli i tuoi ebook (EPUB, PDF, MOBI, FB2, TXT, HTML).</div>
     <div id="viewTitle"></div><div id="viewEmpty" class="empty hidden"></div>
     <div id="covStatus" class="hidden"><span class="spin"></span><span id="covTxt"></span></div>
     <div id="trStatus" class="hidden"><span class="spin"></span><span id="trTxt"></span><button id="trFerma">Annulla</button></div>
     <div id="sortRow"><label for="sortSel">Ordina per</label><select id="sortSel"><option value="added">Caricamento</option><option value="title">Titolo</option><option value="author">Autore</option><option value="year">Anno</option></select><button class="btn2" id="sortDir" aria-label="Inverti ordine"></button></div>
     <div id="grid"></div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 34</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 35</footer>
   </div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
   <input type="file" id="fileDir" webkitdirectory multiple hidden>
@@ -274,6 +286,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <button class="lrow" id="stMia"><b>Biblioteca personale</b><small>I libri restano solo su questo dispositivo. È pronta subito.</small></button>
   <button class="lrow" id="stEntra"><b>Entra in una biblioteca</b><small>Scegli dall’elenco e chiedi al bibliotecario di entrare.</small></button>
   <button class="lrow" id="stCrea"><b>Crea una biblioteca condivisa</b><small>Diventi il bibliotecario. I libri stanno sul tuo Google Drive.</small></button>
+  <button class="lrow hidden" id="stInst" data-inst style="border-color:var(--acc)"><b>Installa Biblessia</b><small>Mette l’icona sul telefono o sul computer. Gratis, si aggiorna da sola.</small></button>
   <button class="lrow" id="stCod"><b>Ho già un codice</b><small>Per collegare un altro tuo dispositivo.</small></button>
 </div></div>
 
@@ -313,11 +326,26 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="row2"><button class="btn2" id="cmLeggo" style="width:100%"></button></div>
   <div class="row2"><button class="btn2" id="cmFin" style="width:100%"></button></div>
   <div class="row2"><button class="btn2" id="cmEdit" style="width:100%">Modifica titolo e autore</button></div>
+  <div class="row2"><button class="btn2" id="cmCov" style="width:100%">Cambia copertina</button></div>
   <div class="row2"><button class="btn2" id="cmTrad" style="width:100%">Traduci in italiano</button></div>
   <div class="row2"><button class="btn2" id="cmShare" style="width:100%">Condividi il file</button></div>
   <div class="row2"><button class="btn2" id="cmMove" style="width:100%"></button></div>
   <div class="row2"><button class="btn2" id="cmDel" style="width:100%">Elimina dal telefono</button></div>
   <div class="row2"><button class="btn2" id="cmDrv" style="width:100%;color:#e57373">Elimina da Drive</button></div>
+</div>
+<div id="sheetInst" class="sheet hidden">
+  <h2>Installa Biblessia</h2>
+  <div id="instTxt"></div>
+</div>
+<div id="sheetCov" class="sheet hidden">
+  <h2 style="font-size:17px">Scegli la copertina</h2>
+  <div id="cvFor" style="font-size:13px;color:var(--mut)"></div>
+  <div class="row2" style="display:flex;gap:8px"><input id="cvQ" type="text" placeholder="Titolo e autore" style="flex:1;min-width:0"><button class="btn" id="cvGo">Cerca</button></div>
+  <div id="cvMsg" style="font-size:14px;margin:8px 0" role="status"></div>
+  <div class="cvg" id="cvGrid"></div>
+  <div class="row2"><button class="btn2" id="cvGal" style="width:100%">Scegli dalla galleria</button></div>
+  <div class="row2"><button class="btn2" id="cvDis" style="width:100%">Usa una copertina disegnata</button></div>
+  <input type="file" id="cvFile" accept="image/*" hidden>
 </div>
 <div id="sheetEdit" class="sheet hidden">
   <h2 style="font-size:17px">Titolo e autore</h2>
@@ -622,7 +650,12 @@ async function parseEpub(buf){
     }
     return out;
   };
-  return {zip,spine,toc,title,author,lang,year,coverPath:cov?cov.href:null,headGuess,fronte};
+  const isbn=async()=>{
+    let t=[...opf.getElementsByTagNameNS('*','identifier')].map(e=>e.textContent).join(' ; ');
+    for(const sp of [...new Set([...spine.slice(0,6),...spine.slice(-3)])]){const x=await text(sp);if(x) t+=' ; '+x.slice(0,60000).replace(/<[^>]+>/g,' ');}
+    return isbnTutti(t);
+  };
+  return {zip,spine,toc,title,author,lang,year,coverPath:cov?cov.href:null,headGuess,fronte,isbn};
 }
 
 /* ---------- capitolo -> blocchi di testo ---------- */
@@ -1158,9 +1191,9 @@ function renderLib(){
     else cv=esc((b.title||'?').trim().charAt(0).toUpperCase());
     const pc=Math.round((P(b).pct||0)*100);
     const fmt=b.kind==='text'?'TESTO':String(b.fmt||'epub').toUpperCase();
-    return `<div class="card" data-id="${esc(b.id)}"><div class="cover">${cv}</div><div class="cinfo"><div class="ctitle">${esc(b.title)}</div><div class="cauth">${esc(b.author||'')}</div><div class="cauth">${fmt}${b.kind==='text'?'':', '+szs(b)}${pc>0?' · letto '+pc+'%':''}</div><div class="prog"><i style="width:${pc}%"></i></div><div class="cacts"><button data-fav="${esc(b.id)}" class="${F(b,'fav')?'on':''}" aria-label="Preferito"><svg viewBox="0 0 24 24"><path d="${F(b,'fav')?IC.starF:IC.star}"/></svg></button><button data-toread="${esc(b.id)}" class="${F(b,'toread')?'on':''}" aria-label="Da leggere"><svg viewBox="0 0 24 24"><path d="${IC.clock}"/></svg></button><button data-done="${esc(b.id)}" class="${isDone(b)?'on':''}" aria-label="Già letto"><svg viewBox="0 0 24 24"><path d="${IC.check}"/></svg></button><button data-del="${esc(b.id)}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
+    return `<div class="card" data-id="${esc(b.id)}"><div class="cover">${cv}${senzaCov(b)?`<button class="cvb" data-cvb="${esc(b.id)}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(b.title)}</div><div class="cauth">${esc(b.author||'')}</div><div class="cauth">${fmt}${b.kind==='text'?'':', '+szs(b)}${pc>0?' · letto '+pc+'%':''}</div><div class="prog"><i style="width:${pc}%"></i></div><div class="cacts"><button data-fav="${esc(b.id)}" class="${F(b,'fav')?'on':''}" aria-label="Preferito"><svg viewBox="0 0 24 24"><path d="${F(b,'fav')?IC.starF:IC.star}"/></svg></button><button data-toread="${esc(b.id)}" class="${F(b,'toread')?'on':''}" aria-label="Da leggere"><svg viewBox="0 0 24 24"><path d="${IC.clock}"/></svg></button><button data-done="${esc(b.id)}" class="${isDone(b)?'on':''}" aria-label="Già letto"><svg viewBox="0 0 24 24"><path d="${IC.check}"/></svg></button><button data-del="${esc(b.id)}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   };
-  const remCard=([f,i])=>`<div class="card remote" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt=""></div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div><div class="cauth">${remA(f)?esc(remA(f))+'<br>':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB${RS(f).pct>=.005?' · letto '+Math.round(RS(f).pct*100)+'%':''}</div><div class="cacts"><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
+  const remCard=([f,i])=>`<div class="card remote" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt="">${remSenza(f)?`<button class="cvb" data-cvr="${i}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div><div class="cauth">${remA(f)?esc(remA(f))+'<br>':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB${RS(f).pct>=.005?' · letto '+Math.round(RS(f).pct*100)+'%':''}</div><div class="cacts"><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   let html='';
   if(V==='authors'||V==='formats'){
     const g={};
@@ -1202,6 +1235,8 @@ $('#sortDir').onclick=()=>{S.desc=!(S.desc!==false);saveS();renderLib();};
 $('#grid').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){e.stopPropagation();openCardMenu(d.dataset.del);return;}
+  const cb=e.target.closest('[data-cvb],[data-cvr]');
+  if(cb){e.stopPropagation();const b=cb.dataset.cvb&&books.find(x=>x.id===cb.dataset.cvb),f=b?dFileOf(b):D.list[+cb.dataset.cvr];openCov({b:b||null,f});return;}
   const rm=e.target.closest('[data-rmenu]');
   if(rm){e.stopPropagation();openRemMenu(+rm.dataset.rmenu);return;}
   const qf=e.target.closest('[data-qf]');
@@ -1237,8 +1272,11 @@ function menuShow(){
   $('#cmShare').style.display=(loc&&t.b.kind==='text')?'none':'';
   openSheet('#sheetCard');
 }
+$('#cmCov').onclick=()=>{const t=tgt;if(!t) return;closeSheets();openCov(t);};
 $('#cmLeggo').onclick=()=>{const t=tgt;if(!t) return;closeSheets();segnaLeggo(t,!(t.b?isReading(t.b):RS(t.f).reading));};
 $('#cmFin').onclick=()=>{const t=tgt;if(!t) return;closeSheets();segnaFinito(t,!(t.b?isDone(t.b):RS(t.f).done));};
+const senzaCov=b=>b.gen&&b.covTry&&!b.covT&&catOf(b)==='book';
+const remSenza=f=>{const c=RC[dTitle(f.name)];return !!c&&!c.u&&!!c.m&&catOfName(f.name)==='book';};
 function openCardMenu(id){
   const b=books.find(x=>x.id===id);if(!b) return;
   menuId=id;tgt={b,f:dFileOf(b)};menuShow();
@@ -1428,41 +1466,152 @@ function covShow(txt,key){
   if(key) document.querySelectorAll('.card').forEach(c=>{if(c.dataset.id===key||c.dataset.rn===key) c.classList.add('busy');});
   covKey=key||null;covTxtNow=txt||'';
 }
-async function fetchCoverBlob(title,author){
-  const t=cleanT(title),a=cleanT(author);
-  if(!t) return null;
-  const okImg=async u=>{try{const rs=await fetch(u);if(!rs.ok) return null;const bl=await rs.blob();return bl.size>1500&&/image/.test(bl.type)?bl:null;}catch(e){return null;}};
-  try{
-    const u='https://openlibrary.org/search.json?limit=5&fields=cover_i&title='+encodeURIComponent(t)+(a&&!/sconosciut|anonim/i.test(a)?'&author='+encodeURIComponent(a):'');
-    const j=await (await fetch(u)).json();
-    for(const d of (j.docs||[])) if(d.cover_i){const bl=await okImg('https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg?default=false');if(bl) return bl;}
-  }catch(e){}
-  try{
-    const q='intitle:'+t+(a&&!/sconosciut|anonim/i.test(a)?'+inauthor:'+a:'');
-    const j=await (await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=3&fields=items(volumeInfo(imageLinks))&q='+encodeURIComponent(q))).json();
-    for(const it of (j.items||[])){const il=it.volumeInfo&&it.volumeInfo.imageLinks;const l=il&&(il.thumbnail||il.smallThumbnail);
-      if(l){const bl=await okImg(l.replace('http://','https://').replace('&edge=curl',''));if(bl) return bl;}}
-  }catch(e){}
+/* copertine su internet: con l'ISBN da IBS, Amazon, Open Library e Google; con titolo e autore da Apple Libri e Open Library */
+const isbnOk=i=>/^97[89]\d{10}$/.test(i)&&[...i].reduce((s,c,k)=>s+c*(k%2?3:1),0)%10===0;
+function isbnTutti(t){
+  const o=new Set();
+  for(const m of String(t||'').matchAll(/97[89](?:[\s\-–.]?\d){10}/g)){const i=m[0].replace(/\D/g,'');if(isbnOk(i)) o.add(i);}
+  return [...o].sort((a,b)=>/^979?88|^97912/.test(b)-/^979?88|^97912/.test(a)).slice(0,6);
+}
+const isbn10=i=>{const c=i.slice(3,12);let s=0;for(let k=0;k<9;k++) s+=(10-k)*+c[k];const d=(11-s%11)%11;return c+(d===10?'X':d);};
+const viaW=u=>'https://images.weserv.nl/?w=480&output=jpg&url='+encodeURIComponent(u);
+const covIbs=i=>viaW('https://www.ibs.it/images/'+i+'_0_0_536_0_75.jpg'),covGb=i=>viaW('https://books.google.com/books/content?vid=ISBN'+i+'&printsec=frontcover&img=1&zoom=1');
+const attendi=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),ms))]);
+async function covScarica(u){
+  try{const rs=await attendi(fetch(u),12000);if(!rs.ok) return null;const b=await rs.blob();if(b.size<3000||!/^image\//.test(b.type)) return null;
+    const m=await createImageBitmap(b),ok=m.height>m.width*1.15&&m.width>=90;m.close&&m.close();return ok?b:null;}catch(e){return null;}
+}
+/* la figura "immagine non disponibile" di IBS e Google: si riconosce chiedendo un libro che non esiste */
+let covFinte=null;
+const covFinta=()=>covFinte||(covFinte=Promise.all([covScarica(covIbs('9780000000002')),covScarica(covGb('9780000000002'))]).then(x=>x.filter(Boolean).map(b=>b.size)));
+async function covIsbn(i,una,cb){
+  const finte=await covFinta(),out=[];
+  for(const u of [covIbs(i),viaW('https://images-na.ssl-images-amazon.com/images/P/'+isbn10(i)+'.01.LZZZZZZZ.jpg'),'https://covers.openlibrary.org/b/isbn/'+i+'-L.jpg?default=false',covGb(i)]){
+    const b=await covScarica(u);if(!b||finte.includes(b.size)) continue;
+    out.push({u,b});cb&&cb({u,b});if(una) break;
+  }
+  return out;
+}
+/* automatico: solo quando nel libro c'è il suo ISBN, così non sbaglia edizione */
+async function fetchCoverBlob(title,author,isbn){
+  for(const i of (isbn||[]).slice(0,2)){const c=await covIsbn(i,true);if(c.length) return c[0].b;}
   return null;
 }
+async function covCerca(q,isbn,cb){
+  const visti=new Set(),pesi=new Set();let n=0;
+  const su=c=>{if(!c.b||pesi.has(c.b.size)) return;pesi.add(c.b.size);n++;cb(c);};
+  const prova=async u=>{if(!u||visti.has(u)) return;visti.add(u);const b=await covScarica(u);if(b) su({u,b});};
+  const giaI=new Set();
+  const perIsbn=async i=>{if(giaI.has(i)) return;giaI.add(i);await covIsbn(i,false,su);};
+  const par=normT(q).split(' ').filter(w=>w.length>3);
+  await Promise.all([
+    ...(isbn||[]).slice(0,3).map(perIsbn),
+    (async()=>{try{
+      const j=await (await attendi(fetch('https://itunes.apple.com/search?media=ebook&country=it&limit=15&term='+encodeURIComponent(q)),10000)).json();
+      const ok=(j.results||[]).map(x=>[par.filter(w=>normT(x.trackName+' '+x.artistName).split(' ').includes(w)).length,x]).filter(x=>x[0]>=Math.min(2,par.length)).sort((a,b)=>b[0]-a[0]).slice(0,8);
+      await Promise.all(ok.map(x=>prova(String(x[1].artworkUrl100||'').replace(/\d+x\d+bb/,'600x600bb'))));
+    }catch(e){}})(),
+    (async()=>{try{
+      const j=await (await attendi(fetch('https://openlibrary.org/search.json?limit=5&fields=title,cover_i,isbn&q='+encodeURIComponent(q)),10000)).json();
+      await Promise.all((j.docs||[]).filter(d=>d.cover_i).map(d=>prova('https://covers.openlibrary.org/b/id/'+d.cover_i+'-L.jpg')));
+      const it=[...new Set((j.docs||[]).flatMap(d=>d.isbn||[]).filter(i=>isbnOk(i)&&/^978(88|0?88)|^97912/.test(i)))].slice(0,5);
+      await Promise.all(it.map(perIsbn));
+    }catch(e){}})(),
+    (async()=>{try{
+      const j=await (await attendi(fetch('https://www.googleapis.com/books/v1/volumes?maxResults=6&fields=items(volumeInfo(imageLinks))&q='+encodeURIComponent(q)),10000)).json();
+      await Promise.all((j.items||[]).map(x=>x.volumeInfo.imageLinks).filter(Boolean).map(l=>prova(viaW((l.thumbnail||l.smallThumbnail).replace('http://','https://').replace('&edge=curl','')))));
+    }catch(e){}})()
+  ]);
+  return n;
+}
+const blobUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});
+/* copia piccola da mandare agli altri dispositivi quando la foto viene dalla galleria */
+async function covPiccola(blob){
+  const m=await createImageBitmap(blob);
+  for(const [w,q] of [[130,.6],[110,.5],[90,.45],[70,.4]]){const c=document.createElement('canvas');c.width=w;c.height=Math.round(m.height*w/m.width);c.getContext('2d').drawImage(m,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<5000) return u;}
+  return '';
+}
+async function covMetti(b,f,blob,ts,gen){
+  const t=await thumb(blob);if(!t) throw new Error('immagine non leggibile');
+  if(b){b.cover=t;b.gen=!!gen;b.covT=ts;b.covTry=ts;await rq(store('books','readwrite').put(b));}
+  if(f){const n=dTitle(f.name);RC[n]=Object.assign({m:3,title:remT(f),author:remA(f)},RC[n]||{},{u:await blobUrl(t),src:gen?'disegno':'scelta',t:ts,covT:ts});saveRC();}
+}
+async function covSegna(t,cov,ts){
+  if(!dConfigured()) return;
+  if(t.b){if(!U) return;t.b.flags=t.b.flags||{};t.b.flags[U.id]=Object.assign({},t.b.flags[U.id],{cov,covT:ts});await setF(t.b,'covT',ts);}
+  else remSegna(t.f,{cov,covT:ts});
+}
+/* copertine scelte su un altro mio dispositivo */
+async function covSync(){
+  if(!U||!dConfigured()) return;prCarica();let ch=false;
+  for(const k in PR){
+    const e=PR[k],pre='f@@'+U.id+'@@';if(!e||!e.covT||!k.startsWith(pre)) continue;
+    const key=k.slice(pre.length),b=books.find(x=>x.key===key),f=D.list.find(x=>dKey(x)===key),c=f&&RC[dTitle(f.name)];
+    if((!b||(b.covT||0)>=e.covT)&&(!f||((c&&c.covT)||0)>=e.covT)) continue;
+    try{
+      let bl;if(e.cov==='disegno') bl=await makeCoverBlob(b?b.title:remT(f),b?b.author:remA(f));
+      else if(/^data:image\/jpeg;base64,/.test(e.cov)) bl=await (await fetch(e.cov)).blob();
+      else if(/^https:\/\/(images\.weserv\.nl|covers\.openlibrary\.org|[\w-]+\.mzstatic\.com)\//.test(e.cov||'')) bl=await covScarica(e.cov);
+      if(bl){await covMetti(b,f,bl,e.covT,e.cov==='disegno');ch=true;}
+    }catch(x){}
+  }
+  if(ch&&libVisible()) renderLib();
+}
+let cvT=null,cvN=0,cvU=[];
+async function openCov(t){
+  cvT=t;const ti=t.b?t.b.title:remT(t.f),au=t.b?t.b.author:remA(t.f);
+  $('#cvFor').textContent=ti;$('#cvQ').value=(cleanT(ti)+' '+(junkA(au)?'':cleanT(au))).trim();
+  openSheet('#sheetCov');await cvTrova(true);
+}
+async function cvTrova(prima){
+  const io=++cvN,t=cvT;cvU.forEach(u=>URL.revokeObjectURL(u));cvU=[];$('#cvGrid').innerHTML='';
+  const add=c=>{if(io!==cvN) return;const u=URL.createObjectURL(c.b);cvU.push(u);const b=document.createElement('button');b.setAttribute('aria-label','Usa questa copertina');b.innerHTML='<img alt="" src="'+u+'">';b.onclick=()=>cvUsa(c);$('#cvGrid').appendChild(b);};
+  $('#cvMsg').textContent='Cerco…';
+  let n=0;const su=c=>{n++;add(c);};
+  const lavori=[];
+  if(!navigator.onLine){$('#cvMsg').textContent='Senza rete posso usare solo la galleria.';return;}
+  if(prima&&(t.b?(t.b.fmt||'epub')==='epub'&&t.b.kind!=='text':fmtOf(t.f.name)==='epub'&&t.f.size<3e7)) lavori.push((async()=>{   // copertina e ISBN dentro il libro
+    try{
+      const bl=t.b?await rq(store('files').get(t.b.id)):await (await fetch('data:application/epub+zip;base64,'+(await dCall({a:'file',id:t.f.id})).data)).blob();
+      const ep=await parseEpub(await bl.arrayBuffer());
+      if(ep.coverPath){const d=await ep.zip.get(ep.coverPath);if(d){const b=new Blob([d],{type:mime(ep.coverPath)});if(b.size>1500) su({b,u:''});}}
+      const is=await ep.isbn();if(is.length&&io===cvN) await Promise.all(is.slice(0,3).map(i=>covIsbn(i,false,su)));
+    }catch(e){}
+  })());
+  const q=$('#cvQ').value.trim();
+  if(q) lavori.push(covCerca(q,isbnTutti(q),su));
+  await Promise.all(lavori);
+  if(io===cvN) $('#cvMsg').textContent=n?'Tocca quella che vuoi usare. Non c’è? Cambia le parole e cerca di nuovo.':'Nessuna trovata. Prova a scrivere il titolo in un altro modo, oppure scegline una dalla galleria.';
+}
+async function cvUsa(c){
+  const t=cvT,ts=Date.now();
+  try{await covMetti(t.b,t.f,c.b,ts,c.u==='disegno');await covSegna(t,c.u||await covPiccola(c.b),ts);closeSheets();cvN++;renderLib();toast('Copertina cambiata');}
+  catch(e){toast('Non riuscito: '+e.message);}
+}
+$('#cvGo').onclick=()=>cvTrova(false);
+$('#cvQ').addEventListener('keydown',e=>{if(e.key==='Enter') cvTrova(false);});
+$('#cvGal').onclick=()=>$('#cvFile').click();
+$('#cvFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f) cvUsa({b:f,u:''});});
+$('#cvDis').onclick=async()=>{const t=cvT;cvUsa({b:await makeCoverBlob(t.b?t.b.title:remT(t.f),t.b?t.b.author:remA(t.f)),u:'disegno'});};
 const libVisible=()=>$('#who').classList.contains('hidden')&&$('#reader').classList.contains('hidden');
 let covBusy=false;
 async function coversRun(force){
   if(covBusy||!navigator.onLine) return;
   covBusy=true;let got=0,tried=0,nNo=0,firstErr='';const nSrc={drive:0,web:0};
-  const locals=books.filter(b=>catOf(b)==='book'&&b.gen&&(force||!b.covTry));
+  const locals=books.filter(b=>catOf(b)==='book'&&b.gen&&(force||!b.covTry)&&!b.covT);
   const rems=dConfigured()?D.list.filter(f=>{
     if(books.some(b=>b.key===dKey(f))) return false;
     const c=RC[dTitle(f.name)];
     if(catOfName(f.name)!=='book') return fmtOf(f.name)==='pdf'&&f.size<6e6&&junkT(fnMeta(f.name).title)&&!(c&&c.m>=3);
-    return !c||!c.m||(c.m<3&&(junkT(c.title)||junkA(c.author)))||(!c.u&&(force||!c.t||Date.now()-c.t>216e5));
+    return !c||!c.m||(c.m<3&&(junkT(c.title)||junkA(c.author)))||(!c.u&&(force||!c.t||Date.now()-c.t>6048e5));
   }):[];
   const fixL=books.filter(b=>b.metaV!==3&&b.kind!=='text'&&(junkT(b.title)||(catOf(b)==='book'&&junkA(b.author))));
   const total=locals.length+rems.length+fixL.length;let k=0;
   try{
     for(const b of locals){
       k++;tried++;covShow('Cerco le copertine… '+k+' di '+total+' · '+b.title,b.id);
-      const bl=await fetchCoverBlob(b.title,b.author);
+      let is=[];try{const fl=(b.fmt||'epub')==='epub'&&b.kind!=='text'&&await rq(store('files').get(b.id));if(fl) is=await (await parseEpub(await fl.arrayBuffer())).isbn();}catch(e){}
+      const bl=await fetchCoverBlob(b.title,b.author,is);
       b.covTry=Date.now();
       if(bl){const t=await thumb(bl);if(t){b.cover=t;b.gen=false;got++;}}
       await rq(store('books','readwrite').put(b));
@@ -1488,11 +1637,13 @@ async function coversRun(force){
       try{
         const r=await driveCoverBlob(f,force);
         const fx=await fixMeta(r.title,r.author,f.name,r.ep);r.title=fx.title;r.author=fx.author;
+        const mia=RC[n]&&RC[n].covT?RC[n]:null;
         let bl=r.bl,src='drive';
-        if(!bl&&catOfName(f.name)==='book'){bl=await fetchCoverBlob(r.title||n,r.author);src='web';}
+        if(!bl&&catOfName(f.name)==='book'){bl=await fetchCoverBlob(r.title||n,r.author,r.ep&&r.ep.isbn?await r.ep.isbn():[]);src='web';}
         let ok=false;
         if(bl){const t=await thumb(bl);if(t){const u=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(t);});RC[n]={u,src,t:Date.now(),m:3,title:r.title||'',author:r.author||''};got++;ok=true;nSrc[src]++;}}
         if(!ok){RC[n]={t:Date.now(),m:(r.title||!r.err)?3:0,title:r.title||'',author:r.author||''};nNo++;if(r.err&&!firstErr) firstErr=r.err;}
+        if(mia) Object.assign(RC[n],{u:mia.u,src:mia.src,covT:mia.covT});
         saveRC();
       }catch(e){console.error(e);nNo++;}
       done++;covShow('Leggo titolo, autore e copertina dai libri su Drive… '+(k+done)+' di '+total+' · '+n,n);
@@ -2193,7 +2344,7 @@ async function dSync(quiet){
     }
     if(!$('#who').classList.contains('hidden')) showWho(true);
     flushPush(false);
-    renderLib();
+    renderLib();covSync();
     if(cur) goChapterKeep();
     coversRun(false);
   }catch(e){
@@ -2467,7 +2618,7 @@ async function applyRemoteProgress(map){
     if(k.startsWith('f@@')){
       const [,uid,bk]=k.split('@@'),b=byKey[bk];if(!b||!e) continue;
       const f=b.flags&&b.flags[uid];
-      if((e.last||0)>((f&&f.last)||0)){b.flags=b.flags||{};b.flags[uid]={fav:!!e.fav,toread:!!e.toread,last:e.last};if(e.done>=0) b.flags[uid].done=!!e.done;if(e.leggo>=0) b.flags[uid].leggo=!!e.leggo;dirty.add(b);}
+      if((e.last||0)>((f&&f.last)||0)){b.flags=b.flags||{};b.flags[uid]={fav:!!e.fav,toread:!!e.toread,last:e.last};if(e.done>=0) b.flags[uid].done=!!e.done;if(e.leggo>=0) b.flags[uid].leggo=!!e.leggo;if(e.covT){b.flags[uid].cov=e.cov;b.flags[uid].covT=e.covT;}dirty.add(b);}
     }else if(k.startsWith('q@@')){
       const [,uid,bk,qid]=k.split('@@'),b=byKey[bk];if(!b||!e) continue;
       b.quotes=b.quotes||[];
@@ -2513,6 +2664,7 @@ function queueFlags(b,uid){
   const u=USERS.find(x=>x.id===uid),f=b.flags&&b.flags[uid];
   if(!u||!f||!f.last) return;
   pend['f@@'+uid+'@@'+b.key]={n:u.name,fav:!!f.fav,toread:!!f.toread,done:f.done===undefined?-1:(f.done?1:0),leggo:f.leggo===undefined?-1:(f.leggo?1:0),last:f.last};
+  const g=PR['f@@'+uid+'@@'+b.key],cv=f.covT?f:g&&g.covT?g:null;if(cv) Object.assign(pend['f@@'+uid+'@@'+b.key],{cov:cv.cov,covT:cv.covT});
 }
 const mioInvio=(uid,del)=>!D.uid||uid===D.uid||(del&&D.ruolo==='bibliotecario');
 function queueHl(b,h){
@@ -2546,7 +2698,7 @@ async function dDownload(f){
     const blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();
     await importFiles([new File([blob],j.name,{type:'application/epub+zip'})]);
     const b=books.find(x=>x.key===j.name+'|'+j.size);
-    if(b){b.backed=true;await rq(store('books','readwrite').put(b));prCarica();await applyRemoteProgress(PR);openBook(b.id);}
+    if(b){b.backed=true;await rq(store('books','readwrite').put(b));prCarica();await applyRemoteProgress(PR);const c=RC[dTitle(f.name)];if(c&&c.covT&&c.u){b.cover=await (await fetch(c.u)).blob();b.gen=c.src==='disegno';b.covT=c.covT;await rq(store('books','readwrite').put(b));}openBook(b.id);}
   }catch(err){toast('Errore: '+err.message);}
   dl.delete(f.id);
 }
@@ -3055,7 +3207,7 @@ async function pickUser(id){
   try{localStorage.setItem(uk('lastUser'),id);}catch(e){}
   $('#who').classList.add('hidden');
   $('#btnWho').textContent=u.name;
-  renderLib();
+  renderLib();covSync();
   if(afterPick){const f=afterPick;afterPick=null;f();}
   if(same&&cur) return;
   const b=lastBookOf(id);
@@ -3728,6 +3880,32 @@ function tour(steps,key){
   show();
 }
 $('#btnHelp').onclick=()=>tour(TOUR_L,null);
+
+/* ---------- installazione ---------- */
+let instEv=null;
+const installata=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement||navigator.standalone===true;
+const eIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function instVedi(){
+  const no=installata();
+  $('#stInst').classList.toggle('hidden',no);
+  let chiuso=false;try{chiuso=Date.now()-(+localStorage.getItem('biblessia.instNo')||0)<30*864e5;}catch(e){}
+  $('#instBar').classList.toggle('hidden',no||chiuso);
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instVedi();});
+window.addEventListener('appinstalled',()=>{instEv=null;$('#stInst').classList.add('hidden');$('#instBar').classList.add('hidden');closeSheets();toast('Installata: trovi l’icona di Biblessia tra le tue app');});
+async function installa(){
+  if(instEv){const e=instEv;instEv=null;try{e.prompt();const r=await e.userChoice;if(r&&r.outcome==='accepted') return;}catch(x){}return;}
+  const u=navigator.userAgent,L=x=>'<ol>'+x.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
+  const freccia='<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+  let h;
+  if(eIOS()) h=L(['Tocca <b>Condividi</b> '+freccia+' (in Safari è nella barra; se non lo vedi, tocca prima i tre puntini).','Scorri e tocca <b>Aggiungi a schermata Home</b>.','Tocca <b>Aggiungi</b> in alto a destra.'])+'<p style="font-size:14px;color:var(--mut)">Su iPhone e iPad fallo <b>prima</b> di entrare in una biblioteca: l’app installata parte vuota. Poi, dentro l’app, tocca “Ho già un codice” e incolla il tuo collegamento.</p>';
+  else if(/Android/.test(u)) h=L(['Tocca i <b>tre puntini</b> del browser.','Tocca <b>Aggiungi a schermata Home</b> oppure <b>Installa app</b>.','Conferma con <b>Installa</b>.'])+'<p style="font-size:14px;color:var(--mut)">Se non lo trovi, apri questa pagina con Chrome. Se l’hai già installata, cerca l’icona tra le tue app.</p>';
+  else h=L(['Con Chrome o Edge clicca l’icona <b>Installa</b> a destra nella barra dell’indirizzo.','Conferma con <b>Installa</b>.'])+'<p style="font-size:14px;color:var(--mut)">Se l’icona non c’è, forse Biblessia è già installata: cercala tra i programmi.</p>';
+  $('#instTxt').innerHTML=h;openSheet('#sheetInst');
+}
+document.querySelectorAll('[data-inst]').forEach(b=>b.addEventListener('click',installa));
+$('#instNo').onclick=()=>{try{localStorage.setItem('biblessia.instNo',Date.now());}catch(e){}$('#instBar').classList.add('hidden');};
+instVedi();
 
 /* ---------- avvio ---------- */
 (async()=>{
