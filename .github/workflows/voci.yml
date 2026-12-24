@@ -2,19 +2,15 @@ name: Voci
 on:
   push:
     branches: [voci]
+    paths: ['prove/scarica-voci.sh']
 permissions:
   contents: write
 jobs:
-  guarda:
+  scarica:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - run: bash prove/scarica-voci.sh
       - run: |
-          t(){ echo "== $1"; curl -sL "https://huggingface.co/api/models/$1/tree/main?recursive=1" | python3 -c "import json,sys;[print(x['size'],x['path']) for x in json.load(sys.stdin) if x['type']=='file' and ('$2' in x['path'])]"; }
-          t rhasspy/piper-voices it/it_IT
-          t Supertone/supertonic-3 ""
-          t csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11 ""
-          t vikasghodke/Supertonic-3-ONNX-INT8 ""
-          t onnx-community/Kokoro-82M-v1.0-ONNX onnx/
-          t onnx-community/Kokoro-82M-v1.0-ONNX voices/i
-          t empiriolabsai/canora-italian ""
-          for u in rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium/MODEL_CARD rhasspy/piper-voices/resolve/main/it/it_IT/riccardo/x_low/MODEL_CARD Supertone/supertonic-3/resolve/main/LICENSE; do echo "== $u"; curl -sL https://huggingface.co/$u | head -c 7000; done
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add voci && git commit -m "Voci scaricate" && git push
