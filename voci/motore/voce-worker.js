@@ -1,4 +1,4 @@
-// Voci neurali di Biblessia: Piper, Kokoro e Supertonic, tutte sul dispositivo.
+// Voci neurali di Biblessia: Piper e Supertonic, tutte sul dispositivo.
 // Messaggi: {id,a:'carica',tipo,file:{nome:ArrayBuffer},conf} e {id,a:'parla',testo,lingua,voce,vel} -> {id,pcm,hz}
 importScripts('ort.wasm.min.js','piper_phonemize.js');
 ort.env.wasm.numThreads=self.crossOriginIsolated?Math.min(4,navigator.hardwareConcurrency>3?navigator.hardwareConcurrency-1:navigator.hardwareConcurrency||1):1;
@@ -25,16 +25,6 @@ const MOTORI={
       const k=conf.inference,feed={input:T('int64',BigInt64Array.from(ids,BigInt),[1,ids.length]),input_lengths:T('int64',BigInt64Array.of(BigInt(ids.length)),[1]),scales:T('float32',Float32Array.of(k.noise_scale,k.length_scale/vel,k.noise_w),[3])};
       if(s.inputNames.includes('sid')) feed.sid=T('int64',BigInt64Array.of(0n),[1]);
       const r=await s.run(feed);return {pcm:new Float32Array(r[s.outputNames[0]].data),hz:conf.audio.sample_rate};
-    };
-  },
-  async kokoro(f,conf){
-    const s=await sess(f.modello),voc=conf.vocab,st={};
-    for(const k in f) if(k!=='modello') st[k]=new Float32Array(f[k]);
-    return async(t,l,v,vel)=>{
-      const p=(await fonemi(t,l)).join('').replace(/tʃ/g,'ʧ').replace(/dʒ/g,'ʤ').replace(/ts/g,'ʦ').replace(/dz/g,'ʣ').replace(/ɚ/g,'əɹ');
-      const ids=[...p].map(c=>voc[c]).filter(x=>x!==undefined).slice(0,508),n=ids.length;
-      const r=await s.run({input_ids:T('int64',BigInt64Array.from([0,...ids,0],BigInt),[1,n+2]),style:T('float32',st[v].slice(n*256,n*256+256),[1,256]),speed:T('float32',Float32Array.of(vel),[1])});
-      return {pcm:new Float32Array(r[s.outputNames[0]].data),hz:24000};
     };
   },
   async supertonic(f,conf){

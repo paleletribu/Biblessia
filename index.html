@@ -240,7 +240,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <div id="trStatus" class="hidden"><span class="spin"></span><span id="trTxt"></span><button id="trFerma">Annulla</button></div>
     <div id="sortRow"><label for="sortSel">Ordina per</label><select id="sortSel"><option value="added">Caricamento</option><option value="title">Titolo</option><option value="author">Autore</option><option value="year">Anno</option></select><button class="btn2" id="sortDir" aria-label="Inverti ordine"></button></div>
     <div id="grid"></div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 30</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 31</footer>
   </div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
   <input type="file" id="fileDir" webkitdirectory multiple hidden>
@@ -3206,15 +3206,14 @@ $('#btnNext').onclick=()=>skip(1);
 $('#rateDn').onclick=()=>setRate(-1);
 $('#rateUp').onclick=()=>setRate(1);
 
-/* ---------- voci di Biblessia: Supertonic, Piper e Kokoro, tutte sul dispositivo (voci/) ---------- */
+/* ---------- voci di Biblessia: Supertonic e Piper, tutte sul dispositivo (voci/) ---------- */
 const NVF={
   super:{tipo:'supertonic',tit:'Le più espressive',nota:'dieci voci, 141 MB in tutto; leggono anche altre lingue. Vanno bene su un telefono recente',peso:144999107,dir:'supertonic/',lingue:'it en es fr de pt pl nl ro cs el hu ru uk tr',
     file:{dp:'duration_predictor.onnx',te:'text_encoder.onnx',ve:'vector_estimator.onnx',vo:'vocoder.onnx'},json:['tts.json','unicode_indexer.json',...['F1','F2','F3','F4','F5','M1','M2','M3','M4','M5'].map(x=>x+'.json')],
     conf:j=>({tts:j['tts.json'],indice:j['unicode_indexer.json'],voci:Object.fromEntries(Object.keys(j).filter(k=>/^[FM]\d/.test(k)).map(k=>[k.slice(0,2),j[k]]))}),
     voci:[['F1','Donna 1'],['F2','Donna 2'],['F3','Donna 3'],['F4','Donna 4'],['F5','Donna 5'],['M1','Uomo 1'],['M2','Uomo 2'],['M3','Uomo 3'],['M4','Uomo 4'],['M5','Uomo 5']]},
   paola:{tipo:'piper',tit:'Naturale e veloce',nota:'60 MB; adatta anche a telefoni meno potenti',peso:63226000,dir:'piper/',lingue:'it',file:{modello:'paola.onnx'},json:['paola.json'],conf:j=>j['paola.json'],voci:[['paola','Paola']]},
-  riccardo:{tipo:'piper',tit:'La più leggera',nota:'27 MB; più meccanica, per dispositivi lenti',peso:28135000,dir:'piper/',lingue:'it',file:{modello:'riccardo.onnx'},json:['riccardo.json'],conf:j=>j['riccardo.json'],voci:[['riccardo','Riccardo']]},
-  kokoro:{tipo:'kokoro',tit:'Kokoro',nota:'89 MB; bella ma lenta: può fermarsi a preparare le frasi',peso:93410000,dir:'kokoro/',lingue:'it en',file:{modello:'model.onnx',if_sara:'if_sara.bin',im_nicola:'im_nicola.bin'},json:['tokenizer.json'],conf:j=>({vocab:j['tokenizer.json'].model.vocab}),voci:[['if_sara','Sara'],['im_nicola','Nicola']]}
+  riccardo:{tipo:'piper',tit:'La più leggera',nota:'27 MB; più meccanica, per dispositivi lenti',peso:28135000,dir:'piper/',lingue:'it',file:{modello:'riccardo.onnx'},json:['riccardo.json'],conf:j=>j['riccardo.json'],voci:[['riccardo','Riccardo']]}
 };
 const NV={w:null,n:0,pend:{},fam:null,pronto:null,clip:new Map(),libro:'',attesa:null,aud:null,url:null,rit:0,gira:false,giro:0,ci:{},giu:null,errori:0};
 const VOCI_C='biblessia-voci-1';

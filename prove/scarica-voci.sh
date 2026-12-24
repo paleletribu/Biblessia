@@ -6,8 +6,6 @@ g(){ mkdir -p "$(dirname "$3")"; curl -sfL "$H/$1/resolve/$REV/$2" -o "$3"; echo
 rev(){ REV=$(curl -sf $H/api/models/$1 | python3 -c "import json,sys;print(json.load(sys.stdin)['sha'])"); }
 R=rhasspy/piper-voices; rev $R
 for v in paola/medium riccardo/x_low; do n=${v%/*}; q=${v#*/}; g $R it/it_IT/$v/it_IT-$n-$q.onnx piper/$n.onnx; g $R it/it_IT/$v/it_IT-$n-$q.onnx.json piper/$n.json; done
-R=onnx-community/Kokoro-82M-v1.0-ONNX; rev $R
-g $R onnx/model_quantized.onnx kokoro/model.onnx; g $R tokenizer.json kokoro/tokenizer.json; for v in if_sara im_nicola; do g $R voices/$v.bin kokoro/$v.bin; done
 R=csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11; rev $R
 for f in duration_predictor text_encoder vector_estimator vocoder; do g $R $f.int8.onnx supertonic/$f.onnx; done
 R=Supertone/supertonic-3; rev $R

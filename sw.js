@@ -11,7 +11,7 @@ self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url),p=u.pathname;
   if(e.request.method!=='GET'||u.origin!==location.origin) return;
-  if(p.includes('/motore/enit/')||/\/voci\/(supertonic|piper|kokoro|prova)\//.test(p)) return;   // file grandi: li conserva l'app
+  if(p.includes('/motore/enit/')||/\/voci\/(supertonic|piper|prova)\//.test(p)) return;   // file grandi: li conserva l'app
   if(p.includes('/motore/')){   // motori di traduzione e di voce: una volta scaricati restano
     const nuovo=/voce-worker/.test(p);
     e.respondWith(caches.match(e.request).then(r=>{
