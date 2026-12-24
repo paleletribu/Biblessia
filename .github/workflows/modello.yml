@@ -2,7 +2,7 @@ name: Modello di traduzione
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/modello.yml', 'prove/traduzione.mjs']
+    paths: ['.github/workflows/modello.yml', 'prove/**']
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,16 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Scarica il modello di Mozilla
         run: |
-          mkdir -p motore/enit
-          if [ ! -s motore/enit/model.bin.gz ]; then
-            GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/mozilla/firefox-translations-models /tmp/m
-            cd /tmp/m && git lfs install --local && git lfs pull --include "models/base-memory/enit/*"
-            cd models/base-memory/enit && ls -la
-            for f in model.enit.intgemm.alphas.bin lex.50.50.enit.s2t.bin vocab.enit.spm; do gzip -t $f.gz; done
-            cp model.enit.intgemm.alphas.bin.gz "$GITHUB_WORKSPACE/motore/enit/model.bin.gz"
-            cp lex.50.50.enit.s2t.bin.gz "$GITHUB_WORKSPACE/motore/enit/lex.bin.gz"
-            cp vocab.enit.spm.gz "$GITHUB_WORKSPACE/motore/enit/vocab.spm.gz"
-          fi
+          [ -s motore/enit/model.bin.gz ] || python3 prove/scarica.py
+          ls -la motore/enit
       - name: Prova
         run: |
           npm i --no-save @browsermt/bergamot-translator@0.4.9

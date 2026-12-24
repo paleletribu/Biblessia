@@ -1,0 +1,456 @@
+// Biblessia - lo script che collega una biblioteca al tuo Google Drive.
+// Si incolla in script.google.com e si pubblica come App web:
+//   "Esegui come: me", "Chi ha accesso: Chiunque".
+// La CHIAVE qui sotto apre tutto: non darla a nessuno e non pubblicare questo testo compilato.
+const CHIAVE = '__CHIAVE__';
+const NOME = '__NOME__';
+const DESCRIZIONE = '__DESCRIZIONE__';
+const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
+const APP = 'https://paleletribu.github.io/Biblessia/';
+
+const VERSIONE = 8;
+const FILE_PROGRESSO = '_progresso-lettore.json';
+const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
+const P = PropertiesService.getScriptProperties();
+
+// Da eseguire una volta dall'editor: Google chiede i permessi (Drive, email, collegamenti esterni).
+function autorizza() {
+  DriveApp.getRootFolder().getName();
+  MailApp.getRemainingDailyQuota();
+  UrlFetchApp.getRequest('https://api.telegram.org/');
+  Session.getEffectiveUser().getEmail();
+  Logger.log('Tutto pronto. Biblioteca: ' + biblioteche()[0].nome);
+}
+
+function doGet(e) { return rispondi((e && e.parameter) || {}); }
+function doPost(e) {
+  try { return rispondi(JSON.parse(e.postData.contents)); }
+  catch (err) { return out({ error: 'richiesta non valida' }); }
+}
+function rispondi(p) {
+  try { return out(gestisci(p)); }
+  catch (err) { return out({ error: String((err && err.message) || err) }); }
+}
+function out(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- piccoli attrezzi ----------
+function leggi(k) { const v = P.getProperty(k); return v ? JSON.parse(v) : null; }
+function scrivi(k, v) { P.setProperty(k, JSON.stringify(v)); }
+function conPrefisso(pre) {
+  const tutte = P.getProperties(), r = {};
+  for (const k in tutte) if (k.indexOf(pre) === 0) r[k.slice(pre.length)] = JSON.parse(tutte[k]);
+  return r;
+}
+function impronta(t) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t), Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('').slice(0, 40);
+}
+function pulito(t, n) { return String(t === undefined || t === null ? '' : t).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
+function nomeLettore(t) { return pulito(String(t || '').replace(/[|@<>]/g, ''), 40); }
+function uidDi(n) { return n.toLowerCase(); }
+function norma(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
+function conBlocco(f) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try { return f(); } finally { lock.releaseLock(); }
+}
+function freno(nome, max) {
+  const c = CacheService.getScriptCache(), k = 'freno-' + nome, n = Number(c.get(k) || 0);
+  if (n >= max) throw new Error('troppe richieste: riprova fra qualche minuto');
+  c.put(k, String(n + 1), 600);
+}
+
+// ---------- biblioteche di questo script ----------
+function biblioteche() {
+  let b = leggi('bib');
+  if (b && b.length) return b;
+  let cart = null;
+  const it = DriveApp.getFilesByName(FILE_PROGRESSO);        // chi aveva già Biblessia: si riparte dalla sua cartella
+  while (it.hasNext() && !cart) { const ps = it.next().getParents(); if (ps.hasNext()) cart = ps.next(); }
+  if (!cart) cart = DriveApp.createFolder('Biblessia - ' + NOME);
+  b = [{ id: 'b1', nome: pulito(NOME, 40), desc: pulito(DESCRIZIONE, 160), cartella: cart.getId() }];
+  scrivi('bib', b);
+  return b;
+}
+function bibDi(id) {
+  const b = biblioteche();
+  if (!id) return b[0];
+  for (let i = 0; i < b.length; i++) if (b[i].id === id) return b[i];
+  throw new Error('biblioteca non trovata');
+}
+function nomeLibero(nome, tranne) {
+  const n = norma(nome);
+  if (n.length < 2) return false;
+  if (biblioteche().some(function (b) { return norma(b.nome) === n && 'b:' + b.id !== tranne; })) return false;
+  const e = leggi('e:' + n);
+  return !e || 'e:' + n === tranne;
+}
+
+// ---------- chi sta chiamando ----------
+function chi(t, bib) {
+  if (!t) return null;
+  if (String(t) === CHIAVE) return { capo: true, ruolo: 'bibliotecario', uid: '', n: '' };
+  const u = leggi('u:' + bib.id + ':' + impronta(t));
+  return u ? { capo: false, ruolo: u.r, uid: u.uid, n: u.n, k: impronta(t) } : null;
+}
+
+function gestisci(p) {
+  const a = p.a || '';
+  // --- cose che può vedere chiunque ---
+  if (a === 'elenco') return { elenco: elenco() };
+  if (a === 'nome') return { libero: nomeLibero(p.n) };
+  if (a === 'registra') return registra(p);
+  const bib = bibDi(p.l);
+  if (a === 'info') return { v: VERSIONE, l: bib.id, nome: bib.nome, desc: bib.desc };
+  if (a === 'chiedi') return chiedi(p, bib);
+  if (a === 'annulla') { P.deleteProperty('r:' + bib.id + ':' + impronta(p.t)); return { ok: true }; }
+  const io = chi(p.t, bib);
+  if (a === 'stato') {
+    if (io) return { stato: 'ok', ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id };
+    const r = p.t && leggi('r:' + bib.id + ':' + impronta(p.t));
+    return { stato: r ? r.st : 'niente', nome: bib.nome };
+  }
+  if (!io) return { error: 'token' };
+
+  // --- lettori e bibliotecari ---
+  if (a === '') {
+    const files = [];
+    raccogli(DriveApp.getFolderById(bib.cartella), files);
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id };
+    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + (io.capo && CENTRALE ? daApprovare().length : 0);
+    return r;
+  }
+  if (a === 'progress' && !p.items) return { progress: visibili(leggiProgresso(bib), io, p.me) };
+  if (a === 'progress') return salvaProgresso(p, bib, io);
+  if (a === 'cover') return copertina(p.id, bib);
+  if (a === 'file') {
+    const f = libro(p.id, bib), bytes = f.getBlob().getBytes();
+    return { name: f.getName(), size: bytes.length, data: Utilities.base64Encode(bytes) };
+  }
+  if (a === 'esci') { if (io.k) P.deleteProperty('u:' + bib.id + ':' + io.k); return { ok: true }; }
+
+  // --- solo bibliotecari ---
+  if (io.ruolo !== 'bibliotecario') return { error: 'solo il bibliotecario può farlo' };
+  if (a === 'carica') return carica(p, bib);
+  if (a === 'trash') { libro(p.id, bib).setTrashed(true); return { ok: true }; }
+  if (a === 'meta') return modificaMeta(p, bib);
+  if (a === 'gestione') {
+    const us = conPrefisso('u:' + bib.id + ':');
+    return {
+      attese: inAttesa(bib),
+      persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k }; }),
+      nuove: io.capo && CENTRALE ? daApprovare() : [],
+      bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
+      nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
+      bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg
+    };
+  }
+  if (a === 'rispondi') return rispondiRichiesta(p, bib);
+  if (a === 'togli') { P.deleteProperty('u:' + bib.id + ':' + p.k); return { ok: true }; }
+  if (a === 'tgcodice') return tgCodice(bib, io);
+  if (a === 'tgcontrolla') return tgControlla(p.c);
+
+  // --- solo il proprietario dello script ---
+  if (!io.capo) return { error: 'solo il proprietario della biblioteca può farlo' };
+  if (a === 'modbib') return conBlocco(function () {
+    const nome = pulito(p.nome, 40);
+    if (!nomeLibero(nome, 'b:' + bib.id)) return { error: 'questo nome esiste già' };
+    const b = biblioteche();
+    b.forEach(function (x) { if (x.id === bib.id) { x.nome = nome; x.desc = pulito(p.desc, 160); } });
+    scrivi('bib', b);
+    return { ok: true, nome: nome, desc: pulito(p.desc, 160) };
+  });
+  if (a === 'creabib') return conBlocco(function () {
+    const nome = pulito(p.nome, 40);
+    if (!nomeLibero(nome)) return { error: 'questo nome esiste già' };
+    const b = biblioteche(), id = 'b' + Date.now().toString(36);
+    b.push({ id: id, nome: nome, desc: pulito(p.desc, 160), cartella: DriveApp.createFolder('Biblessia - ' + nome).getId() });
+    scrivi('bib', b);
+    return { ok: true, l: id, nome: nome };
+  });
+  if (a === 'approva') return conBlocco(function () {
+    const k = 'e:' + norma(p.nome), e = leggi(k);
+    if (!e) return { error: 'non trovata' };
+    if (p.si) { e.st = 'ok'; scrivi(k, e); } else P.deleteProperty(k);
+    return { ok: true };
+  });
+  if (a === 'tgchiave') {
+    const t = String(p.chiave || '').trim();
+    if (!/^\d+:[\w-]{30,}$/.test(t)) return { error: 'la chiave del bot non sembra giusta' };
+    const r = JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + t + '/getMe', { muteHttpExceptions: true }).getContentText());
+    if (!r.ok) return { error: 'Telegram non riconosce questa chiave' };
+    P.setProperty('tgChiave', t); P.setProperty('tgNome', r.result.username);
+    return { ok: true, bot: r.result.username };
+  }
+  return { error: 'comando sconosciuto' };
+}
+
+// ---------- elenco pubblico ----------
+function elenco() {
+  const r = biblioteche().map(function (b) { return { nome: b.nome, desc: b.desc, l: b.id, url: '' }; });
+  if (CENTRALE) {
+    const e = conPrefisso('e:');
+    for (const k in e) if (e[k].st === 'ok') r.push({ nome: e[k].nome, desc: e[k].desc, l: e[k].l, url: e[k].url });
+  }
+  return r;
+}
+function daApprovare() {
+  const e = conPrefisso('e:'), r = [];
+  for (const k in e) if (e[k].st === 'attesa') r.push({ nome: e[k].nome, desc: e[k].desc });
+  return r;
+}
+function registra(p) {
+  if (!CENTRALE) return { error: 'questo script non tiene l\'elenco' };
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String(p.url || ''))) return { error: 'indirizzo non valido' };
+  if (String(p.rk || '').length < 16) return { error: 'chiave mancante' };
+  freno('registra', 10);
+  const l = pulito(p.l, 20).replace(/[^\w]/g, '');
+  const info = JSON.parse(UrlFetchApp.fetch(p.url + '?a=info&l=' + l, { muteHttpExceptions: true }).getContentText());
+  if (!info.nome) return { error: 'la biblioteca non risponde' };
+  const r = conBlocco(function () {
+    const nome = pulito(info.nome, 40), k = 'e:' + norma(nome), h = impronta(p.rk), e = conPrefisso('e:');
+    let prima = null;
+    for (const x in e) if (e[x].h === h) prima = x;
+    if (!nomeLibero(nome, prima === null ? undefined : 'e:' + prima)) return { error: 'questo nome esiste già: scegline un altro' };
+    if (Object.keys(e).filter(function (x) { return e[x].st === 'attesa'; }).length >= 40) return { error: 'troppe biblioteche in attesa: riprova più avanti' };
+    const stesso = prima !== null && 'e:' + prima === k;
+    if (prima !== null && !stesso) P.deleteProperty('e:' + prima);
+    const st = stesso ? e[prima].st : 'attesa';
+    scrivi(k, { nome: nome, desc: pulito(info.desc, 160), url: p.url, l: info.l, h: h, st: st, ts: Date.now() });
+    return { ok: true, stato: st, nome: nome };
+  });
+  if (r.ok && r.stato === 'attesa') avvisaCapo('Nuova biblioteca da approvare: ' + r.nome);
+  return r;
+}
+
+// ---------- richieste di entrare ----------
+function inAttesa(bib) {
+  const rs = conPrefisso('r:' + bib.id + ':'), prog = leggiProgresso(bib), r = [];
+  for (const k in rs) if (rs[k].st === 'attesa') {
+    const uid = uidDi(rs[k].n);
+    let gia = false;
+    for (const x in prog) if (x.indexOf(uid + '||') === 0) { gia = true; break; }
+    r.push({ k: k, n: rs[k].n, msg: rs[k].msg, ts: rs[k].ts, gia: gia });
+  }
+  return r;
+}
+function chiedi(p, bib) {
+  if (String(p.t || '').length < 24) return { error: 'chiave mancante' };
+  const n = nomeLettore(p.n), k = impronta(p.t);
+  if (n.length < 2) return { error: 'scrivi il tuo nome' };
+  freno('chiedi', 30);
+  const r = conBlocco(function () {
+    if (leggi('u:' + bib.id + ':' + k)) return { stato: 'ok' };
+    const rs = conPrefisso('r:' + bib.id + ':'), us = conPrefisso('u:' + bib.id + ':'), uid = uidDi(n);
+    if (rs[k] && rs[k].st === 'attesa') return { stato: 'attesa' };
+    if (rs[k] && rs[k].st === 'no' && Date.now() - rs[k].ts < 864e5) return { stato: 'no' };
+    for (const x in us) if (us[x].uid === uid) return { error: 'in questa biblioteca c\'è già qualcuno con questo nome: aggiungi il cognome' };
+    for (const x in rs) if (x !== k && rs[x].st === 'attesa' && uidDi(rs[x].n) === uid) return { error: 'c\'è già una richiesta con questo nome: aggiungi il cognome' };
+    if (Object.keys(rs).filter(function (x) { return rs[x].st === 'attesa'; }).length >= 50) return { error: 'ci sono troppe richieste in attesa: riprova più avanti' };
+    scrivi('r:' + bib.id + ':' + k, { n: n, msg: pulito(p.msg, 300), st: 'attesa', ts: Date.now() });
+    return { stato: 'attesa', nuova: true };
+  });
+  if (r.nuova) avvisa(bib, n + ' chiede di entrare in ' + bib.nome + (pulito(p.msg, 300) ? ':\n"' + pulito(p.msg, 300) + '"' : '.'));
+  return r;
+}
+function rispondiRichiesta(p, bib) {
+  return conBlocco(function () {
+    const kr = 'r:' + bib.id + ':' + p.k, r = leggi(kr);
+    if (!r) return { error: 'la richiesta non c\'è più' };
+    if (!p.si) { r.st = 'no'; r.ts = Date.now(); r.msg = ''; scrivi(kr, r); return { ok: true }; }
+    scrivi('u:' + bib.id + ':' + p.k, { uid: uidDi(r.n), n: r.n, r: p.ruolo === 'bibliotecario' ? 'bibliotecario' : 'lettore', ts: Date.now() });
+    P.deleteProperty(kr);
+    return { ok: true };
+  });
+}
+
+// ---------- avvisi ----------
+function telegram(chat, testo) {
+  const t = P.getProperty('tgChiave');
+  if (!t || !chat) return;
+  UrlFetchApp.fetch('https://api.telegram.org/bot' + t + '/sendMessage', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ chat_id: chat, text: testo, reply_markup: { inline_keyboard: [[{ text: 'Apri Biblessia', url: APP }]] } })
+  });
+}
+function avvisaCapo(testo) {
+  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Biblessia: ' + testo.split('\n')[0].slice(0, 120), testo + '\n\nApri Biblessia per rispondere: ' + APP); } catch (e) {}
+  try { telegram(P.getProperty('tgCapo'), testo); } catch (e) {}
+}
+function avvisa(bib, testo) {
+  avvisaCapo(testo);
+  const us = conPrefisso('u:' + bib.id + ':');
+  for (const k in us) if (us[k].r === 'bibliotecario' && us[k].tg) try { telegram(us[k].tg, testo); } catch (e) {}
+}
+function tgCodice(bib, io) {
+  const bot = P.getProperty('tgNome');
+  if (!bot) return { error: 'il bot di Telegram non è ancora configurato' };
+  const c = Utilities.getUuid().replace(/-/g, '').slice(0, 20);
+  CacheService.getScriptCache().put('tg-' + c, io.capo ? 'capo' : 'u:' + bib.id + ':' + io.k, 1800);
+  return { c: c, link: 'https://t.me/' + bot + '?start=' + c };
+}
+function tgControlla(c) {
+  c = String(c || '').replace(/[^\w]/g, '');
+  const cache = CacheService.getScriptCache(), dove = cache.get('tg-' + c), t = P.getProperty('tgChiave');
+  if (!dove || !t) return { error: 'codice scaduto: tocca di nuovo Collega Telegram' };
+  const r = JSON.parse(UrlFetchApp.fetch('https://api.telegram.org/bot' + t + '/getUpdates?limit=100', { muteHttpExceptions: true }).getContentText());
+  let chat = null;
+  (r.result || []).forEach(function (u) { if (u.message && u.message.text === '/start ' + c && u.message.chat.type === 'private') chat = String(u.message.chat.id); });
+  if (!chat) return { ok: false };
+  if (dove === 'capo') P.setProperty('tgCapo', chat);
+  else { const u = leggi(dove); if (!u) return { error: 'accesso non trovato' }; u.tg = chat; scrivi(dove, u); }
+  cache.remove('tg-' + c);
+  telegram(chat, 'Collegato! Qui ti arriveranno le richieste di entrare.');
+  return { ok: true };
+}
+
+// ---------- libri ----------
+function dentro(oggetto, cartella) {
+  const it = oggetto.getParents();
+  while (it.hasNext()) { const par = it.next(); if (par.getId() === cartella || dentro(par, cartella)) return true; }
+  return false;
+}
+function libro(id, bib) {
+  const f = DriveApp.getFileById(id);
+  if (!EBOOK.test(f.getName()) || !dentro(f, bib.cartella)) throw new Error('questo file non è un libro della biblioteca');
+  return f;
+}
+function raccogli(cartella, files) {
+  const fs = cartella.getFiles();
+  while (fs.hasNext()) { const f = fs.next(); if (EBOOK.test(f.getName())) files.push({ id: f.getId(), name: f.getName(), size: f.getSize() }); }
+  const ds = cartella.getFolders();
+  while (ds.hasNext()) raccogli(ds.next(), files);
+}
+function carica(b, bib) {
+  const name = pulito(b.name, 200);
+  if (!EBOOK.test(name)) return { error: 'questo tipo di file non è un ebook' };
+  const cart = DriveApp.getFolderById(bib.cartella), bytes = Utilities.base64Decode(b.data), it = cart.getFilesByName(name);
+  while (it.hasNext()) { const f = it.next(); if (f.getSize() === bytes.length) return { ok: true, existed: true, id: f.getId(), name: name, size: bytes.length }; }
+  const nuovo = cart.createFile(Utilities.newBlob(bytes, 'application/epub+zip', name));
+  return { ok: true, id: nuovo.getId(), name: name, size: bytes.length };
+}
+function copertina(id, bib) {
+  const f = libro(id, bib);
+  if (!/\.epub$/i.test(f.getName())) return { none: true };
+  const blobs = Utilities.unzip(f.getBlob().setContentType('application/zip'));
+  const by = {};
+  blobs.forEach(function (b) { by[b.getName()] = b; });
+  let img = null, meta = {};
+  try {
+    const cont = by['META-INF/container.xml'].getDataAsString();
+    const opfPath = /full-path="([^"]+)"/.exec(cont)[1];
+    const opf = by[opfPath].getDataAsString();
+    const dir = opfPath.indexOf('/') >= 0 ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+    const tg = function (n) { const m = new RegExp('<dc:' + n + '\\b[^>]*>([\\s\\S]*?)</dc:' + n + '>', 'i').exec(opf); return m ? m[1].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ').trim() : ''; };
+    meta = { title: tg('title'), author: tg('creator') };
+    const items = opf.match(/<item\b[^>]*>/g) || [];
+    const attr = function (t, n) { const m = new RegExp('\\b' + n + '="([^"]*)"').exec(t); return m ? m[1] : ''; };
+    let href = '';
+    items.forEach(function (t) { if (/cover-image/.test(attr(t, 'properties'))) href = attr(t, 'href'); });
+    if (!href) {
+      const m = /<meta[^>]*name="cover"[^>]*content="([^"]+)"/.exec(opf) || /<meta[^>]*content="([^"]+)"[^>]*name="cover"/.exec(opf);
+      if (m) items.forEach(function (t) { if (attr(t, 'id') === m[1]) href = attr(t, 'href'); });
+    }
+    if (!href) {
+      items.forEach(function (t) {
+        if (!href && /^image\//.test(attr(t, 'media-type')) && /cover|copertina/i.test(attr(t, 'href'))) href = attr(t, 'href');
+      });
+    }
+    if (href) {
+      let h = decodeURIComponent(href);
+      img = by[dir + h] || by[h];
+      if (!img) blobs.forEach(function (b) { if (!img && b.getName().slice(-h.replace(/^(\.\.\/)+/, '').length) === h.replace(/^(\.\.\/)+/, '')) img = b; });
+    }
+  } catch (e) {}
+  if (!img) return { none: true, title: meta.title, author: meta.author };
+  const bytes = img.getBytes();
+  if (bytes.length > 3000000) return { none: true, title: meta.title, author: meta.author };
+  return { mime: img.getContentType() || 'image/jpeg', data: Utilities.base64Encode(bytes), title: meta.title, author: meta.author };
+}
+
+function modificaMeta(b, bib) {
+  const f = libro(b.id, bib);
+  if (!/\.epub$/i.test(f.getName())) return { error: 'si possono modificare solo gli EPUB' };
+  const blobs = Utilities.unzip(f.getBlob().setContentType('application/zip'));
+  const by = {};
+  blobs.forEach(function (x, i) { by[x.getName()] = i; });
+  const cont = blobs[by['META-INF/container.xml']].getDataAsString();
+  const opfPath = /full-path="([^"]+)"/.exec(cont)[1];
+  const opfIdx = by[opfPath];
+  let opf = blobs[opfIdx].getDataAsString();
+  const esc = function (v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  const setTag = function (tag, val) {
+    const re = new RegExp('(<dc:' + tag + '\\b[^>]*>)[\\s\\S]*?(</dc:' + tag + '>)', 'i');
+    if (re.test(opf)) opf = opf.replace(re, function (m, a, c) { return a + esc(val) + c; });
+    else opf = opf.replace(/(<metadata\b[^>]*>)/i, function (m) { return m + '<dc:' + tag + '>' + esc(val) + '</dc:' + tag + '>'; });
+  };
+  if (b.title) setTag('title', b.title);
+  if (b.author) setTag('creator', b.author);
+  const first = [], rest = [];
+  blobs.forEach(function (x, i) {
+    const y = i === opfIdx ? Utilities.newBlob(opf, 'application/xml', opfPath) : x;
+    (x.getName() === 'mimetype' ? first : rest).push(y);
+  });
+  const zip = Utilities.zip(first.concat(rest), f.getName());
+  zip.setContentType('application/epub+zip');
+  const nuovo = DriveApp.getFolderById(bib.cartella).createFile(zip);
+  f.setTrashed(true);
+  return { ok: true, id: nuovo.getId(), name: nuovo.getName(), size: nuovo.getSize() };
+}
+
+// ---------- segni di lettura, preferiti, citazioni (q@@), sottolineature (h@@) ----------
+function fileProgresso(bib) {
+  const it = DriveApp.getFolderById(bib.cartella).getFilesByName(FILE_PROGRESSO);
+  return it.hasNext() ? it.next() : null;
+}
+function leggiProgresso(bib) {
+  const f = fileProgresso(bib);
+  if (!f) return {};
+  try { return JSON.parse(f.getBlob().getDataAsString()); } catch (e) { return {}; }
+}
+function diChi(k) {
+  const m = /^(?:f|q|h)@@([^@|]+)@@/.exec(k) || /^([^@|]+)\|\|/.exec(k);
+  return m ? m[1] : null;
+}
+// Le sottolineature personali escono solo verso chi le ha fatte.
+function visibili(prog, io, me) {
+  const mio = io.capo ? String(me || '') : io.uid, r = {};
+  for (const k in prog) {
+    const v = prog[k], suo = diChi(k);
+    if (suo === null) continue;
+    if (k.indexOf('q@@') === 0) r[k] = v;
+    else if (k.indexOf('h@@') === 0) {
+      if (suo === mio || v.pub) r[k] = v;
+      else if (v.era) r[k] = { n: v.n, t: '', del: 1, last: v.last };
+    } else if (io.capo || suo === mio) r[k] = v;
+  }
+  return r;
+}
+function salvaProgresso(p, bib, io) {
+  return conBlocco(function () {
+    const f = fileProgresso(bib);
+    let prog = {};
+    if (f) prog = JSON.parse(f.getBlob().getDataAsString());      // se è rovinato ci si ferma: non si sovrascrive
+    let n = 0;
+    for (const k in p.items) {
+      if (++n > 1000 || k.length > 500) break;
+      const v = p.items[k], suo = diChi(k), old = prog[k];
+      if (suo === null || !v || typeof v !== 'object' || JSON.stringify(v).length > 6000) continue;
+      if (!io.capo && suo !== io.uid) {
+        // un bibliotecario può togliere le citazioni e le sottolineature condivise dagli altri, nient'altro
+        if (io.ruolo !== 'bibliotecario' || !v.del || !old || !(k.indexOf('q@@') === 0 || (k.indexOf('h@@') === 0 && old.pub))) continue;
+        prog[k] = Object.assign({}, old, { t: '', del: 1, last: Math.max(Number(v.last) || 0, (old.last || 0) + 1) });
+        continue;
+      }
+      if (old && !((v.last || 0) > (old.last || 0))) continue;
+      if (!io.capo) v.n = io.n;
+      if (k.indexOf('h@@') === 0 && (v.pub || (old && (old.pub || old.era)))) v.era = 1;
+      prog[k] = v;
+    }
+    const s = JSON.stringify(prog);
+    if (f) f.setContent(s); else DriveApp.getFolderById(bib.cartella).createFile(FILE_PROGRESSO, s, 'application/json');
+    return { ok: true };
+  });
+}
