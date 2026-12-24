@@ -2,10 +2,11 @@ name: Ascolto
 on:
   push:
     branches: [voci]
-    paths: ['prove/trascrivi.py','voci/prova/**']
+    paths: ['prove/errori.py']
 jobs:
   ascolta:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q faster-whisper "av>=14,<16" --only-binary av && python prove/trascrivi.py
+      - run: pip install -q faster-whisper "av>=14,<16" --only-binary av && python prove/errori.py
