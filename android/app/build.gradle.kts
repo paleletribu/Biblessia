@@ -6,8 +6,8 @@ android {
         applicationId = "it.paleletribu.biblessia"
         minSdk = 24
         targetSdk = 34
-        versionCode = 36
-        versionName = "Mk 36"
+        versionCode = 37
+        versionName = "Mk 37"
     }
     buildTypes {
         getByName("release") { buildConfigField("String", "CASA", "\"https://paleletribu.github.io/Biblessia/\"") }

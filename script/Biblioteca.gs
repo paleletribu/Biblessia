@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 9;
+const VERSIONE = 10;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -93,7 +93,7 @@ function chi(t, bib) {
   if (!t) return null;
   if (String(t) === CHIAVE) return { capo: true, ruolo: 'bibliotecario', uid: '', n: '' };
   const u = leggi('u:' + bib.id + ':' + impronta(t));
-  return u ? { capo: false, ruolo: u.r, uid: u.uid, n: u.n, k: impronta(t) } : null;
+  return u ? { capo: false, ruolo: u.r, uid: u.uid, n: u.n, k: impronta(t), pr: u.pr || [] } : null;
 }
 
 function gestisci(p) {
@@ -121,7 +121,7 @@ function gestisci(p) {
     const files = [];
     const sc = scelte(bib);
     tuttiFile(bib, sc).forEach(function (f) { if (visibile(f, sc, io)) files.push(sc.priv.indexOf(f.id) >= 0 ? { id: f.id, name: f.name, size: f.size, p: 1 } : { id: f.id, name: f.name, size: f.size }); });
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id };
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [] };
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length : 0);
     return r;
   }
@@ -148,11 +148,12 @@ function gestisci(p) {
   });
   if (a === 'invita') return invita(p, bib, io);
   if (a === 'gestione') {
-    const us = conPrefisso('u:' + bib.id + ':');
+    const us = conPrefisso('u:' + bib.id + ':'), st = attivita(bib);
     return {
       attese: inAttesa(bib),
       desideri: desideri(bib, io),
-      persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k }; }),
+      persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k, ts: us[k].ts || 0, pr: us[k].pr || [], st: st[us[k].uid] || null }; }),
+      inviti: inviti(bib),
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
       nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
@@ -177,6 +178,14 @@ function gestisci(p) {
   if (a === 'cartelle') return cartelle(p, bib);
   if (a === 'cosa') { const sc = scelte(bib); return { files: tuttiFile(bib, sc), doc: sc.doc, mostra: sc.mostra, nasc: sc.nasc, priv: sc.priv, cartelle: nomiCartelle(sc, bib) }; }
   if (a === 'scegli') return conBlocco(function () { return scegli(p, bib); });
+  if (a === 'viainvito') { P.deleteProperty('i:' + bib.id + ':' + p.k); return { ok: true }; }
+  if (a === 'premia') return conBlocco(function () {
+    const k = 'u:' + bib.id + ':' + p.k, u = leggi(k);
+    if (!u) return { error: 'questa persona non c\'è più' };
+    u.pr = (Array.isArray(p.pr) ? p.pr : []).slice(0, 12).map(function (x) { return { e: pulito(x.e, 8), t: pulito(x.t, 40), ts: Number(x.ts) || Date.now() }; }).filter(function (x) { return x.t; });
+    scrivi(k, u);
+    return { ok: true, pr: u.pr };
+  });
   if (a === 'privato') return conBlocco(function () { return privato(p, bib, io); });
   if (a === 'sposta') return sposta(p, bib);
   if (a === 'creabib') return conBlocco(function () {
@@ -439,6 +448,23 @@ function invita(p, bib, io) {
     scrivi('i:' + bib.id + ':' + impronta(c), { da: nomeLettore(p.da), k: f ? f.getName() + '|' + f.getSize() : '', f: ora + 6048e5 });
     return { ok: true, c: c };
   });
+}
+function inviti(bib) {
+  const i = conPrefisso('i:' + bib.id + ':'), r = [];
+  for (const k in i) if (i[k].f > Date.now()) r.push({ k: k, da: i[k].da, b: String(i[k].k || '').split('|')[0], f: i[k].f });
+  return r;
+}
+/* per ogni lettore: ultima lettura e quanti libri ha finito o sta leggendo. I titoli non si dicono. */
+function attivita(bib) {
+  const p = leggiProgresso(bib), r = {}, di = function (u) { return r[u] || (r[u] = { u: 0, f: 0, l: 0 }); };
+  for (const k in p) {
+    const i = k.indexOf('||');
+    if (i <= 0 || k.indexOf('@@') >= 0) continue;
+    const uid = k.slice(0, i), s = di(uid), x = p[k], fl = p['f@@' + uid + '@@' + k.slice(i + 2)] || {};
+    s.u = Math.max(s.u, x.last || 0);
+    if (fl.done === 1 || (fl.done !== 0 && (x.pct || 0) >= 0.97)) s.f++; else if ((x.pct || 0) > 0) s.l++;
+  }
+  return r;
 }
 function vediInvito(p, bib) {
   const i = leggi('i:' + bib.id + ':' + impronta(p.c));

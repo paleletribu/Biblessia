@@ -38,3 +38,11 @@ def arrivo():
     q=sh("adb shell content query --uri content://media/external/file --projection _id:_display_name | grep Dono");i=q.split('_id=')[1].split(',')[0]
     print('APK apertura',sh(f"adb shell am start -a android.intent.action.VIEW -t application/epub+zip -d content://media/external/file/{i} --grant-read-uri-permission -n {P}/.Principale")[-160:]);time.sleep(8);return J("books.map(b=>b.key).join(' ; ')")
 prova('libro aperto da un\'altra app',arrivo)
+
+def avviso():
+    open('finta.json','w').write(json.dumps({'files':[{'id':'a','name':'a.epub'},{'id':'b','name':'b.epub'},{'id':'c','name':'c.epub'}]}))
+    J("BibApp.sorveglia(JSON.stringify([{u:'http://localhost:8790/finta.json',l:'b1',t:'x',n:'Pbiblio',v:['a']}]));1");time.sleep(1);sh('adb shell input keyevent 3');time.sleep(1)
+    r=sh(f'adb shell cmd jobscheduler run -f {P} 77');time.sleep(6);n=sh('adb shell dumpsys notification --noredact')
+    i=n.find('id=78');q=n[i:i+3500];sh('adb shell cmd statusbar expand-notifications');time.sleep(2);sh('adb exec-out screencap -p > lista.png')
+    return r[:80]+' | titolo '+('2 libri nuovi' in q and 'OK' or 'ROTTO')+' | numero '+str('number=2' in q)
+prova('avviso ad app chiusa',avviso)

@@ -24,6 +24,7 @@
         <data android:scheme="content"/><data android:mimeType="application/epub+zip"/><data android:mimeType="application/pdf"/><data android:mimeType="application/x-mobipocket-ebook"/><data android:mimeType="application/x-fictionbook+xml"/>
       </intent-filter>
     </activity>
+    <service android:name=".Sentinella" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
     <service android:name=".Lettura" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     <provider android:name="androidx.core.content.FileProvider" android:authorities="it.paleletribu.biblessia.file" android:exported="false" android:grantUriPermissions="true">
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/percorsi"/>
