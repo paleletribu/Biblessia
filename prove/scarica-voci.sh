@@ -1,7 +1,7 @@
 #!/bin/bash
 # Scarica le voci da Hugging Face in voci/ (versioni bloccate annotate in voci/ORIGINE.txt)
 set -e
-H=https://huggingface.co; cd "$(dirname "$0")/../voci"; : > ORIGINE.txt
+H=https://huggingface.co; mkdir -p voci; cd voci; : > ORIGINE.txt
 g(){ mkdir -p "$(dirname "$3")"; curl -sfL "$H/$1/resolve/$REV/$2" -o "$3"; echo "$1@$REV $2 -> $3 $(sha256sum "$3" | cut -d' ' -f1)" >> ORIGINE.txt; }
 rev(){ REV=$(curl -sf $H/api/models/$1 | python3 -c "import json,sys;print(json.load(sys.stdin)['sha'])"); }
 R=rhasspy/piper-voices; rev $R
