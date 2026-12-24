@@ -1,0 +1,36 @@
+// In lettura in alto, Già letti, segni per i libri non ancora scaricati
+const {chromium}=require('playwright');const fs=require('fs');const finto=require('./finto.js');
+const ok=(c,m)=>{console.log((c?'✓ ':'✗ ROTTO ')+m);if(!c)process.exitCode=1;};
+const app=fs.readFileSync('/home/claude/biblessia/index.html','utf8');const EL=/const ELENCO_URL='([^']+)'/.exec(app)[1],KEY='K'.repeat(48);
+const c=finto({chiave:KEY,nome:'Pbiblio',desc:'x',centrale:true,rete:()=>{}});const books=c.Folder('Books',c.root);
+const pr=fs.readFileSync('t/prova.epub');
+const F=n=>c.File(n,pr,books);['aaa.epub','surfista.epub','sfera.epub','finito.epub'].forEach(F);
+c.File('_progresso-lettore.json',Buffer.from(JSON.stringify({['fra paolo||sfera.epub|'+pr.length]:{n:'Fra Paolo',ch:0,idx:2,pct:.3,last:1000},['fra paolo||finito.epub|'+pr.length]:{n:'Fra Paolo',ch:2,idx:2,pct:.99,last:900}})),books);
+(async()=>{const b=await chromium.launch(),errs=[];const x=await b.newContext({viewport:{width:393,height:800}});
+await x.route(/script\.google|openlibrary|googleapis/,r=>{const u=r.request().url();const J=o=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)});if(!u.includes('script.google'))return J({});
+ return J(r.request().method()==='POST'?c.post(r.request().postData()):c.get(Object.fromEntries(new URL(u).searchParams)));});
+await x.addInitScript(()=>['tourL','tourR'].forEach(k=>localStorage.setItem('lettoreEpub.'+k,'1')));
+const p=await x.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());const W=t=>p.waitForTimeout(t);
+await p.goto('http://localhost:8790/#entra='+Buffer.from(JSON.stringify({u:EL,l:'',t:KEY,n:'Fra Paolo'})).toString('base64url'));await W(2000);
+await p.click('[data-u="fra paolo"]').catch(()=>{});await W(2500);
+const G=()=>p.evaluate(()=>[...document.querySelectorAll('#grid>*')].map(e=>e.classList.contains('grp')?'['+e.textContent+']':(e.dataset.rn||(books.find(b=>b.id===e.dataset.id)||{}).key.split('.')[0])).join(' | '));
+let g=await G();console.log(' ',g);ok(/^\[In lettura \(1\)\] \| sfera \| \[Altri libri\]/.test(g)&&!/finito/.test(g),'sfera in alto anche se non scaricata; finito non è tra i libri');
+await p.evaluate(()=>{const i=D.list.findIndex(f=>f.name==='surfista.epub');openRemMenu(i);});await W(300);await p.screenshot({path:'/tmp/claude-0/s/946082692897/scratchpad/menu.png'});await p.click('#cmLeggo');await W(2800);
+g=await G();console.log(' ',g);ok(/^\[In lettura \(2\)\] \| surfista \| sfera/.test(g),'surfista segnato a mano: primo');
+const J=()=>JSON.parse(books.files.find(f=>f.name==='_progresso-lettore.json').b.toString());
+ok(Object.entries(J()).some(([k,v])=>/^f@@fra paolo@@surfista/.test(k)&&v.leggo===1),'il segno arriva su Drive');
+await p.evaluate(()=>{S.view='done';renderLib();});ok(/^finito$/.test(await G()),'Già letti: finito');
+await p.evaluate(()=>{S.view='all';renderLib();});await p.screenshot({path:'/tmp/claude-0/s/946082692897/scratchpad/lib.png'});
+await p.evaluate(()=>dDownload(D.list.find(f=>f.name==='surfista.epub')));await W(3500);
+ok(await p.evaluate(()=>!!cur&&isReading(cur.meta)),'scaricato e aperto: resta in lettura');
+await p.evaluate(()=>{S.full=true;applyS();mostraBarre();});await W(300);ok(await p.evaluate(()=>document.body.classList.contains('showbars')),'a tutto schermo i pulsanti si vedono all’apertura');
+await W(5200);ok(await p.evaluate(()=>!document.body.classList.contains('showbars')),'poi si nascondono');
+await p.mouse.move(200,20);await W(300);ok(await p.evaluate(()=>document.body.classList.contains('showbars')),'col mouse in alto ricompaiono');await p.mouse.move(200,400);await W(300);ok(await p.evaluate(()=>!document.body.classList.contains('showbars')),'e tornano nascosti');
+await p.evaluate(()=>{S.full=false;applyS();});
+await p.evaluate(()=>goChapter(cur.spine.length-1,0));await W(3500);
+for(let i=0;i<40;i++){await p.keyboard.press(i%2?'ArrowRight':'PageDown');await p.evaluate(()=>{const c=$('#content');userScrolled=true;if(S.pages)c.scrollLeft+=c.clientWidth;else c.scrollTop+=400;});await p.mouse.wheel(0,400);await W(60);}
+await W(1500);ok(await p.evaluate(()=>isDone(cur.meta)),'arrivato in fondo: finito da solo');
+await p.evaluate(()=>closeReader());await W(1500);g=await G();console.log(' ',g);ok(!/In lettura \(2\)|surfista/.test(g)&&/In lettura \(1\)/.test(g),'tolto da In lettura e da Libri');
+await p.evaluate(()=>{S.view='done';renderLib();});g=await G();console.log('  letti:',g);ok(g.split('|').length===2,'è in Già letti');
+await p.evaluate(()=>openDrawer());await W(300);console.log('  menu:',(await p.innerText('#dList')).replace(/\n/g,' ').slice(0,120));
+console.log('ERRORI',JSON.stringify(errs));await b.close();})();

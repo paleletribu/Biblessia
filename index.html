@@ -240,7 +240,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <div id="trStatus" class="hidden"><span class="spin"></span><span id="trTxt"></span><button id="trFerma">Annulla</button></div>
     <div id="sortRow"><label for="sortSel">Ordina per</label><select id="sortSel"><option value="added">Caricamento</option><option value="title">Titolo</option><option value="author">Autore</option><option value="year">Anno</option></select><button class="btn2" id="sortDir" aria-label="Inverti ordine"></button></div>
     <div id="grid"></div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 32</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 33</footer>
   </div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
   <input type="file" id="fileDir" webkitdirectory multiple hidden>
@@ -310,6 +310,8 @@ body.eink .seg button.on{outline:3px solid #000}
 
 <div id="sheetCard" class="sheet hidden">
   <h2 id="cmTitle" style="font-size:17px"></h2>
+  <div class="row2"><button class="btn2" id="cmLeggo" style="width:100%"></button></div>
+  <div class="row2"><button class="btn2" id="cmFin" style="width:100%"></button></div>
   <div class="row2"><button class="btn2" id="cmEdit" style="width:100%">Modifica titolo e autore</button></div>
   <div class="row2"><button class="btn2" id="cmTrad" style="width:100%">Traduci in italiano</button></div>
   <div class="row2"><button class="btn2" id="cmShare" style="width:100%">Condividi il file</button></div>
@@ -1034,12 +1036,39 @@ async function setF(b,k,v){
   queueFlags(b,U.id);clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),4000);
 }
 const isDone=b=>F(b,'done')===undefined?P(b).pct>=0.97:!!F(b,'done');
-const isReading=b=>{const p=P(b);return p.last>0&&p.pct>0&&!isDone(b);};
+const isReading=b=>{const p=P(b),l=F(b,'leggo');return !isDone(b)&&(l===undefined?p.last>0&&p.pct>0:!!l);};
+const letto=b=>Math.max(P(b).last||0,F(b,'leggo')?(b.flags[U.id].last||0):0);
+/* i libri della biblioteca non ancora scaricati qui: segni di lettura presi da Drive */
+let PR={},prK='';
+const prCarica=()=>{if(prK!==D.k){prK=D.k;PR={};try{PR=JSON.parse(localStorage.getItem('biblessia.pr.'+D.k)||'{}');}catch(e){}}};
+const prSalva=()=>{try{localStorage.setItem('biblessia.pr.'+D.k,JSON.stringify(PR));}catch(e){}};
+function prPrendi(map){prK=D.k;PR={};for(const k in map) if(k.startsWith('f@@')||/^[^@|]+\|\|/.test(k)) PR[k]=map[k];prSalva();}
+function RS(f){   // stato di un libro non scaricato
+  prCarica();const id=U&&U.id,k=dKey(f),p=PR[id+'||'+k]||ZERO,g=PR['f@@'+id+'@@'+k]||{};
+  const done=g.done===undefined||g.done<0?(p.pct||0)>=0.97:!!g.done,lg=g.leggo===undefined||g.leggo<0?undefined:!!g.leggo;
+  return {pct:p.pct||0,done,fav:!!g.fav,toread:!!g.toread,leggo:lg,reading:!done&&(lg===undefined?p.last>0&&p.pct>0:lg),last:Math.max(p.last||0,lg?g.last||0:0)};
+}
+function remSegna(f,o){
+  if(!U||!dConfigured()) return;
+  prCarica();const k='f@@'+U.id+'@@'+dKey(f),g=PR[k]||{};
+  const e=Object.assign({fav:false,toread:false,done:-1,leggo:-1},g,o,{n:U.name,last:Date.now()});
+  PR[k]=e;prSalva();if(D.v>=3&&mioInvio(U.id)){pend[k]=e;clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),2000);}
+}
+async function segnaLeggo(t,v){
+  if(t.b){t.b.flags=t.b.flags||{};if(v) await setF(t.b,'done',false);await setF(t.b,'leggo',v);}
+  else remSegna(t.f,v?{leggo:1,done:0}:{leggo:0});
+  renderLib();toast(v?'Ora è in alto, tra i libri che stai leggendo':'Tolto dai libri che stai leggendo');
+}
+async function segnaFinito(t,v){
+  if(t.b) await setF(t.b,'done',v);else remSegna(t.f,{done:v?1:0});
+  renderLib();toast(v?'Spostato in Già letti':'Tolto da Già letti');
+}
 const IC={star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
 const VIEWS=[['reading','In lettura','cycle'],['all','Libri','book'],['docs','Documenti','doc'],['fav','Preferiti','star'],['toread','Da leggere','clock'],['done','Già letti','check'],['authors','Autori','person'],['formats','Formati','layers'],['quotes','Citazioni','quote'],['hls','Sottolineature','quote'],['download','Download da Drive','dl']];
 function openDrawer(){
   const V=S.view||'all';
-  const cnt=k=>k==='reading'?books.filter(isReading).length:k==='fav'?books.filter(b=>F(b,'fav')).length:k==='toread'?books.filter(b=>F(b,'toread')).length:k==='done'?books.filter(isDone).length:k==='all'?books.filter(b=>catOf(b)==='book').length:k==='docs'?books.filter(b=>catOf(b)==='doc').length:k==='quotes'?books.reduce((n,b)=>n+(b.quotes||[]).filter(q=>!q.del).length,0):k==='hls'?books.reduce((n,b)=>n+hlVis(b).length,0):k==='download'?(dConfigured()?D.list.filter(f=>!books.some(b=>b.key===dKey(f))).length:0):'';
+  const rs=dConfigured()?D.list.filter(f=>!books.some(b=>b.key===dKey(f))).map(f=>[f,RS(f)]):[],rn=k=>rs.filter(x=>x[1][k]).length,rc=c=>rs.filter(x=>!x[1].done&&catOfName(x[0].name)===c).length;
+  const cnt=k=>k==='reading'?books.filter(isReading).length+rn('reading'):k==='fav'?books.filter(b=>F(b,'fav')).length+rn('fav'):k==='toread'?books.filter(b=>F(b,'toread')).length+rn('toread'):k==='done'?books.filter(isDone).length+rn('done'):k==='all'?books.filter(b=>catOf(b)==='book'&&!isDone(b)).length+rc('book'):k==='docs'?books.filter(b=>catOf(b)==='doc'&&!isDone(b)).length+rc('doc'):k==='quotes'?books.reduce((n,b)=>n+(b.quotes||[]).filter(q=>!q.del).length,0):k==='hls'?books.reduce((n,b)=>n+hlVis(b).length,0):k==='download'?(dConfigured()?D.list.filter(f=>!books.some(b=>b.key===dKey(f))).length:0):'';
   $('#dWho').textContent=(D.k==='mia'?'':D.nome+' · ')+(!U?'':(S.mode==='solo'&&!D.uid?'Uso personale · ':'Legge: ')+U.name);
   const it=(x,ic,l)=>`<button class="ditem" data-x="${x}"><svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg>${l}</button>`;
   $('#dList').innerHTML=VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia lettore')+it('solo','person','Uso personale'));
@@ -1062,7 +1091,8 @@ $('#dList').addEventListener('click',e=>{
 });
 async function flagBook(id,k){
   const b=books.find(x=>x.id===id);if(!b) return;
-  await setF(b,k,k==='done'?!isDone(b):!F(b,k));
+  if(k==='done'){await segnaFinito({b},!isDone(b));return;}
+  await setF(b,k,!F(b,k));
   renderLib();
 }
 function sortBooks(){
@@ -1094,8 +1124,11 @@ function renderLib(){
   remote.sort((a,b)=>remT(a[0]).localeCompare(remT(b[0]),'it',{sensitivity:'base'}));
   $('#empty').classList.toggle('hidden',books.length>0||remote.length>0);
   const V=S.view||'all';
-  let list=books.filter(b=>V==='reading'?isReading(b):V==='fav'?F(b,'fav'):V==='toread'?F(b,'toread'):V==='done'?isDone(b):V==='download'?false:V==='all'?catOf(b)==='book':V==='docs'?catOf(b)==='doc':true);
-  const showRemote=V==='all'||V==='docs'||V==='download';
+  let list=books.filter(b=>V==='reading'?isReading(b):V==='fav'?F(b,'fav'):V==='toread'?F(b,'toread'):V==='done'?isDone(b):V==='download'?false:V==='all'?catOf(b)==='book'&&!isDone(b):V==='docs'?catOf(b)==='doc'&&!isDone(b):true);
+  const sez=['reading','fav','toread','done'].includes(V);
+  const showRemote=V==='all'||V==='docs'||V==='download'||sez;
+  if(sez) remote=remote.filter(([f])=>RS(f)[V]);
+  if(V==='all'||V==='docs') remote=remote.filter(([f])=>!RS(f).done);
   if(V==='all'||V==='docs') remote=remote.filter(([f])=>catOfName(f.name)===(V==='all'?'book':'doc'));
   $('#main').classList.toggle('qv',V==='quotes'||V==='hls');
   if(V==='quotes'||V==='hls') list=[];
@@ -1108,14 +1141,22 @@ function renderLib(){
     const fmt=b.kind==='text'?'TESTO':String(b.fmt||'epub').toUpperCase();
     return `<div class="card" data-id="${esc(b.id)}"><div class="cover">${cv}</div><div class="cinfo"><div class="ctitle">${esc(b.title)}</div><div class="cauth">${esc(b.author||'')}</div><div class="cauth">${fmt}${b.kind==='text'?'':', '+szs(b)}${pc>0?' · letto '+pc+'%':''}</div><div class="prog"><i style="width:${pc}%"></i></div><div class="cacts"><button data-fav="${esc(b.id)}" class="${F(b,'fav')?'on':''}" aria-label="Preferito"><svg viewBox="0 0 24 24"><path d="${F(b,'fav')?IC.starF:IC.star}"/></svg></button><button data-toread="${esc(b.id)}" class="${F(b,'toread')?'on':''}" aria-label="Da leggere"><svg viewBox="0 0 24 24"><path d="${IC.clock}"/></svg></button><button data-done="${esc(b.id)}" class="${isDone(b)?'on':''}" aria-label="Già letto"><svg viewBox="0 0 24 24"><path d="${IC.check}"/></svg></button><button data-del="${esc(b.id)}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   };
-  const remCard=([f,i])=>`<div class="card remote" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt=""></div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div><div class="cauth">${remA(f)?esc(remA(f))+'<br>':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB</div><div class="cacts"><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
+  const remCard=([f,i])=>`<div class="card remote" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt=""></div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div><div class="cauth">${remA(f)?esc(remA(f))+'<br>':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB${RS(f).pct>=.005?' · letto '+Math.round(RS(f).pct*100)+'%':''}</div><div class="cacts"><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   let html='';
   if(V==='authors'||V==='formats'){
     const g={};
     list.forEach(b=>{const k=V==='authors'?(b.author||'Autore sconosciuto'):(b.kind==='text'?'TESTO':String(b.fmt||'epub').toUpperCase());(g[k]=g[k]||[]).push(card(b));});
     remote.forEach(r=>{const f=r[0];const k=V==='authors'?(remA(f)||'Autore sconosciuto'):String(fmtOf(f.name)||'epub').toUpperCase();(g[k]=g[k]||[]).push(remCard(r));});
     html=Object.keys(g).sort((x,y)=>x.localeCompare(y,'it',{sensitivity:'base'})).map(k=>`<div class="grp">${esc(k)} (${g[k].length})</div>`+g[k].join('')).join('');
-  }else html=list.map(card).join('');
+  }else{
+    /* in alto i libri che sto leggendo, dal più recente; gli altri sotto */
+    if(V==='all'||V==='docs'||V==='reading'){
+      const su=list.filter(isReading).map(b=>[letto(b),card(b)]).concat(remote.filter(([f])=>RS(f).reading).map(r=>[RS(r[0]).last,remCard(r)])).sort((a,b)=>b[0]-a[0]);
+      list=list.filter(b=>!isReading(b));remote=remote.filter(([f])=>!RS(f).reading);
+      if(su.length) html=(V==='reading'?'':'<div class="grp">In lettura ('+su.length+')</div>')+su.map(x=>x[1]).join('')+(V!=='reading'&&(list.length||remote.length)?'<div class="grp">'+(V==='all'?'Altri libri':'Altri documenti')+'</div>':'');
+    }
+    html+=list.map(card).join('');
+  }
   if(V==='quotes'){
     const all=[];books.forEach(b=>(b.quotes||[]).filter(q=>!q.del).forEach(q=>all.push([b,q])));
     const names={};all.forEach(([b,q])=>names[q.uid]=q.n);
@@ -1165,6 +1206,9 @@ function menuShow(){
   const t=tgt,loc=!!t.b;
   $('#cmTitle').textContent=loc?t.b.title:remT(t.f);
   $('#cmMove').style.display=loc?'':'none';
+  const fin=loc?isDone(t.b):RS(t.f).done,leg=loc?isReading(t.b):RS(t.f).reading;
+  $('#cmLeggo').textContent=leg?'Non lo sto più leggendo':'Lo sto leggendo';
+  $('#cmFin').textContent=fin?'Non l’ho finito':'L’ho finito';
   $('#cmDel').style.display=loc?'':'none';
   if(loc) $('#cmMove').textContent=catOf(t.b)==='book'?'Sposta in Documenti':'Sposta in Libri';
   $('#cmDrv').style.display=t.f&&canEdit()?'':'none';
@@ -1174,6 +1218,8 @@ function menuShow(){
   $('#cmShare').style.display=(loc&&t.b.kind==='text')?'none':'';
   openSheet('#sheetCard');
 }
+$('#cmLeggo').onclick=()=>{const t=tgt;if(!t) return;closeSheets();segnaLeggo(t,!(t.b?isReading(t.b):RS(t.f).reading));};
+$('#cmFin').onclick=()=>{const t=tgt;if(!t) return;closeSheets();segnaFinito(t,!(t.b?isDone(t.b):RS(t.f).done));};
 function openCardMenu(id){
   const b=books.find(x=>x.id===id);if(!b) return;
   menuId=id;tgt={b,f:dFileOf(b)};menuShow();
@@ -2067,6 +2113,7 @@ async function dSync(quiet){
     if(j.uid&&(D.uid!==j.uid||D.n!==j.n)){D.uid=j.uid;D.n=j.n;showWho();}
     saveD();titoloBib();
     const pr=j.progress||{};
+    prPrendi(Object.assign({},pr,pend));
     await applyRemoteProgress(pr);
     for(const b of books){
       for(const u of USERS){const r=pr[u.id+'||'+b.key],p=b.prog&&b.prog[u.id];if(p&&p.last>0&&(!r||p.last>(r.last||0))) queueProgress(b,u.id);}
@@ -2350,7 +2397,7 @@ async function applyRemoteProgress(map){
     if(k.startsWith('f@@')){
       const [,uid,bk]=k.split('@@'),b=byKey[bk];if(!b||!e) continue;
       const f=b.flags&&b.flags[uid];
-      if((e.last||0)>((f&&f.last)||0)){b.flags=b.flags||{};b.flags[uid]={fav:!!e.fav,toread:!!e.toread,last:e.last};if(e.done>=0) b.flags[uid].done=!!e.done;dirty.add(b);}
+      if((e.last||0)>((f&&f.last)||0)){b.flags=b.flags||{};b.flags[uid]={fav:!!e.fav,toread:!!e.toread,last:e.last};if(e.done>=0) b.flags[uid].done=!!e.done;if(e.leggo>=0) b.flags[uid].leggo=!!e.leggo;dirty.add(b);}
     }else if(k.startsWith('q@@')){
       const [,uid,bk,qid]=k.split('@@'),b=byKey[bk];if(!b||!e) continue;
       b.quotes=b.quotes||[];
@@ -2395,7 +2442,7 @@ function queueFlags(b,uid){
   if(!mioInvio(uid)) return;
   const u=USERS.find(x=>x.id===uid),f=b.flags&&b.flags[uid];
   if(!u||!f||!f.last) return;
-  pend['f@@'+uid+'@@'+b.key]={n:u.name,fav:!!f.fav,toread:!!f.toread,done:f.done===undefined?-1:(f.done?1:0),last:f.last};
+  pend['f@@'+uid+'@@'+b.key]={n:u.name,fav:!!f.fav,toread:!!f.toread,done:f.done===undefined?-1:(f.done?1:0),leggo:f.leggo===undefined?-1:(f.leggo?1:0),last:f.last};
 }
 const mioInvio=(uid,del)=>!D.uid||uid===D.uid||(del&&D.ruolo==='bibliotecario');
 function queueHl(b,h){
@@ -2429,7 +2476,7 @@ async function dDownload(f){
     const blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();
     await importFiles([new File([blob],j.name,{type:'application/epub+zip'})]);
     const b=books.find(x=>x.key===j.name+'|'+j.size);
-    if(b){b.backed=true;await rq(store('books','readwrite').put(b));openBook(b.id);}
+    if(b){b.backed=true;await rq(store('books','readwrite').put(b));prCarica();await applyRemoteProgress(PR);openBook(b.id);}
   }catch(err){toast('Errore: '+err.message);}
   dl.delete(f.id);
 }
@@ -2509,12 +2556,27 @@ async function openBook(id){
     $('#reader').classList.remove('hidden');
     $('#content').lang=cur.lang;
     $('#hTitle').textContent=meta.title;
+    mostraBarre();
     history.pushState({r:1},'');
     await goChapter(Math.min(P(meta).ch||0,cur.spine.length-1),P(meta).idx||0);
     backupBook(meta);
     if(!localStorage.getItem('lettoreEpub.tourR')) setTimeout(()=>tour(TOUR_R,'lettoreEpub.tourR'),500);
   }catch(err){console.error(err);toast('Impossibile aprire il libro: '+err.message);}
 }
+/* a tutto schermo: i pulsanti si vedono appena si apre il libro, e col mouse vicino ai bordi */
+let barT=0,barM=false;
+function mostraBarre(){
+  if(!S.full) return;
+  document.body.classList.add('showbars');clearTimeout(barT);
+  toast('Tocca al centro della pagina per i pulsanti');
+  barT=setTimeout(()=>{if(!tts.playing&&!barM) document.body.classList.remove('showbars');},5000);
+}
+document.addEventListener('mousemove',e=>{
+  if(!S.full||!cur||!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const h=innerHeight,k=document.body.classList;
+  if(e.clientY<50||e.clientY>h-60){if(!k.contains('showbars')){k.add('showbars');}barM=true;clearTimeout(barT);}
+  else if(barM&&e.clientY>120&&e.clientY<h-160){barM=false;k.remove('showbars');}
+});
 function closeReader(noSave){
   if(!cur) return;
   stopTTS();if(!noSave) flushSave();
@@ -2780,11 +2842,22 @@ function updHead(){
   const {label}=chapterLabel();
   $('#hSub').textContent=`Cap. ${cur.ch+1}/${cur.spine.length} · ${Math.round(calcPct()*100)}%`+(label?' · '+label:'');
 }
+function allaFine(){
+  if(cur.ch<cur.spine.length-1) return false;
+  const c=$('#content');
+  return S.pages?c.scrollLeft+c.clientWidth>=c.scrollWidth-8:c.scrollTop+c.clientHeight>=c.scrollHeight-40;
+}
+async function finito(){   // arrivato all'ultima pagina: passa in Già letti
+  const m=cur&&cur.meta;if(!m||cur.fin) return;cur.fin=true;
+  if(F(m,'done')===true) return;
+  await setF(m,'done',true);toast('Libro finito: lo trovi in Già letti');
+}
 async function save(){
   if(!cur) return;
   const m=cur.meta;
   if(!U) return;
   setP(m,{ch:cur.ch,idx:cur.idx,pct:calcPct(),last:Date.now()});
+  if(!cur.fin&&userScrolled&&allaFine()) await finito();
   try{await rq(store('books','readwrite').put(m));}catch(e){}
   pushProgress(m);
 }
@@ -3127,7 +3200,7 @@ function speak(){
   const b=cur.blocks[tts.bi];
   if(!b){
     if(cur.ch<cur.spine.length-1){tts.token++;goChapter(cur.ch+1,0);}
-    else{stopTTS();toast('Fine del libro');}
+    else{stopTTS();toast('Fine del libro');finito();}
     return;
   }
   if(!speakable(b)){tts.bi++;tts.si=0;speak();return;}
