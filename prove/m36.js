@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const fs=require('fs');const ok=(c,m)=>{console.log((c?'✓ ':'✗ ROTTO ')+m);if(!c)process.exitCode=1;};
+(async()=>{const b=await chromium.launch(),e=[];const x=await b.newContext({viewport:{width:393,height:800},userAgent:'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile'});
+await x.addInitScript(()=>['tourL','tourR'].forEach(k=>localStorage.setItem('lettoreEpub.'+k,'1')));let p=await x.newPage();p.on('pageerror',q=>e.push(q.message));p.on('dialog',d=>d.accept());const W=t=>p.waitForTimeout(t);
+await p.goto('http://localhost:8790/');await W(900);ok(await p.isVisible('#stInst'),'x');
+await p.click('#stMia');await W(900);await p.evaluate(()=>S.mode==='solo'||goSolo&&goSolo());await W(500);if(await p.isVisible('#whoNew')){await p.fill('#whoNew','Fra Paolo');await p.keyboard.press('Enter');}await W(500);
+await p.setInputFiles('#file','/home/claude/bib/t/prova.epub');await W(2500);await p.evaluate(()=>{if(!cur)openBook(books[0].id)});await W(1200);
+await p.evaluate(()=>goChapter(1,0));await W(1500);await p.evaluate(()=>flushSave());
+const riapri=async()=>{await p.close();p=await x.newPage();p.on('pageerror',q=>e.push(q.message));await p.goto('http://localhost:8790/');await p.waitForTimeout(1500);const w=await p.$('.whoBtn');if(w&&await w.isVisible()) await w.click();await p.waitForTimeout(1500);return p.evaluate(()=>!!cur);};
+ok(await riapri(),'scelta normale: riprende l’ultimo libro');
+await p.evaluate(()=>closeReader());await p.waitForTimeout(600);await p.click('#btnMenu');await p.click('[data-x=avvio]');await p.waitForTimeout(300);await p.screenshot({path:'/tmp/claude-0/s/946082692897/scratchpad/avvio.png'});await p.click('#sheetAvvio [data-avvio=lista]');
+ok(!await riapri(),'scelto «elenco»: apre la lista');await p.screenshot({path:'/tmp/claude-0/s/946082692897/scratchpad/lista.png'});
+await p.evaluate(async()=>{S.avvio='libro';saveS();await setF(books[0],'done',true);});ok(!await riapri(),'un libro finito non viene riaperto');
+console.log('ERRORI',JSON.stringify(e));await b.close();})();

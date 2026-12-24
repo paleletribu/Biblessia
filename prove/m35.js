@@ -8,7 +8,7 @@ const c=finto({chiave:KEY,nome:'Pbiblio',desc:'x',centrale:true,rete:()=>{}});co
 async function disp(){const x=await b.newContext({viewport:{width:393,height:800}});const H={'access-control-allow-origin':'*'};
 await x.route(/script\.google|openlibrary|googleapis|weserv|itunes|mzstatic/,r=>{const u=decodeURIComponent(r.request().url()),J=o=>r.fulfill({status:200,contentType:'application/json',headers:H,body:JSON.stringify(o)}),I=o=>r.fulfill({status:200,contentType:'image/jpeg',headers:H,body:o});
  if(u.includes('script.google')) return J(r.request().method()==='POST'?c.post(r.request().postData()):c.get(Object.fromEntries(new URL(r.request().url()).searchParams)));
- if(u.includes('itunes')) return J({results:[{trackName:'Libro di prova',artistName:'Autore Uno',artworkUrl100:'https://is1-ssl.mzstatic.com/a/100x100bb.jpg'},{trackName:'Altro',artistName:'Tizio',artworkUrl100:'https://is1-ssl.mzstatic.com/no/100x100bb.jpg'}]});
+ if(u.includes('itunes')) return J({results:[{trackName:'Libro di prova edizione nuova',artistName:'Autore Uno',artworkUrl100:'https://is1-ssl.mzstatic.com/a/100x100bb.jpg'},{trackName:'Altro',artistName:'Tizio',artworkUrl100:'https://is1-ssl.mzstatic.com/no/100x100bb.jpg'}]});
  if(u.includes('mzstatic')) return I(u.includes('/no/')?FINTA:ROSSA);if(u.includes('ibs.it')) return I(FINTA);
  if(u.includes('search.json')) return J({docs:[{title:'x',cover_i:7}]});if(u.includes('/b/id/7')) return I(VERDE);
  return r.fulfill({status:404,headers:H,body:''});});

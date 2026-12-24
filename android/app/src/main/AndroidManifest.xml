@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+  <application android:label="Biblessia" android:icon="@mipmap/icona" android:theme="@style/Tema" android:allowBackup="false" android:hardwareAccelerated="true">
+    <activity android:name=".Principale" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https" android:host="paleletribu.github.io" android:pathPrefix="/Biblessia"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="application/epub+zip"/><data android:mimeType="application/pdf"/><data android:mimeType="application/x-mobipocket-ebook"/><data android:mimeType="application/x-fictionbook+xml"/><data android:mimeType="application/octet-stream"/><data android:mimeType="text/plain"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="content"/><data android:mimeType="application/epub+zip"/><data android:mimeType="application/pdf"/><data android:mimeType="application/x-mobipocket-ebook"/><data android:mimeType="application/x-fictionbook+xml"/>
+      </intent-filter>
+    </activity>
+    <service android:name=".Lettura" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+    <provider android:name="androidx.core.content.FileProvider" android:authorities="it.paleletribu.biblessia.file" android:exported="false" android:grantUriPermissions="true">
+      <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/percorsi"/>
+    </provider>
+  </application>
+</manifest>

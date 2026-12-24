@@ -10,6 +10,18 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url),p=u.pathname;
+  if(e.request.method==='POST'&&u.origin===location.origin&&p.endsWith('/ricevi')){   // un libro condiviso da un'altra app
+    e.respondWith((async()=>{
+      try{
+        const d=await e.request.formData(),c=await caches.open('biblessia-arrivi-1');let n=0;
+        for(const f of d.getAll('libro')) if(f&&f.size) await c.put('./arrivo-'+Date.now()+'-'+(n++),new Response(f,{headers:{'x-nome':encodeURIComponent(f.name||'libro.epub')}}));
+        const t=[d.get('titolo'),d.get('testo'),d.get('url')].filter(Boolean).join(' ');
+        if(!n&&t) await c.put('./arrivo-testo',new Response(t,{headers:{'x-nome':encodeURIComponent('#testo')}}));
+      }catch(x){}
+      return Response.redirect('./',303);
+    })());
+    return;
+  }
   if(e.request.method!=='GET'||u.origin!==location.origin) return;
   if(p.includes('/motore/enit/')||/\/voci\/(supertonic|piper|prova)\//.test(p)) return;   // file grandi: li conserva l'app
   if(p.includes('/motore/')){   // motori di traduzione e di voce: una volta scaricati restano

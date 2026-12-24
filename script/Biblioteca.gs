@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 8;
+const VERSIONE = 9;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -105,6 +105,8 @@ function gestisci(p) {
   const bib = bibDi(p.l);
   if (a === 'info') return { v: VERSIONE, l: bib.id, nome: bib.nome, desc: bib.desc };
   if (a === 'chiedi') return chiedi(p, bib);
+  if (a === 'invito') return vediInvito(p, bib);
+  if (a === 'accetta') return accetta(p, bib);
   if (a === 'annulla') { P.deleteProperty('r:' + bib.id + ':' + impronta(p.t)); return { ok: true }; }
   const io = chi(p.t, bib);
   if (a === 'stato') {
@@ -117,29 +119,39 @@ function gestisci(p) {
   // --- lettori e bibliotecari ---
   if (a === '') {
     const files = [];
-    raccogli(DriveApp.getFolderById(bib.cartella), files);
+    const sc = scelte(bib);
+    tuttiFile(bib, sc).forEach(function (f) { if (visibile(f, sc, io)) files.push(sc.priv.indexOf(f.id) >= 0 ? { id: f.id, name: f.name, size: f.size, p: 1 } : { id: f.id, name: f.name, size: f.size }); });
     const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id };
-    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + (io.capo && CENTRALE ? daApprovare().length : 0);
+    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length : 0);
     return r;
   }
   if (a === 'progress' && !p.items) return { progress: visibili(leggiProgresso(bib), io, p.me) };
   if (a === 'progress') return salvaProgresso(p, bib, io);
-  if (a === 'cover') return copertina(p.id, bib);
+  if (a === 'cover') return copertina(p.id, bib, io);
   if (a === 'file') {
-    const f = libro(p.id, bib), bytes = f.getBlob().getBytes();
+    const f = libro(p.id, bib, io), bytes = f.getBlob().getBytes();
     return { name: f.getName(), size: bytes.length, data: Utilities.base64Encode(bytes) };
   }
+  if (a === 'desidera') return desidera(p, bib, io);
+  if (a === 'desideri') return { lista: desideri(bib, io) };
   if (a === 'esci') { if (io.k) P.deleteProperty('u:' + bib.id + ':' + io.k); return { ok: true }; }
 
   // --- solo bibliotecari ---
   if (io.ruolo !== 'bibliotecario') return { error: 'solo il bibliotecario può farlo' };
-  if (a === 'carica') return carica(p, bib);
-  if (a === 'trash') { libro(p.id, bib).setTrashed(true); return { ok: true }; }
-  if (a === 'meta') return modificaMeta(p, bib);
+  if (a === 'carica') return carica(p, bib, io);
+  if (a === 'trash') { libro(p.id, bib, io).setTrashed(true); return { ok: true }; }
+  if (a === 'meta') return modificaMeta(p, bib, io);
+  if (a === 'desfatto') return conBlocco(function () {
+    const k = 'd:' + bib.id + ':' + p.k, d = leggi(k);
+    if (d) { d.st = p.si ? 'fatto' : 'no'; d.ts = Date.now(); scrivi(k, d); }
+    return { ok: true };
+  });
+  if (a === 'invita') return invita(p, bib, io);
   if (a === 'gestione') {
     const us = conPrefisso('u:' + bib.id + ':');
     return {
       attese: inAttesa(bib),
+      desideri: desideri(bib, io),
       persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k }; }),
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
@@ -162,6 +174,11 @@ function gestisci(p) {
     scrivi('bib', b);
     return { ok: true, nome: nome, desc: pulito(p.desc, 160) };
   });
+  if (a === 'cartelle') return cartelle(p, bib);
+  if (a === 'cosa') { const sc = scelte(bib); return { files: tuttiFile(bib, sc), doc: sc.doc, mostra: sc.mostra, nasc: sc.nasc, priv: sc.priv, cartelle: nomiCartelle(sc, bib) }; }
+  if (a === 'scegli') return conBlocco(function () { return scegli(p, bib); });
+  if (a === 'privato') return conBlocco(function () { return privato(p, bib, io); });
+  if (a === 'sposta') return sposta(p, bib);
   if (a === 'creabib') return conBlocco(function () {
     const nome = pulito(p.nome, 40);
     if (!nomeLibero(nome)) return { error: 'questo nome esiste già' };
@@ -307,32 +324,160 @@ function tgControlla(c) {
 }
 
 // ---------- libri ----------
-function dentro(oggetto, cartella) {
+/* Cosa mostrare. I libri sono gli EPUB; tutto il resto è un documento. sc.doc: 'scelti' o '' (mai scelto) = solo quelli in sc.mostra, 'tutti'.
+   sc.nasc = libri nascosti a tutti. sc.cartelle = cartelle da mostrare (vuoto = quella della biblioteca). */
+const LIBRO = /\.epub$/i;
+function scelte(bib) {
+  const s = leggi('s:' + bib.id) || {};
+  const pezzi = function (k) { let r = [], i = 0, p; while ((p = leggi('s:' + bib.id + ':' + k + i))) { r = r.concat(p); i++; } return r; };
+  return { doc: s.doc || '', cartelle: s.cartelle || [], mostra: pezzi('m'), nasc: pezzi('n'), priv: pezzi('p') };
+}
+function scegli(p, bib) {
+  const ids = function (l) { return (Array.isArray(l) ? l : []).map(String).filter(function (x) { return /^[\w-]{2,80}$/.test(x); }).slice(0, 3000); };
+  const cs = ids(p.cartelle).slice(0, 30);
+  cs.forEach(function (c) { DriveApp.getFolderById(c).getName(); });
+  if (p.priv === undefined) p.priv = scelte(bib).priv;
+  scrivi('s:' + bib.id, { doc: p.doc === 'tutti' ? 'tutti' : 'scelti', cartelle: cs });
+  [['m', ids(p.mostra)], ['n', ids(p.nasc)], ['p', ids(p.priv)]].forEach(function (x) {
+    let i = 0;
+    for (; i * 150 < x[1].length; i++) scrivi('s:' + bib.id + ':' + x[0] + i, x[1].slice(i * 150, i * 150 + 150));
+    while (P.getProperty('s:' + bib.id + ':' + x[0] + i)) { P.deleteProperty('s:' + bib.id + ':' + x[0] + i); i++; }
+  });
+  return { ok: true };
+}
+function sposta(p, bib) {   // toglie i documenti dalla cartella dei libri, senza cancellare niente
+  const nome = 'Documenti (da Biblessia)', it = DriveApp.getRootFolder().getFoldersByName(nome), sc = scelte(bib);
+  const dove = it.hasNext() ? it.next() : DriveApp.createFolder(nome);
+  let n = 0;
+  (Array.isArray(p.ids) ? p.ids : []).slice(0, 25).forEach(function (id) {
+    try { const f = DriveApp.getFileById(String(id)); if (EBOOK.test(f.getName()) && !LIBRO.test(f.getName()) && dentro(f, radici(sc, bib))) { f.moveTo(dove); n++; } } catch (e) {}
+  });
+  return { ok: true, n: n };
+}
+function privato(p, bib, io) {
+  const id = libro(p.id, bib, io).getId(), sc = scelte(bib);
+  sc.priv = sc.priv.filter(function (x) { return x !== id; });
+  if (p.si) sc.priv.push(id);
+  return scegli(sc, bib);
+}
+
+// ---------- libri richiesti dai lettori ----------
+function desidera(p, bib, io) {
+  const t = pulito(p.titolo, 160), au = pulito(p.autore, 100), m = pulito(p.nota, 300);
+  if (t.length < 2) return { error: 'scrivi il titolo del libro' };
+  freno('desidera', 30);
+  const r = conBlocco(function () {
+    const d = conPrefisso('d:' + bib.id + ':');
+    let miei = 0;
+    for (const k in d) {
+      if (d[k].st !== 'attesa' && Date.now() - d[k].ts > 5184e6) { P.deleteProperty('d:' + bib.id + ':' + k); continue; }
+      if (d[k].st === 'attesa' && d[k].uid === io.uid) { miei++; if (norma(d[k].t) === norma(t)) return { error: 'lo hai già chiesto' }; }
+    }
+    if (miei >= 20 || Object.keys(d).length >= 200) return { error: 'ci sono già molte richieste: aspetta una risposta' };
+    scrivi('d:' + bib.id + ':' + Utilities.getUuid().slice(0, 13).replace(/-/g, ''), { uid: io.uid, n: io.n, t: t, a: au, m: m, st: 'attesa', ts: Date.now() });
+    return { ok: true };
+  });
+  if (r.ok) avvisa(bib, (io.n || 'Qualcuno') + ' chiede un libro per ' + bib.nome + ': "' + t + '"' + (au ? ' di ' + au : '') + (m ? '\n' + m : ''));
+  return r;
+}
+function desideri(bib, io) {
+  const d = conPrefisso('d:' + bib.id + ':'), r = [];
+  for (const k in d) if (io.ruolo === 'bibliotecario' ? d[k].st === 'attesa' : d[k].uid === io.uid) r.push({ k: k, n: d[k].n, t: d[k].t, a: d[k].a, m: d[k].m, st: d[k].st, ts: d[k].ts });
+  return r.sort(function (a, b) { return b.ts - a.ts; });
+}
+function radici(sc, bib) { return sc.cartelle.length ? sc.cartelle : [bib.cartella]; }
+function nomiCartelle(sc, bib) {
+  return radici(sc, bib).map(function (id) { try { return { id: id, nome: DriveApp.getFolderById(id).getName() }; } catch (e) { return { id: id, nome: '(cartella non trovata)' }; } });
+}
+function cartelle(p, bib) {
+  const c = p.id ? DriveApp.getFolderById(p.id) : DriveApp.getRootFolder(), r = [], ds = c.getFolders(), radice = DriveApp.getRootFolder().getId();
+  while (ds.hasNext() && r.length < 400) { const d = ds.next(); r.push({ id: d.getId(), nome: d.getName() }); }
+  r.sort(function (a, b) { return a.nome.toLowerCase() < b.nome.toLowerCase() ? -1 : 1; });
+  let su = '';
+  if (c.getId() !== radice) { const ps = c.getParents(); su = ps.hasNext() ? ps.next().getId() : radice; }
+  return { id: c.getId(), nome: c.getId() === radice ? 'Il mio Drive' : c.getName(), su: su, figli: r, radice: c.getId() === radice };
+}
+function tuttiFile(bib, sc) {
+  const files = [], visti = {};
+  radici(sc, bib).forEach(function (id) { try { raccogli(DriveApp.getFolderById(id), files, visti, ''); } catch (e) {} });
+  return files;
+}
+function visibile(f, sc, io) {
+  if (sc.nasc.indexOf(f.id) >= 0) return false;
+  if (sc.priv.indexOf(f.id) >= 0) return io.capo;              // libri personali del proprietario
+  if (LIBRO.test(f.name) || sc.doc === 'tutti') return true;
+  return sc.mostra.indexOf(f.id) >= 0;
+}
+function dentro(oggetto, cartelle) {
   const it = oggetto.getParents();
-  while (it.hasNext()) { const par = it.next(); if (par.getId() === cartella || dentro(par, cartella)) return true; }
+  while (it.hasNext()) { const par = it.next(); if (cartelle.indexOf(par.getId()) >= 0 || dentro(par, cartelle)) return true; }
   return false;
 }
-function libro(id, bib) {
-  const f = DriveApp.getFileById(id);
-  if (!EBOOK.test(f.getName()) || !dentro(f, bib.cartella)) throw new Error('questo file non è un libro della biblioteca');
+function libro(id, bib, io) {
+  const f = DriveApp.getFileById(id), sc = scelte(bib);
+  if (!EBOOK.test(f.getName()) || !dentro(f, radici(sc, bib)) || !visibile({ id: f.getId(), name: f.getName() }, sc, io)) throw new Error('questo file non è un libro della biblioteca');
   return f;
 }
-function raccogli(cartella, files) {
+function raccogli(cartella, files, visti, dove) {
+  if (visti[cartella.getId()]) return;
+  visti[cartella.getId()] = 1;
+  const qui = dove ? dove + ' / ' + cartella.getName() : cartella.getName();
   const fs = cartella.getFiles();
-  while (fs.hasNext()) { const f = fs.next(); if (EBOOK.test(f.getName())) files.push({ id: f.getId(), name: f.getName(), size: f.getSize() }); }
+  while (fs.hasNext()) { const f = fs.next(); if (EBOOK.test(f.getName()) && !visti[f.getId()]) { visti[f.getId()] = 1; files.push({ id: f.getId(), name: f.getName(), size: f.getSize(), d: qui, c: cartella.getId() }); } }
   const ds = cartella.getFolders();
-  while (ds.hasNext()) raccogli(ds.next(), files);
+  while (ds.hasNext()) raccogli(ds.next(), files, visti, qui);
 }
-function carica(b, bib) {
+
+// ---------- inviti: un collegamento che fa entrare una persona sola, entro 7 giorni ----------
+function invita(p, bib, io) {
+  const f = p.id ? libro(p.id, bib, io) : null, c = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40), ora = Date.now();
+  return conBlocco(function () {
+    const vecchi = conPrefisso('i:' + bib.id + ':');
+    let vivi = 0;
+    for (const k in vecchi) if (vecchi[k].f < ora) P.deleteProperty('i:' + bib.id + ':' + k); else vivi++;
+    if (vivi >= 60) return { error: 'ci sono già troppi inviti aperti: aspetta che scadano' };
+    scrivi('i:' + bib.id + ':' + impronta(c), { da: nomeLettore(p.da), k: f ? f.getName() + '|' + f.getSize() : '', f: ora + 6048e5 });
+    return { ok: true, c: c };
+  });
+}
+function vediInvito(p, bib) {
+  const i = leggi('i:' + bib.id + ':' + impronta(p.c));
+  return i && i.f > Date.now() ? { ok: true, da: i.da, nome: bib.nome, desc: bib.desc, k: i.k, l: bib.id } : { ok: false, nome: bib.nome };
+}
+function accetta(p, bib) {
+  if (String(p.t || '').length < 24) return { error: 'chiave mancante' };
+  const n = nomeLettore(p.n), ki = 'i:' + bib.id + ':' + impronta(p.c), ku = 'u:' + bib.id + ':' + impronta(p.t);
+  if (n.length < 2) return { error: 'scrivi il tuo nome' };
+  const r = conBlocco(function () {
+    const i = leggi(ki);
+    if (!i || i.f < Date.now()) return { error: 'questo invito è già stato usato o è scaduto: chiedine un altro' };
+    const us = conPrefisso('u:' + bib.id + ':'), uid = uidDi(n), prog = leggiProgresso(bib);
+    for (const x in us) if (us[x].uid === uid) return { error: 'in questa biblioteca c\'è già qualcuno con questo nome: aggiungi il cognome' };
+    for (const x in prog) if (x.indexOf(uid + '||') === 0) return { error: 'questo nome è già stato usato qui: aggiungi il cognome' };
+    scrivi(ku, { uid: uid, n: n, r: 'lettore', ts: Date.now() });
+    P.deleteProperty(ki);
+    return { ok: true, l: bib.id, nome: bib.nome, desc: bib.desc, ruolo: 'lettore', uid: uid, n: n, k: i.k };
+  });
+  if (r.ok) avvisa(bib, n + ' è entrato in ' + bib.nome + ' con un invito.');
+  return r;
+}
+function carica(b, bib, io) {
   const name = pulito(b.name, 200);
   if (!EBOOK.test(name)) return { error: 'questo tipo di file non è un ebook' };
-  const cart = DriveApp.getFolderById(bib.cartella), bytes = Utilities.base64Decode(b.data), it = cart.getFilesByName(name);
+  const sc = scelte(bib), cart = DriveApp.getFolderById(radici(sc, bib).indexOf(bib.cartella) >= 0 ? bib.cartella : radici(sc, bib)[0]), bytes = Utilities.base64Decode(b.data), it = cart.getFilesByName(name);
   while (it.hasNext()) { const f = it.next(); if (f.getSize() === bytes.length) return { ok: true, existed: true, id: f.getId(), name: name, size: bytes.length }; }
   const nuovo = cart.createFile(Utilities.newBlob(bytes, 'application/epub+zip', name));
+  const mio = !!b.priv && io.capo;
+  if (mio || !LIBRO.test(name)) conBlocco(function () {   // un documento aggiunto apposta si vede; un libro personale lo vede solo il proprietario
+    const s2 = scelte(bib);
+    if (mio) s2.priv.push(nuovo.getId());
+    else if (s2.doc !== 'tutti') s2.mostra.push(nuovo.getId());
+    scegli(s2, bib);
+  });
   return { ok: true, id: nuovo.getId(), name: name, size: bytes.length };
 }
-function copertina(id, bib) {
-  const f = libro(id, bib);
+function copertina(id, bib, io) {
+  const f = libro(id, bib, io);
   if (!/\.epub$/i.test(f.getName())) return { none: true };
   const blobs = Utilities.unzip(f.getBlob().setContentType('application/zip'));
   const by = {};
@@ -370,8 +515,8 @@ function copertina(id, bib) {
   return { mime: img.getContentType() || 'image/jpeg', data: Utilities.base64Encode(bytes), title: meta.title, author: meta.author };
 }
 
-function modificaMeta(b, bib) {
-  const f = libro(b.id, bib);
+function modificaMeta(b, bib, io) {
+  const f = libro(b.id, bib, io);
   if (!/\.epub$/i.test(f.getName())) return { error: 'si possono modificare solo gli EPUB' };
   const blobs = Utilities.unzip(f.getBlob().setContentType('application/zip'));
   const by = {};

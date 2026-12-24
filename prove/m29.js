@@ -17,7 +17,7 @@ assert(await P.evaluate(()=>D.nome==='Pbiblio'&&D.capo&&canEdit()),'il collegame
 await P.click('[data-u=paolo]').catch(()=>{});await W(P,2500);
 assert(c.P.bib.includes(books.id),'usa da sola la cartella Books');
 assert((await P.evaluate(()=>D.list.map(f=>f.name).join()))==='inglese.epub','vede solo i libri');
-await P.setInputFiles('#file','t/prova.epub');await W(P,2500);assert(books.files.some(f=>f.name==='prova.epub'),'il bibliotecario carica nella biblioteca');
+await P.setInputFiles('#file','t/prova.epub');await W(P,500);await P.click('[data-dv=bib]');await W(P,2500);assert(books.files.some(f=>f.name==='prova.epub'),'il bibliotecario carica nella biblioteca');
 // Arturo
 const A=await disp('Arturo');await A.goto(B);await W(A,900);await A.screenshot({path:'t/start.png'});
 assert(await A.isVisible('#stEntra'),'prima apertura: scelta iniziale');
