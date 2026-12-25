@@ -272,7 +272,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="top">
     <button class="ib" id="btnMenu" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
     <h1 id="hTit">Biblessia<small id="hBib"></small></h1>
-    <button class="btn2" id="btnWho" aria-label="Cambia lettore">Lettore</button>
+    <button class="btn2" id="btnWho" aria-label="Cambia o aggiungi lettore">Lettore</button>
     <button class="ib" id="btnHelp" aria-label="Tutorial">?</button>
     <button class="ib" id="btnDrive" aria-label="Biblioteche"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z"/></svg><span id="badge" class="hidden"></span></button>
     <button class="ib" id="btnFolder" aria-label="Importa da una cartella"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></button>
@@ -293,7 +293,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 44</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 45</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -337,6 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <h2>Chi legge?</h2>
   <div id="whoList" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
   <div id="whoNewRow"><input id="whoNew" placeholder="Nuovo lettore: scrivi il nome" autocomplete="off"><button class="btn" id="whoAdd">Aggiungi</button></div>
+  <button class="btn2 hidden" id="whoChiudi" style="margin-top:14px">Torna ai libri</button>
   <button class="btn2" id="whoEink" style="margin-top:22px"></button>
   <button class="btn2" id="whoSolo" style="margin-top:12px">Uso personale: non chiedere più chi legge</button>
 </div>
@@ -1266,7 +1267,7 @@ function openDrawer(){
   $('#dWho').textContent=(D.k==='mia'?'':D.nome+' · ')+(!U?'':(S.mode==='solo'&&!D.uid?'Uso personale · ':'Legge: ')+U.name);
   $('#dPremi').innerHTML=premiH(D.premi);
   const it=(x,ic,l)=>`<button class="ditem" data-x="${x}"><svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg>${l}</button>`;
-  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('colore','col','Colore: '+(document.querySelector('#sheetCol [data-theme="'+S.theme+'"]')||{textContent:'Chiaro'}).textContent.replace(/^(Aa|🎄)/,''))+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia lettore')+it('solo','person','Uso personale'));
+  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('colore','col','Colore: '+(document.querySelector('#sheetCol [data-theme="'+S.theme+'"]')||{textContent:'Chiaro'}).textContent.replace(/^(Aa|🎄)/,''))+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia o aggiungi lettore')+it('solo','person','Uso personale'));
   $('#dback').classList.remove('hidden');$('#drawer').classList.remove('hidden');
 }
 function closeDrawer(){$('#dback').classList.add('hidden');$('#drawer').classList.add('hidden');}
@@ -2930,7 +2931,7 @@ async function dSync(quiet){
       for(const h of (b.hls||[])){const r=pr['h@@'+h.uid+'@@'+b.key+'@@'+h.id];if(U&&h.uid===U.id&&(!r||h.ts>(r.last||0))) queueHl(b,h);}
     }
     if(!$('#who').classList.contains('hidden')) showWho(true);
-    Promise.resolve(flushPush(false)).then(viaTelefono).catch(()=>{});
+    pulisciLettori();Promise.resolve(flushPush(false)).then(viaTelefono).catch(()=>{});
     renderLib();covSync();apriPromesso();
     if(cur) goChapterKeep();
     coversRun(false);
@@ -3706,7 +3707,7 @@ async function applyRemoteProgress(map){
     const i=k.indexOf('||');
     if(i<0) continue;
     const id=k.slice(0,i),n=map[k]&&map[k].n;
-    if(!D.uid&&id&&n&&!GONE.includes(id)&&!USERS.some(u=>u.id===id)){USERS.push({id,name:n});changed=true;}
+    if(!D.uid&&!D.capo&&id&&n&&!GONE.includes(id)&&!USERS.some(u=>u.id===id)){USERS.push({id,name:n});changed=true;}
   }
   if(changed) saveUsers();
   const byKey={};books.forEach(b=>byKey[b.key]=b);
@@ -4272,7 +4273,7 @@ function goSolo(){
 }
 function goGroup(){
   S.mode='group';saveS();applyMode();renderLib();
-  toast('Uso comunitario: a ogni apertura chiede chi legge');
+  toast('Uso comunitario: se ci sono più lettori, a ogni apertura chiede chi legge');
 }
 function showWho(keep,force){
   if(D.uid){
@@ -4285,6 +4286,9 @@ function showWho(keep,force){
     const u=soloUser();
     if(u){if(!U||U.id!==u.id) pickUser(u.id);return;}
   }
+  /* un lettore solo: non si chiede chi legge */
+  if(!force&&!keep&&USERS.length===1){$('#who').classList.add('hidden');if(!U||U.id!==USERS[0].id) pickUser(USERS[0].id);return;}
+  $('#whoChiudi').classList.toggle('hidden',!(force&&U));
   $('#whoList').innerHTML=USERS.map(u=>{
     const b=lastBookOf(u.id),p=b&&b.prog[u.id];
     return `<div class="whoRow"><button class="whoBtn" data-u="${esc(u.id)}">${esc(u.name)}<small>${b?esc('Riprendi: '+b.title+' · '+Math.round((p.pct||0)*100)+'%'):'Nessun libro in corso'}</small></button><button class="whoDel" data-du="${esc(u.id)}" aria-label="Elimina lettore">×</button></div>`;
@@ -4342,7 +4346,7 @@ $('#who').addEventListener('click',e=>{
   else if(b.dataset.du){
     const u=USERS.find(x=>x.id===b.dataset.du);
     if(u&&confirm('Togliere "'+u.name+'" dall\'elenco? I libri restano per tutti.')){
-      USERS=USERS.filter(x=>x.id!==u.id);GONE.push(u.id);saveUsers();showWho();
+      USERS=USERS.filter(x=>x.id!==u.id);GONE.push(u.id);saveUsers();showWho(false,true);
     }
   }
   else if(b.id==='whoAdd') addUser($('#whoNew').value);
@@ -4351,6 +4355,18 @@ $('#who').addEventListener('click',e=>{
 });
 $('#whoNew').addEventListener('keydown',e=>{if(e.key==='Enter') addUser($('#whoNew').value);});
 $('#btnWho').onclick=()=>showWho(false,true);
+$('#whoChiudi').onclick=()=>$('#who').classList.add('hidden');
+/* il creatore: toglie dalla lista di questo telefono chi in realtà legge dal suo */
+let pulito=false;
+async function pulisciLettori(){
+  if(pulito||!D.capo||USERS.length<2) return;pulito=true;const d=D;
+  try{
+    const g=await dCall({a:'gestione'});if(D!==d) return;
+    const l=new Set(g.persone.map(x=>uidOf(x.n))),n=USERS.length;
+    USERS=USERS.filter(u=>!l.has(u.id)||(U&&U.id===u.id));
+    if(USERS.length<n){saveUsers();if(!$('#who').classList.contains('hidden')) showWho(false,!!U);}
+  }catch(e){pulito=false;}
+}
 let hiddenAt=0,skipWho=0;
 function noWho(){skipWho=Date.now()+90000;}
 document.addEventListener('visibilitychange',()=>{
@@ -4949,6 +4965,7 @@ const TOUR_L=[
   {sel:'#btnMenu',t:'Menu: qui trovi in lettura, preferiti, citazioni, sottolineature, l’importazione di una cartella e la lettura di un testo copiato. Tra le sezioni passi anche scorrendo il dito a destra e a sinistra.'},
   {sel:'#btnAdd',t:'Tocca qui per aggiungere i tuoi ebook (EPUB, PDF, MOBI, FB2, TXT, HTML) dal telefono. Puoi sceglierne più di uno insieme. Poi tocca la copertina per aprire un libro (i tre puntini aprono le altre azioni, come tradurlo o eliminarlo).'},
   {sel:'#btnDrive',t:'Biblioteche: passa da una all’altra, chiedi di entrare in una biblioteca condivisa o creane una tua. I libri si scaricano solo quando li apri.'},
+  {sel:'#btnMenu',se:()=>dConfigured()&&!canEdit(),t:'Non trovi un libro? Tocca il Menu e poi «Chiedi un libro»: scrivi il titolo e la richiesta arriva al bibliotecario. Lì vedi anche la sua risposta.'},
   {sel:'#btnFolder',t:'Oppure importa tutti gli EPUB di una cartella in un colpo solo, ad esempio quella dove tieni i libri che leggi con ReadEra.'},
   {sel:'#btnClip',t:'Hai copiato un testo (un articolo, un messaggio, una pagina web)? Toccalo qui per farlo leggere ad alta voce, anche senza che sia un libro.'},
   {sel:'#btnHelp',t:'Da qui puoi rivedere questo tutorial quando vuoi.'}
@@ -4962,7 +4979,7 @@ const TOUR_R=[
   {sel:'#rateBox',t:'Qui cambi la velocità della voce.'}
 ];
 function tour(steps,key){
-  steps=steps.filter(s=>{const e=document.querySelector(s.sel);if(!e) return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;});
+  steps=steps.filter(s=>{if(s.se&&!s.se()) return false;const e=document.querySelector(s.sel);if(!e) return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;});
   if(!steps.length) return;
   let i=0;
   const ov=document.createElement('div');
