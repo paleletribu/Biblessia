@@ -18,6 +18,17 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background
 body.t-light{--bg:#fafafa;--fg:#1c1c1e;--mut:#6b7280;--card:#fff;--bar:#f0f0f2;--acc:#2563eb;--accfg:#fff;--hl:#fff1a8;--bd:#e2e2e6}
 body.t-sepia{--bg:#f4ecd8;--fg:#433422;--mut:#7b6a55;--card:#faf4e4;--bar:#e9dfc6;--acc:#8a5a2b;--accfg:#fff;--hl:#f6d97f;--bd:#d9ccae}
 body.t-dark{--bg:#121212;--fg:#d6d6d6;--mut:#8d8d8d;--card:#1c1c1e;--bar:#1b1b1d;--acc:#7fb0ff;--accfg:#0b1a33;--hl:#4a4720;--bd:#2c2c2e}
+body.t-oliva{--bg:#ecebd9;--fg:#2f3320;--mut:#575c3e;--card:#f5f4e6;--bar:#dcdcc0;--acc:#5a6b1f;--accfg:#fff;--hl:#dfe08a;--bd:#cdcda9}
+body.t-bordo{--bg:#f7efe9;--fg:#3a1f22;--mut:#7a5a58;--card:#fdf8f3;--bar:#ecdcd3;--acc:#7b1e2e;--accfg:#fff;--hl:#f5d0a9;--bd:#dfcac0}
+body.t-noce{--bg:#2a1f17;--fg:#ead9c0;--mut:#b39c80;--card:#362920;--bar:#221811;--acc:#d9a45b;--accfg:#2a1a08;--hl:#5f4a22;--bd:#4c3a2c}
+body.t-lampada{--bg:#12241d;--fg:#dfe6d6;--mut:#94a89a;--card:#1a3128;--bar:#0d1c16;--acc:#d8b45a;--accfg:#1d1804;--hl:#47502a;--bd:#294439}
+body.t-natale{--bg:#fbf6ec;--fg:#2b2420;--mut:#6f625a;--card:#fffdf8;--bar:#efe6d6;--acc:#a8192a;--accfg:#fff;--hl:#cfe5c4;--bd:#e2d6c2}
+body.t-natale #lib>.top{--bar:#17502f;--fg:#fff;--mut:#d6e6da;--card:#226341;--bd:#3c7a58;color:#fff;border-bottom-color:#17502f}
+.luci{display:none}body.t-natale:not(.eink) .luci{display:block;height:24px;margin:0 0 -6px;overflow:hidden;flex:none;pointer-events:none;position:relative;z-index:2}
+#neve{display:none}body.t-natale:not(.eink) #neve{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}#neve i{position:absolute;top:-30px;color:#8fb4c4;opacity:.55;font-style:normal;animation:cade linear infinite}@keyframes cade{to{transform:translate(26px,110vh) rotate(200deg)}}
+.luci .l1{animation:luce 2.4s ease-in-out infinite}.luci .l2{animation:luce 2.4s ease-in-out 1.2s infinite}@keyframes luce{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#neve i,.luci g{animation:none}body.t-natale #neve{display:none!important}}
+.temi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.temi button{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--fg);font:600 15px system-ui;text-align:left}.temi button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.temi span{width:44px;height:38px;flex:none;border-radius:8px;border:1px solid rgba(128,128,128,.5);display:flex;align-items:center;justify-content:center;font:700 17px Georgia,serif;position:relative}.temi span:after{content:'';position:absolute;right:4px;bottom:4px;width:9px;height:9px;border-radius:50%;background:var(--p)}
 .hidden{display:none!important}
 .view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .top{display:flex;align-items:center;gap:2px;padding:6px 8px;background:var(--bar);border-bottom:1px solid var(--bd);flex:none;min-height:58px}
@@ -154,7 +165,7 @@ body:not(.eink) #btnAgg.gira svg{animation:giraA 1s linear infinite}@keyframes g
 .cvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:10px 0}
 .cvg button{border:2px solid var(--bd);border-radius:10px;padding:0;background:var(--bg);overflow:hidden;cursor:pointer;aspect-ratio:2/3;display:block}
 .cvg img{width:100%;height:100%;object-fit:cover;display:block}
-.cvb{position:absolute;left:0;right:0;bottom:0;border:0;background:var(--acc);color:#fff;font:600 12px/1.2 system-ui;padding:7px 2px;cursor:pointer}
+.cvb{position:absolute;left:0;right:0;bottom:0;border:0;background:var(--acc);color:var(--accfg);font:600 12px/1.2 system-ui;padding:7px 2px;cursor:pointer}
 .card .cover{position:relative}
 .grp{font-weight:700;font-size:14px;color:var(--acc);padding:10px 4px 2px}
 #viewTitle{font-weight:700;font-size:20px;padding:4px 14px 0}
@@ -200,7 +211,7 @@ body.paged .chnav{display:none}
 .sheet .btn,.sheet .btn2{min-height:42px;height:auto;padding-top:8px;padding-bottom:8px;text-decoration:none}
 .muted{font-size:14px;color:var(--mut);line-height:1.45;margin:4px 0 8px}
 .warn{color:#c2571a;font-size:14px}
-body.t-dark .warn{color:#ffb27a}
+body.scuro .warn{color:#ffb27a}
 .gcard{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--bg)}
 .gcard p{margin:6px 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .gcard.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -225,7 +236,7 @@ body.t-dark .warn{color:#ffb27a}
 /* sottolineature */
 mark.s{background:none;color:inherit;border-bottom:3px dashed hsl(var(--qh),70%,45%)}
 mark.s.mine{border-bottom-style:solid}
-body.t-dark mark.s{border-bottom-color:hsl(var(--qh),75%,65%)}
+body.scuro mark.s{border-bottom-color:hsl(var(--qh),75%,65%)}
 body.eink mark.s{border-bottom:3px dotted #000}
 body.eink mark.s.mine{border-bottom:3px double #000}
 #qbar{gap:8px;flex-wrap:wrap;padding:0 10px}
@@ -280,7 +291,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 39</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 40</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
@@ -343,7 +354,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="row2"><label>Lettura</label><div class="seg"><button data-pg="1">Gira le pagine</button><button data-pg="0">Scorri</button></div></div>
   <div class="row2"><label>Schermo intero: barre nascoste, tocca al centro per farle comparire</label><div class="seg"><button data-full="0">No</button><button data-full="1">Sì</button></div></div>
   <div class="row2"><label>Sottolineature da vedere</label><div class="seg"><button data-hv="tutte">Tutte</button><button data-hv="mie">Solo le mie</button><button data-hv="altri">Degli altri</button></div></div>
-  <div class="row2"><label>Tema</label><div class="seg"><button data-theme="light">Chiaro</button><button data-theme="sepia">Seppia</button><button data-theme="dark">Scuro</button></div></div>
+  <div class="row2"><label>Colore</label></div><div class="temi"><button data-theme="light"><span style="background:#fafafa;color:#1c1c1e;--p:#2563eb" aria-hidden="true">Aa</span>Chiaro</button><button data-theme="sepia"><span style="background:#f4ecd8;color:#433422;--p:#8a5a2b" aria-hidden="true">Aa</span>Seppia</button><button data-theme="oliva"><span style="background:#ecebd9;color:#2f3320;--p:#5a6b1f" aria-hidden="true">Aa</span>Oliva</button><button data-theme="bordo"><span style="background:#f7efe9;color:#3a1f22;--p:#7b1e2e" aria-hidden="true">Aa</span>Bordeaux</button><button data-theme="noce"><span style="background:#2a1f17;color:#ead9c0;--p:#d9a45b" aria-hidden="true">Aa</span>Noce</button><button data-theme="lampada"><span style="background:#12241d;color:#dfe6d6;--p:#d8b45a" aria-hidden="true">Aa</span>Verde lampada</button><button data-theme="dark"><span style="background:#121212;color:#d6d6d6;--p:#7fb0ff" aria-hidden="true">Aa</span>Scuro</button><button data-theme="natale"><span style="background:#fbf6ec;color:#2b2420;--p:#a8192a" aria-hidden="true">🎄</span>Natale</button></div>
   <div class="row2"><label>Interlinea</label><div class="seg"><button data-lh="1.4">Stretta</button><button data-lh="1.65">Normale</button><button data-lh="1.9">Ampia</button></div></div>
   <div class="row2"><label>Schermo e-ink (Bigme B6): bianco e nero, niente animazioni, pagina per pagina con tocchi ai lati o tasti</label><div class="seg"><button data-eink="0">No</button><button data-eink="1">Sì</button></div></div>
   <div class="row2"><label>Tocco su una parola (Chrome apre la ricerca Google). Con “No” il tocco gira solo le pagine; per sottolineare tieni premuto come sempre</label><div class="seg"><button data-goog="0">No</button><button data-goog="1">Sì</button></div></div>
@@ -399,6 +410,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="gbt"><button class="btn" id="iiSi">Entra e leggi</button></div>
 </div>
 <div id="sheetCosa" class="sheet hidden"><h2>Cartelle del tuo Drive</h2><div id="kBody"></div></div>
+<div id="sheetCol" class="sheet hidden"><h2>Colore di Biblessia</h2><div class="temi"><button data-theme="light"><span style="background:#fafafa;color:#1c1c1e;--p:#2563eb" aria-hidden="true">Aa</span>Chiaro</button><button data-theme="sepia"><span style="background:#f4ecd8;color:#433422;--p:#8a5a2b" aria-hidden="true">Aa</span>Seppia</button><button data-theme="oliva"><span style="background:#ecebd9;color:#2f3320;--p:#5a6b1f" aria-hidden="true">Aa</span>Oliva</button><button data-theme="bordo"><span style="background:#f7efe9;color:#3a1f22;--p:#7b1e2e" aria-hidden="true">Aa</span>Bordeaux</button><button data-theme="noce"><span style="background:#2a1f17;color:#ead9c0;--p:#d9a45b" aria-hidden="true">Aa</span>Noce</button><button data-theme="lampada"><span style="background:#12241d;color:#dfe6d6;--p:#d8b45a" aria-hidden="true">Aa</span>Verde lampada</button><button data-theme="dark"><span style="background:#121212;color:#d6d6d6;--p:#7fb0ff" aria-hidden="true">Aa</span>Scuro</button><button data-theme="natale"><span style="background:#fbf6ec;color:#2b2420;--p:#a8192a" aria-hidden="true">🎄</span>Natale</button></div><p class="muted" id="colNat"></p></div>
 <div id="sheetAvvio" class="sheet hidden">
   <h2>Quando apro Biblessia</h2>
   <button class="lrow" data-avvio="libro"><b>Apri l’ultimo libro</b><small>Riprende da dove eri arrivato. Con “indietro” torni all’elenco.</small></button>
@@ -1125,6 +1137,7 @@ const store=(n,m='readonly')=>DB.transaction(n,m).objectStore(n);
 /* ---------- impostazioni ---------- */
 const DEF={fs:19,font:'serif',theme:(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light',lh:1.65,rate:1,voice:'',eink:false,full:true,keys:true,pages:true,mode:'group',sort:'added',desc:true,view:'all',hv:'tutte'};
 let S=Object.assign({},DEF);
+let PRIMA=true;try{PRIMA=!localStorage.getItem('lettoreEpub.s');}catch(e){}   // primo avvio: il colore non è stato scelto
 try{Object.assign(S,JSON.parse(localStorage.getItem('lettoreEpub.s')||'{}'));}catch(e){}
 /* nell'APK le voci del telefono passano dal ponte: qui sembrano quelle normali del browser */
 if(window.BibApp&&BibApp.ttsVoci&&!('speechSynthesis' in window)){
@@ -1138,9 +1151,19 @@ if(window.BibApp&&BibApp.ttsVoci&&!('speechSynthesis' in window)){
 const RATES=Array.from({length:21},(_,i)=>(i+5)/10);   // da 0,5 a 2,5 di 0,1 in 0,1
 function saveS(){try{localStorage.setItem('lettoreEpub.s',JSON.stringify(S));}catch(e){}}
 const FONTS={serif:"Georgia,'Noto Serif',serif",book:"Palatino,'Palatino Linotype','Book Antiqua','Noto Serif',serif",sans:"system-ui,Roboto,'Segoe UI',sans-serif",verdana:"Verdana,'DejaVu Sans',Roboto,sans-serif",cond:"'sans-serif-condensed','Roboto Condensed','Arial Narrow',sans-serif",mono:"ui-monospace,'Droid Sans Mono',Menlo,monospace"};
+/* Natale regalato con un invito: dopo l'Epifania torna il colore di sempre, se la persona non ne ha scelto uno */
+if(S.dono&&Date.now()>S.dono){S.theme=DEF.theme;delete S.dono;}
+function scegliTema(t){S.theme=t;delete S.dono;PRIMA=false;}
+function donoNatale(){
+  if(!PRIMA) return;const d=new Date(),a=d.getMonth()===11?d.getFullYear()+1:d.getFullYear(),f=+new Date(a,0,7);
+  if(d.getMonth()!==11&&Date.now()>f) return;   // vale solo a dicembre e fino all'Epifania
+  S.theme='natale';S.dono=f;saveS();applyS();
+}
+const TEMI_SCURI=['dark','noce','lampada'];
 function applyS(){
   const b=document.body;
-  b.className='t-'+S.theme+(S.eink?' eink':'');
+  b.className='t-'+S.theme+(TEMI_SCURI.includes(S.theme)?' scuro':'')+(S.eink?' eink':'');
+  addobbi();{const m=document.querySelector('meta[name="theme-color"]');if(m) m.content=S.eink?'#ffffff':S.theme==='natale'?'#17502f':getComputedStyle(b).getPropertyValue('--bar').trim()||'#2563eb';}
   b.style.setProperty('--fs',S.fs+'px');
   b.style.setProperty('--lh',S.lh);
   b.style.setProperty('--font',FONTS[S.font]||FONTS.serif);
@@ -1162,6 +1185,17 @@ function applyS(){
   document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('on',x.dataset.theme===S.theme));
   document.querySelectorAll('[data-eink]').forEach(x=>x.classList.toggle('on',(x.dataset.eink==='1')===!!S.eink));
   document.querySelectorAll('[data-lh]').forEach(x=>x.classList.toggle('on',+x.dataset.lh===+S.lh));
+}
+/* luci e neve: si creano solo con il colore Natale */
+function addobbi(){
+  if(S.theme!=='natale'||S.eink||$('#neve')) return;
+  const n=22,p=52,col=['#c8202f','#e5a823','#2c8a4b','#2f6fb3'];let filo='M0 3',l=['',''];
+  for(let i=0;i<n*2;i++){filo+=` q${p/2} 13 ${p} 0`;const x=i*p+p/2;l[i%2]+=`<rect x="${x-2.5}" y="8" width="5" height="4" rx="1" fill="#17502f"/><ellipse cx="${x}" cy="16.5" rx="4.2" ry="5.6" fill="${col[i%4]}"/>`;}
+  const svg=`<svg width="${n*2*p}" height="24" aria-hidden="true"><path d="${filo}" fill="none" stroke="#17502f" stroke-width="1.6"/><g class="l1">${l[0]}</g><g class="l2">${l[1]}</g></svg>`;
+  $('#lib>.top').insertAdjacentHTML('afterend','<div class="luci">'+svg+'</div>');$('#start>div').insertAdjacentHTML('afterbegin','<div class="luci" style="margin:0 0 8px">'+svg+'</div>');
+  const d=document.createElement('div');d.id='neve';d.setAttribute('aria-hidden','true');
+  for(let i=0;i<13;i++) d.insertAdjacentHTML('beforeend',`<i style="left:${(i*37+5)%97}%;font-size:${11+i*5%13}px;animation-duration:${11+i*7%9}s;animation-delay:-${i*3%17}s">❄</i>`);
+  $('#lib').append(d);
 }
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2800);}
@@ -1211,7 +1245,7 @@ async function segnaFinito(t,v){
   if(t.b) await setF(t.b,'done',v);else remSegna(t.f,{done:v?1:0});
   renderLib();toast(v?'Spostato in Già letti':'Tolto da Già letti');
 }
-const IC={bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
+const IC={col:'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
 const VIEWS=[['reading','In lettura','cycle'],['all','Libri','book'],['docs','Documenti','doc'],['fav','Preferiti','star'],['toread','Da leggere','clock'],['done','Già letti','check'],['authors','Autori','person'],['formats','Formati','layers'],['quotes','Citazioni','quote'],['hls','Sottolineature','quote'],['download','Download da Drive','dl']];
 function openDrawer(){
   const V=S.view||'all';
@@ -1220,7 +1254,7 @@ function openDrawer(){
   $('#dWho').textContent=(D.k==='mia'?'':D.nome+' · ')+(!U?'':(S.mode==='solo'&&!D.uid?'Uso personale · ':'Legge: ')+U.name);
   $('#dPremi').innerHTML=premiH(D.premi);
   const it=(x,ic,l)=>`<button class="ditem" data-x="${x}"><svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg>${l}</button>`;
-  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia lettore')+it('solo','person','Uso personale'));
+  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('colore','col','Colore: '+(document.querySelector('#sheetCol [data-theme="'+S.theme+'"]')||{textContent:'Chiaro'}).textContent.replace(/^(Aa|🎄)/,''))+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia lettore')+it('solo','person','Uso personale'));
   $('#dback').classList.remove('hidden');$('#drawer').classList.remove('hidden');
 }
 function closeDrawer(){$('#dback').classList.add('hidden');$('#drawer').classList.add('hidden');}
@@ -1236,8 +1270,9 @@ $('#dList').addEventListener('click',e=>{
   if(b.dataset.x==='incolla'){$('#btnClip').click();return;}
   if(b.dataset.x==='apk'){openSheet('#sheetDue');return;}
   if(b.dataset.x==='chiedi'){openDes();return;}
-  if(b.dataset.x==='consiglia'){manda('Ti consiglio Biblessia: libri da leggere e da ascoltare, gratis.\n'+SITO);return;}
+  if(b.dataset.x==='consiglia'){manda(augurio()+'Ti consiglio Biblessia: libri da leggere e da ascoltare, gratis.\n'+SITO+(S.theme==='natale'?'?natale':''));return;}
   if(b.dataset.x==='invbib'){ivT={bib:true};$('#ivTit').textContent='Biblioteca '+D.nome;openSheet('#sheetInv');return;}
+  if(b.dataset.x==='colore'){applyS();colNota();openSheet('#sheetCol');return;}
   if(b.dataset.x==='avvio'){openSheet('#sheetAvvio');return;}
   if(b.dataset.x==='aiuto'){tour(TOUR_L,null);return;}
   if(b.dataset.x==='covers'){toast('Cerco le copertine…');coversRun(true);return;}
@@ -3188,6 +3223,9 @@ setTimeout(()=>{
 const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const da64u=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
 const SITO='https://paleletribu.github.io/Biblessia/';
+const colNota=()=>{$('#colNat').textContent=S.theme==='natale'?'Anche gli inviti che mandi adesso sono natalizi: chi apre Biblessia per la prima volta la trova così.':'';};
+$('#sheetCol').onclick=e=>{const b=e.target.closest('[data-theme]');if(!b) return;scegliTema(b.dataset.theme);saveS();applyS();colNota();};
+const augurio=()=>S.theme==='natale'?'🎄 Buon Natale! ':'';
 let ivT=null,daAprire='',mdX='';
 function manda(x){mdX=x;$('#mdTxt').textContent=x;$('#sheetManda [data-m=altro]').style.display=navigator.share?'':'none';openSheet('#sheetManda');}
 $('#sheetManda').onclick=async e=>{
@@ -3253,14 +3291,15 @@ async function invia(subito){
       toast('Preparo l’invito…');o.c=(await dPost({a:'invita',id:t.bib?'':t.f.id,da:io})).c;o={u:o.u,l:o.l,c:o.c,t:o.t};
     }
     closeSheets();
-    const x=(io?io+' ti invita':'Ti invito')+(ti?' a leggere «'+ti+'» su Biblessia, nella biblioteca '+D.nome:' nella biblioteca '+D.nome+' su Biblessia')+':\n'+SITO+'#invito='+b64u(o);
+    if(S.theme==='natale') o.f='natale';
+    const x=augurio()+(io?io+' ti invita':'Ti invito')+(ti?' a leggere «'+ti+'» su Biblessia, nella biblioteca '+D.nome:' nella biblioteca '+D.nome+' su Biblessia')+':\n'+SITO+'#invito='+b64u(o);
     manda(x);
   }catch(e){toast('Non riuscito: '+e.message);}
 }
 let inv=null;
 async function apriInvito(txt){
   try{
-    const o=da64u(txt);o.u=o.u||ELENCO_URL;if(!URL_OK.test(o.u||'')) throw new Error('invito non valido');
+    const o=da64u(txt);if(o.f==='natale') donoNatale();o.u=o.u||ELENCO_URL;if(!URL_OK.test(o.u||'')) throw new Error('invito non valido');
     const gia=LIBS.find(x=>x.url===o.u&&x.l===(o.l||'')&&x.stato!=='no');
     if(gia){
       if(gia.stato===ATTESA){toast('Hai già chiesto di entrare: aspetta la risposta');return true;}
@@ -3269,7 +3308,7 @@ async function apriInvito(txt){
     }
     inv=o;let da=o.da,bib=o.b;
     if(o.c){const j=await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''});if(!j.ok) throw new Error('questo invito è già stato usato o è scaduto: chiedine un altro');da=j.da||da;bib=o.b=j.nome;}
-    $('#iiTxt').textContent=(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':' Il bibliotecario riceverà la tua richiesta'+(o.t?': quando ti accetta, il libro si apre.':'.'));
+    $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':' Il bibliotecario riceverà la tua richiesta'+(o.t?': quando ti accetta, il libro si apre.':'.'));
     $('#iiSi').textContent=o.c?'Entra e leggi':'Chiedi di entrare';
     if(U) $('#iiNome').value=U.name;
     openSheet('#sheetInvito');return true;
@@ -4026,7 +4065,7 @@ $('#sheetSet').addEventListener('click',e=>{
   if(d.a==='fsDn') S.fs=Math.max(12,S.fs-1);
   else if(d.a==='fsUp') S.fs=Math.min(34,S.fs+1);
   else if(d.font) S.font=d.font;
-  else if(d.theme) S.theme=d.theme;
+  else if(d.theme) scegliTema(d.theme);
   else if(d.lh) S.lh=+d.lh;
   else if(d.eink!==undefined) S.eink=d.eink==='1';
   else if(d.goog!==undefined) S.goog=d.goog==='1';
@@ -4848,7 +4887,7 @@ instVedi();
 /* ---------- avvio ---------- */
 (async()=>{
   const hash0=location.hash,entra=/#entra=([\w-]+)/.exec(hash0);
-  applyS();
+  applyS();if(/[?&]natale\b/.test(location.search)) donoNatale();
   try{if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();}catch(e){}
   history.replaceState({b:1},'',location.pathname+location.search);history.pushState({g:1},'');
   titoloBib();
