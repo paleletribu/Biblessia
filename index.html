@@ -293,7 +293,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 43</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 44</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -426,6 +426,10 @@ body.eink .seg button.on{outline:3px solid #000}
   <p style="font-size:13px;color:var(--mut)">Fanno le stesse cose e si aggiornano da sole. Sono separate: se le metti tutte e due, i libri si scaricano in ognuna, mentre i segni di lettura passano da una all’altra con la biblioteca.</p>
 </div>
 <div id="sheetFesta" class="sheet hidden"><div id="fsB" style="text-align:center;padding:10px 0 6px"></div></div>
+<div id="sheetVia" class="sheet hidden"><h2 id="viaTit"></h2><p id="viaTxt" style="line-height:1.45;white-space:pre-line"></p>
+  <button class="lrow" data-via="no"><b>Lascialo a chi ce l’ha</b><small>Chi lo ha già scaricato può finirlo. Gli altri non lo vedono più.</small></button>
+  <button class="lrow" data-via="si"><b>Toglilo anche dai telefoni</b><small>Sparisce appena aprono Biblessia con internet. I loro segni e le citazioni restano salvati.</small></button>
+  <div class="gbt"><button class="btn2" data-via="">Annulla</button></div></div>
 <div id="sheetTolti" class="sheet hidden"><div id="toB"></div></div>
 <div id="sheetNov" class="sheet hidden"><h2>Novità</h2><div id="nvBody"></div></div>
 <div id="sheetInst" class="sheet hidden">
@@ -1943,7 +1947,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 12;
+const VERSIONE = 13;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -2070,7 +2074,7 @@ function gestisci(p) {
       if (presi[id]) return;
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [] };
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files) };
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
     return r;
   }
@@ -2093,7 +2097,12 @@ function gestisci(p) {
   // --- solo bibliotecari ---
   if (io.ruolo !== 'bibliotecario') return { error: 'solo il bibliotecario può farlo' };
   if (a === 'carica') return carica(p, bib, io);
-  if (a === 'trash') { libro(p.id, bib, io).setTrashed(true); return { ok: true }; }
+  if (a === 'trash') {
+    const f = libro(p.id, bib, io), c = f.getName() + '|' + f.getSize();
+    f.setTrashed(true);
+    if (p.via && io.capo) conBlocco(function () { scriviRichiami(bib, richiami(bib).concat(segno(c))); });
+    return { ok: true };
+  }
   if (a === 'meta') return modificaMeta(p, bib, io);
   if (a === 'desfatto') return conBlocco(function () {
     const k = 'd:' + bib.id + ':' + p.k, d = leggi(k);
@@ -2134,7 +2143,7 @@ function gestisci(p) {
   if (a === 'cartelle') return cartelle(p, bib);
   if (a === 'cosa') { const sc = scelte(bib), fl = tuttiFile(bib, sc); return { files: fl, lett: quantiLeggono(bib, fl), per: lasciati(bib), doc: sc.doc, mostra: sc.mostra, nasc: sc.nasc, priv: sc.priv, cartelle: nomiCartelle(sc, bib) }; }
   if (a === 'scegli') return conBlocco(function () { return conAvvisi(bib, true, function () { return scegli(p, bib); }); });
-  if (a === 'metti') return conBlocco(function () { return conAvvisi(bib, false, function (files) { return metti(p, bib, files); }); });
+  if (a === 'metti') return conBlocco(function () { return conAvvisi(bib, false, function (files) { return metti(p, bib, files); }, p.via); });
   if (a === 'tieni') return conBlocco(function () { return tieni(p, bib); });
   if (a === 'viainvito') { P.deleteProperty('i:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'premia') return conBlocco(function () {
@@ -2422,7 +2431,23 @@ function lasciati(bib) {
   return r;
 }
 /* esegue un cambio e poi avvisa chi stava leggendo un libro che non si vede più */
-function conAvvisi(bib, rileggi, cambia) {
+/* libri da togliere anche dai telefoni: solo un'impronta, così chi li riceve non scopre titoli che non aveva */
+function segno(chiave) { return impronta(chiave).slice(0, 20); }
+function richiami(bib) { let r = [], i = 0, x; while ((x = leggi('k:' + bib.id + ':' + i))) { r = r.concat(x); i++; } return r; }
+function scriviRichiami(bib, l) {
+  l = l.filter(function (x, i) { return l.lastIndexOf(x) === i; }).slice(-900);
+  let i = 0;
+  for (; i * 300 < l.length; i++) scrivi('k:' + bib.id + ':' + i, l.slice(i * 300, i * 300 + 300));
+  while (P.getProperty('k:' + bib.id + ':' + i)) { P.deleteProperty('k:' + bib.id + ':' + i); i++; }
+}
+function daTogliere(bib, files) {
+  const l = richiami(bib);
+  if (!l.length) return [];
+  const ha = {};
+  files.forEach(function (f) { ha[segno(f.name + '|' + f.size)] = 1; });
+  return l.filter(function (x) { return !ha[x]; });
+}
+function conAvvisi(bib, rileggi, cambia, via) {
   const s1 = scelte(bib), f1 = tuttiFile(bib, s1), si = function (s) { return function (f) { return visibile(f, s, NESSUNO); }; };
   const prima = f1.filter(si(s1)), r = cambia(f1);
   if (r && r.error) return r;
@@ -2431,6 +2456,12 @@ function conAvvisi(bib, rileggi, cambia) {
   const tolti = prima.filter(function (f) { return !ci[f.id] && !nomi[f.name + '|' + f.size]; });
   const vecchi = conPrefisso('v:' + bib.id + ':');
   for (const k in vecchi) { const l = vecchi[k].filter(function (x) { return !ci[x.id]; }); if (l.length !== vecchi[k].length) scriviAvvisi(bib, k, l); }
+  const rich = richiami(bib);
+  if (rich.length || (via && tolti.length)) {
+    const di = {};
+    for (const n in nomi) di[segno(n)] = 1;                       // rimesso per tutti: non si toglie più
+    scriviRichiami(bib, rich.filter(function (x) { return !di[x]; }).concat(via ? tolti.map(function (f) { return segno(f.name + '|' + f.size); }) : []));
+  }
   r.avvisati = 0;
   if (!tolti.length) return r;
   const chi = chiLegge(bib, tolti), us = conPrefisso('u:' + bib.id + ':'), visti = {};
@@ -2888,7 +2919,7 @@ async function dSync(quiet){
     if(j.uid&&(D.uid!==j.uid||D.n!==j.n)){D.uid=j.uid;D.n=j.n;showWho();}
     if(!D.visti) D.visti=D.list.map(f=>f.id);   // prima volta: niente avviso
     {const v=D.premi||[],l=j.premi||[],nu=l.filter(x=>!v.some(y=>y.t===x.t&&y.ts===x.ts));D.premi=l;if(nu.length&&!cur) setTimeout(()=>{if(!cur&&$('#back').classList.contains('hidden')) festa(nu);},700);}
-    D.avvisi=j.avvisi||[];saveD();titoloBib();setTimeout(avvisiTolti,900);
+    D.avvisi=j.avvisi||[];D.via=j.via||[];saveD();titoloBib();setTimeout(avvisiTolti,900);
     const pr=j.progress||{};
     prPrendi(Object.assign({},pr,pend));
     await applyRemoteProgress(pr);
@@ -2899,7 +2930,7 @@ async function dSync(quiet){
       for(const h of (b.hls||[])){const r=pr['h@@'+h.uid+'@@'+b.key+'@@'+h.id];if(U&&h.uid===U.id&&(!r||h.ts>(r.last||0))) queueHl(b,h);}
     }
     if(!$('#who').classList.contains('hidden')) showWho(true);
-    flushPush(false);
+    Promise.resolve(flushPush(false)).then(viaTelefono).catch(()=>{});
     renderLib();covSync();apriPromesso();
     if(cur) goChapterKeep();
     coversRun(false);
@@ -3541,11 +3572,12 @@ function bbRiga(f){
 /* nel cestino di Drive: si recupera per 30 giorni */
 async function bbButta(f){
   const n=BB.lett[f.id]||0,t=eLibro(f)?remT(f):f.name;
-  if(!confirm('Butto «'+t+'» nel cestino del tuo Google Drive? Sparisce per tutti. Da lì lo puoi recuperare per 30 giorni.'+(n?'\n\nAttenzione: '+(n===1?'una persona lo sta leggendo':n+' persone lo stanno leggendo')+'. Per poterglielo lasciare, nascondilo invece di buttarlo.':''))) return;
+  const tx='Va nel cestino del tuo Google Drive: da lì lo puoi recuperare per 30 giorni.'+(n?'\n\nAttenzione: '+(n===1?'una persona lo sta leggendo':n+' persone lo stanno leggendo')+'. Per poterglielo lasciare, nascondilo invece di buttarlo.':'');
+  let via='no';if(D.v>=13&&bbEra(f)!=='mio'){via=await chiediVia('Butto «'+t+'»?',tx);if(!via) return;}else if(!confirm('Butto «'+t+'»? '+tx)) return;
   const q=document.querySelector('[data-bid="'+CSS.escape(f.id)+'"]');if(q){q.style.opacity=.45;q.style.pointerEvents='none';}
   try{
     if(bbEra(f)==='no'){await bbManda(new Map([[f.id,'mio']]));bbApplica(new Map([[f.id,'mio']]));}   // un file nascosto a tutti non lo si può toccare: prima torna mio
-    await dPost({a:'trash',id:f.id});
+    await dPost({a:'trash',id:f.id,via:via==='si'});
     const lb=books.find(x=>x.key===dKey(f));if(lb&&!BB.files.some(x=>x!==f&&dKey(x)===dKey(f))){lb.backed=false;lb.nobackup=true;await rq(store('books','readwrite').put(lb));}   // la copia su questo telefono resta, e non torna su Drive da sola
     BB.files=BB.files.filter(x=>x!==f);BB.camb.delete(f.id);const y=$('#main').scrollTop;renderBib();$('#main').scrollTop=y;
     toast('«'+t+'» è nel cestino di Drive');dSync(true);
@@ -3572,8 +3604,25 @@ $('#bibPag').onclick=e=>{
   q.outerHTML=bbRiga(f);bbBar();const n=document.querySelector('[data-bid="'+CSS.escape(f.id)+'"] '+(lk?'.bbl':'.sw'));if(n) n.focus({preventScroll:true});
 };
 $('#bbNo').onclick=()=>{BB.camb.clear();renderBib();};
-async function bbManda(c){
-  if(D.v>=11) return dPost({a:'metti',cambi:Object.fromEntries(c)});
+/* togliendo un libro: lasciarlo a chi l'ha già scaricato o no? risponde 'si', 'no' oppure '' (annullato) */
+let viaRis=null;
+function chiediVia(tit,txt){$('#viaTit').textContent=tit;$('#viaTxt').textContent=txt;openSheet('#sheetVia');return new Promise(ok=>{viaRis=ok;});}
+$('#sheetVia').onclick=e=>{const b=e.target.closest('[data-via]');if(!b) return;const f=viaRis;viaRis=null;closeSheets();if(f) f(b.dataset.via);};
+/* sul telefono di chi legge: toglie i libri che il creatore ha richiamato */
+async function viaTelefono(){
+  if(D.capo||!(D.via||[]).length||!(window.crypto&&crypto.subtle)) return;
+  const d=D,l=new Set(D.via),tolti=[];
+  for(const b of books.filter(x=>x.backed&&!(cur&&cur.id===x.id))){
+    const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b.key)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20);
+    if(l.has(h)) tolti.push(b);
+  }
+  if(!tolti.length||D!==d) return;
+  if(Object.keys(pend).length) return;   // prima si salvano i segni di lettura; si riprova al prossimo giro
+  for(const b of tolti) await delBook(b.id,true);
+  renderLib();toast(tolti.length===1?'«'+tolti[0].title+'» è stato tolto dalla biblioteca':tolti.length+' libri sono stati tolti dalla biblioteca');
+}
+async function bbManda(c,via){
+  if(D.v>=11) return dPost({a:'metti',cambi:Object.fromEntries(c),via:!!via});
     {
       let doc=BB.doc,mo=new Set(BB.mostra),na=new Set(BB.nasc),pr=new Set(BB.priv);
       for(const [id,v] of c){
@@ -3588,9 +3637,11 @@ function bbApplica(c){
     BB.files.forEach(f=>{const v=c.get(f.id);if(!v) return;const d=!eLibro(f);if(d&&v==='no'&&BB.doc==='tutti'){BB.doc='scelti';BB.mostra=new Set(BB.files.filter(y=>!eLibro(y)).map(y=>y.id));}BB.mostra.delete(f.id);BB.nasc.delete(f.id);BB.priv.delete(f.id);if(v==='mio') BB.priv.add(f.id);else if(v==='si'){if(d) BB.mostra.add(f.id);}else if(!d) BB.nasc.add(f.id);});
 }
 $('#bbSi').onclick=async()=>{
+  const n=[...BB.camb].filter(([id,v])=>{const f=BB.files.find(x=>x.id===id);return v!=='si'&&f&&bbEra(f)==='si';}).length;let via='no';
+  if(n&&D.v>=13){via=await chiediVia(n===1?'Togli un libro':'Togli '+n+' libri','Qualcuno potrebbe averl'+(n===1?'o':'i')+' già sul telefono. Cosa faccio con quelle copie?');if(!via) return;}
   const b=$('#bbSi');b.disabled=true;b.textContent='Salvo…';
   try{
-    const c=new Map(BB.camb),j=await bbManda(c);bbApplica(c);
+    const c=new Map(BB.camb),j=await bbManda(c,via==='si');bbApplica(c);
     BB.camb.clear();renderBib();
     toast('Salvato'+(j.avvisati?': '+(j.avvisati===1?'avviso mandato a una persona':'avviso mandato a '+j.avvisati+' persone'):''));
     dSync(true);bbLeggi();

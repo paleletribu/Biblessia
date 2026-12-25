@@ -12,7 +12,7 @@ ok(await nomi(p)==='aaa.epub,bbb.epub','di partenza si vedono solo gli EPUB, i d
 ok(/errore|non è un libro/.test(JSON.stringify(c.get({t:KEY,l:'b1',a:'file',id:ID.id}))),'un documento nascosto non si scarica nemmeno chiedendolo');
 await p.evaluate(()=>openAdm());await W(700);await p.click('[data-g=cosa]');await W(900);await p.click('[data-bb=cart]');await W(700);await p.screenshot({path:'/tmp/claude-0/s/946082692897/scratchpad/cosa.png'});
 await p.click('[data-ka=agg]');await W(500);await p.click('#kNav .lrow:has-text("Altri libri")');await W(500);await p.click('[data-kn=ok]');await W(1200);
-await p.evaluate(()=>closeSheets());await p.click('[data-bid="'+B.id+'"]');await p.click('[data-bt=d]');await p.click('.bbr:has-text("fattura.pdf")');await W(200);await p.click('#bbSi');await W(2500);await p.click('[data-tab=all]');
+await p.evaluate(()=>closeSheets());await p.click('[data-bid="'+B.id+'"]');await p.click('[data-bt=d]');await p.click('.bbr:has-text("fattura.pdf")');await W(200);await p.click('#bbSi');await W(250);if(await p.isVisible('#sheetVia')) await p.click('[data-via=no]');await W(2500);await p.click('[data-tab=all]');
 ok(await nomi(p)==='aaa.epub,fattura.pdf,santo.epub','cartella aggiunta, un libro nascosto, un documento scelto: '+await nomi(p));
 await p.evaluate(()=>openCosa());await W(900);await p.click('[data-ka=sposta]');await W(1500);ok(bk.files.every(f=>!/pdf$/.test(f.name))&&c.root.dirs.some(d=>/^Documenti/.test(d.name)&&d.files.length===2),'documenti spostati in una cartella a parte');await p.evaluate(()=>{closeSheets();return dSync(true)});await W(1500);
 // invito diretto
