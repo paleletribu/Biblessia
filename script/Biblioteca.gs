@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 13;
+const VERSIONE = 14;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -183,12 +183,14 @@ function gestisci(p) {
       chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
       nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
-      bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg
+      bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg,
+      can: io.capo ? canaliCapo() : canaliDi(us[io.k] || {}), em: io.capo ? '' : (us[io.k] || {}).em || ''
     };
   }
   if (a === 'rispondi') return rispondiRichiesta(p, bib);
   if (a === 'togli') { P.deleteProperty('u:' + bib.id + ':' + p.k); P.deleteProperty('v:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'tgcodice') return tgCodice(bib, io);
+  if (a === 'canali') return scegliCanali(p, bib, io);
   if (a === 'tgcontrolla') return tgControlla(p.c);
 
   // --- solo il proprietario dello script ---
@@ -378,14 +380,46 @@ function telegram(chat, testo) {
     payload: JSON.stringify({ chat_id: chat, text: testo, reply_markup: { inline_keyboard: [[{ text: 'Apri Biblessia', url: APP }]] } })
   });
 }
+/* ognuno sceglie dove ricevere gli avvisi; nell'app ci sono sempre. Senza una scelta: Telegram se collegato, altrimenti la mail del proprietario */
+function canaliCapo() {
+  const c = leggi('cCapo'), tg = !!P.getProperty('tgCapo');
+  return { tg: tg && (!c || c.tg !== 0), mail: c ? !!c.mail : !tg };
+}
+function canaliDi(u) { const c = u.ca; return { tg: !!u.tg && (!c || c.tg !== 0), mail: !!(c && c.mail && u.em) }; }
+function posta(a, testo) {
+  MailApp.sendEmail(a, 'Biblessia: ' + testo.split('\n')[0].slice(0, 120), testo + '\n\nApri Biblessia per rispondere: ' + APP + '\nPer non ricevere più queste mail: Gestisci la biblioteca, Avvisi.');
+}
 function avvisaCapo(testo) {
-  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Biblessia: ' + testo.split('\n')[0].slice(0, 120), testo + '\n\nApri Biblessia per rispondere: ' + APP); } catch (e) {}
-  try { telegram(P.getProperty('tgCapo'), testo); } catch (e) {}
+  const c = canaliCapo();
+  if (c.mail) try { posta(Session.getEffectiveUser().getEmail(), testo); } catch (e) {}
+  if (c.tg) try { telegram(P.getProperty('tgCapo'), testo); } catch (e) {}
 }
 function avvisa(bib, testo) {
   avvisaCapo(testo);
   const us = conPrefisso('u:' + bib.id + ':');
-  for (const k in us) if (us[k].r === 'bibliotecario' && us[k].tg) try { telegram(us[k].tg, testo); } catch (e) {}
+  for (const k in us) {
+    if (us[k].r !== 'bibliotecario') continue;
+    const c = canaliDi(us[k]);
+    if (c.tg) try { telegram(us[k].tg, testo); } catch (e) {}
+    if (c.mail) try { posta(us[k].em, testo); } catch (e) {}
+  }
+}
+function scegliCanali(p, bib, io) {
+  const em = String(p.em || '').trim().slice(0, 120), c = { tg: p.tg ? 1 : 0, mail: p.mail ? 1 : 0 };
+  if (io.capo) { scrivi('cCapo', c); return { ok: true, can: canaliCapo() }; }
+  if (c.mail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(em)) return { error: 'scrivi un indirizzo mail giusto' };
+  freno('canali-' + io.k.slice(0, 12), 10);
+  let nuova = false;
+  const r = conBlocco(function () {
+    const k = 'u:' + bib.id + ':' + io.k, u = leggi(k);
+    if (!u) return { error: 'accesso non trovato' };
+    nuova = c.mail && u.em !== em;
+    u.ca = c; if (c.mail) u.em = em; else delete u.em;
+    scrivi(k, u);
+    return { ok: true, can: canaliDi(u) };
+  });
+  if (nuova && r.ok) try { posta(em, 'Da ora gli avvisi di ' + bib.nome + ' ti arrivano qui.'); } catch (e) { return { error: 'non riesco a mandare la mail a questo indirizzo' }; }
+  return r;
 }
 function tgCodice(bib, io) {
   const bot = P.getProperty('tgNome');
@@ -402,8 +436,8 @@ function tgControlla(c) {
   let chat = null;
   (r.result || []).forEach(function (u) { if (u.message && u.message.text === '/start ' + c && u.message.chat.type === 'private') chat = String(u.message.chat.id); });
   if (!chat) return { ok: false };
-  if (dove === 'capo') P.setProperty('tgCapo', chat);
-  else { const u = leggi(dove); if (!u) return { error: 'accesso non trovato' }; u.tg = chat; scrivi(dove, u); }
+  if (dove === 'capo') { P.setProperty('tgCapo', chat); const c0 = leggi('cCapo'); if (c0) { c0.tg = 1; scrivi('cCapo', c0); } }
+  else { const u = leggi(dove); if (!u) return { error: 'accesso non trovato' }; u.tg = chat; if (u.ca) u.ca.tg = 1; scrivi(dove, u); }
   cache.remove('tg-' + c);
   telegram(chat, 'Collegato! Qui ti arriveranno le richieste di entrare.');
   return { ok: true };

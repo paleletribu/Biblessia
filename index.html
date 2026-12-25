@@ -161,6 +161,8 @@ body:not(.eink) #btnAgg.gira svg{animation:giraA 1s linear infinite}@keyframes g
 #bbBarra{flex:none;position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -3px 12px rgba(0,0,0,.12);font-size:14px}#bbBarra div{display:flex;gap:8px;flex:none}#bbBarra.hidden{display:none}
 #nOsp input,#nOsp textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:11px 12px;font:16px/1.4 system-ui}
 #attBar{display:block;width:100%;border:2px solid var(--acc);border-radius:14px;background:var(--card);color:var(--fg);text-align:left;font:600 15px/1.35 system-ui;padding:12px 14px;margin-bottom:12px;flex:none}
+.canr{display:flex;align-items:center;justify-content:space-between;gap:12px}.canr .sw{pointer-events:none}#gMail{width:100%;box-sizing:border-box;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:0 12px;font:16px system-ui}
+sup.nt{color:var(--acc);font-weight:700;font-family:system-ui;font-size:.72em;padding:.7em .5em .5em;margin:-.7em -.25em -.5em -.1em;cursor:pointer}#ntT p{font:calc(var(--fs)*.95)/1.55 var(--font);margin:0 0 .6em}
 #instBar{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 4px 8px 10px;margin-bottom:12px;font-size:13px;color:var(--mut)}
 #instBar span{flex:1;min-width:0}#instBar .btn{flex:none}
 #sheetInst ol{padding-left:22px;line-height:1.6;font-size:16px}
@@ -293,7 +295,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 46</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 47</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -427,6 +429,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <p style="font-size:13px;color:var(--mut)">Fanno le stesse cose e si aggiornano da sole. Sono separate: se le metti tutte e due, i libri si scaricano in ognuna, mentre i segni di lettura passano da una all’altra con la biblioteca.</p>
 </div>
 <div id="sheetFesta" class="sheet hidden"><div id="fsB" style="text-align:center;padding:10px 0 6px"></div></div>
+<div id="sheetNota" class="sheet hidden"><h2 id="ntN"></h2><div id="ntT"></div></div>
 <div id="sheetVia" class="sheet hidden"><h2 id="viaTit"></h2><p id="viaTxt" style="line-height:1.45;white-space:pre-line"></p>
   <button class="lrow" data-via="no"><b>Lascialo a chi ce l’ha</b><small>Chi lo ha già scaricato può finirlo. Gli altri non lo vedono più.</small></button>
   <button class="lrow" data-via="si"><b>Toglilo anche dai telefoni</b><small>Sparisce appena aprono Biblessia con internet. I loro segni e le citazioni restano salvati.</small></button>
@@ -771,6 +774,20 @@ const BLK=new Set(['p','h1','h2','h3','h4','h5','h6','li','blockquote','pre','dt
 const BLKSEL=[...BLK].join(',');
 const SKIP=new Set(['script','style','head','title','noscript','link','meta']);
 const INL=new Set(['b','strong','i','em','u','sup','sub','small','s']);
+/* richiami di nota: si toccano per leggere la nota, e la voce non legge il numerino */
+let cleanDir='',cleanPath='';
+function eNota(a){
+  if(a.localName.toLowerCase()!=='a') return false;
+  const h=a.getAttribute('href')||'';if(h.indexOf('#')<0||/^[a-z]+:/i.test(h)) return false;
+  if(/\bnoteref\b/.test(a.getAttribute('epub:type')||'')) return true;
+  return /^[\[(]?\s*(\d{1,3}|[*†‡]{1,3})\s*[\])]?$/.test(a.textContent)&&!!(a.querySelector('sup')||(a.closest&&a.closest('sup')));
+}
+function testoVoce(el){
+  const n=[...el.querySelectorAll('a')].filter(eNota);if(!n.length) return el.textContent;
+  const segna=new Set(n);let t='';
+  (function giro(x){for(const c of x.childNodes){if(c.nodeType===3) t+=c.nodeValue;else if(c.nodeType===1&&!segna.has(c)) giro(c);}})(el);
+  return t.trim()?t:el.textContent;
+}
 function cleanHtml(node){
   let s='';
   for(const c of node.childNodes){
@@ -779,6 +796,7 @@ function cleanHtml(node){
     const t=c.localName.toLowerCase();
     if(SKIP.has(t)||t==='img'||t==='image'||t==='svg') continue;
     if(t==='br'){s+='<br>';continue;}
+    if(t==='a'&&eNota(c)){const [f,q]=c.getAttribute('href').split('#');s+=`<sup class="nt" data-n="${esc((f?resolveFull(cleanDir,f).path:cleanPath)+'#'+q)}">${esc(c.textContent.trim())}</sup>`;continue;}
     const inner=cleanHtml(c);
     s+=INL.has(t)?`<${t}>${inner}</${t}>`:inner;
   }
@@ -790,6 +808,7 @@ async function chapterBlocks(html,path,zip,urls){
   const out=[];
   if(!body) return out;
   const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')+1):'';
+  cleanDir=dir;cleanPath=path;
   let pending=[];
   const pushImg=im=>{
     const h=im.getAttribute('src')||im.getAttribute('xlink:href')||im.getAttribute('href');
@@ -799,7 +818,7 @@ async function chapterBlocks(html,path,zip,urls){
   };
   const emit=(el,t)=>{
     el.querySelectorAll('img,image').forEach(pushImg);
-    const text=el.textContent.replace(/\s+/g,' ').trim();
+    const text=testoVoce(el).replace(/\s+/g,' ').trim();
     if(!text) return;
     const ids=pending.concat([...el.querySelectorAll('[id]')].map(x=>x.id)).filter(Boolean);
     pending=[];
@@ -1948,7 +1967,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 13;
+const VERSIONE = 14;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -2123,12 +2142,14 @@ function gestisci(p) {
       chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
       nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
-      bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg
+      bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg,
+      can: io.capo ? canaliCapo() : canaliDi(us[io.k] || {}), em: io.capo ? '' : (us[io.k] || {}).em || ''
     };
   }
   if (a === 'rispondi') return rispondiRichiesta(p, bib);
   if (a === 'togli') { P.deleteProperty('u:' + bib.id + ':' + p.k); P.deleteProperty('v:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'tgcodice') return tgCodice(bib, io);
+  if (a === 'canali') return scegliCanali(p, bib, io);
   if (a === 'tgcontrolla') return tgControlla(p.c);
 
   // --- solo il proprietario dello script ---
@@ -2318,14 +2339,46 @@ function telegram(chat, testo) {
     payload: JSON.stringify({ chat_id: chat, text: testo, reply_markup: { inline_keyboard: [[{ text: 'Apri Biblessia', url: APP }]] } })
   });
 }
+/* ognuno sceglie dove ricevere gli avvisi; nell'app ci sono sempre. Senza una scelta: Telegram se collegato, altrimenti la mail del proprietario */
+function canaliCapo() {
+  const c = leggi('cCapo'), tg = !!P.getProperty('tgCapo');
+  return { tg: tg && (!c || c.tg !== 0), mail: c ? !!c.mail : !tg };
+}
+function canaliDi(u) { const c = u.ca; return { tg: !!u.tg && (!c || c.tg !== 0), mail: !!(c && c.mail && u.em) }; }
+function posta(a, testo) {
+  MailApp.sendEmail(a, 'Biblessia: ' + testo.split('\n')[0].slice(0, 120), testo + '\n\nApri Biblessia per rispondere: ' + APP + '\nPer non ricevere più queste mail: Gestisci la biblioteca, Avvisi.');
+}
 function avvisaCapo(testo) {
-  try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Biblessia: ' + testo.split('\n')[0].slice(0, 120), testo + '\n\nApri Biblessia per rispondere: ' + APP); } catch (e) {}
-  try { telegram(P.getProperty('tgCapo'), testo); } catch (e) {}
+  const c = canaliCapo();
+  if (c.mail) try { posta(Session.getEffectiveUser().getEmail(), testo); } catch (e) {}
+  if (c.tg) try { telegram(P.getProperty('tgCapo'), testo); } catch (e) {}
 }
 function avvisa(bib, testo) {
   avvisaCapo(testo);
   const us = conPrefisso('u:' + bib.id + ':');
-  for (const k in us) if (us[k].r === 'bibliotecario' && us[k].tg) try { telegram(us[k].tg, testo); } catch (e) {}
+  for (const k in us) {
+    if (us[k].r !== 'bibliotecario') continue;
+    const c = canaliDi(us[k]);
+    if (c.tg) try { telegram(us[k].tg, testo); } catch (e) {}
+    if (c.mail) try { posta(us[k].em, testo); } catch (e) {}
+  }
+}
+function scegliCanali(p, bib, io) {
+  const em = String(p.em || '').trim().slice(0, 120), c = { tg: p.tg ? 1 : 0, mail: p.mail ? 1 : 0 };
+  if (io.capo) { scrivi('cCapo', c); return { ok: true, can: canaliCapo() }; }
+  if (c.mail && !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(em)) return { error: 'scrivi un indirizzo mail giusto' };
+  freno('canali-' + io.k.slice(0, 12), 10);
+  let nuova = false;
+  const r = conBlocco(function () {
+    const k = 'u:' + bib.id + ':' + io.k, u = leggi(k);
+    if (!u) return { error: 'accesso non trovato' };
+    nuova = c.mail && u.em !== em;
+    u.ca = c; if (c.mail) u.em = em; else delete u.em;
+    scrivi(k, u);
+    return { ok: true, can: canaliDi(u) };
+  });
+  if (nuova && r.ok) try { posta(em, 'Da ora gli avvisi di ' + bib.nome + ' ti arrivano qui.'); } catch (e) { return { error: 'non riesco a mandare la mail a questo indirizzo' }; }
+  return r;
 }
 function tgCodice(bib, io) {
   const bot = P.getProperty('tgNome');
@@ -2342,8 +2395,8 @@ function tgControlla(c) {
   let chat = null;
   (r.result || []).forEach(function (u) { if (u.message && u.message.text === '/start ' + c && u.message.chat.type === 'private') chat = String(u.message.chat.id); });
   if (!chat) return { ok: false };
-  if (dove === 'capo') P.setProperty('tgCapo', chat);
-  else { const u = leggi(dove); if (!u) return { error: 'accesso non trovato' }; u.tg = chat; scrivi(dove, u); }
+  if (dove === 'capo') { P.setProperty('tgCapo', chat); const c0 = leggi('cCapo'); if (c0) { c0.tg = 1; scrivi('cCapo', c0); } }
+  else { const u = leggi(dove); if (!u) return { error: 'accesso non trovato' }; u.tg = chat; if (u.ca) u.ca.tg = 1; scrivi(dove, u); }
   cache.remove('tg-' + c);
   telegram(chat, 'Collegato! Qui ti arriveranno le richieste di entrare.');
   return { ok: true };
@@ -3174,7 +3227,7 @@ async function openAdm(){
 }
 function renderAdm(){
   const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length+(g.chieste||[]).length;saveD();titoloBib();
-  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button></div><p class="muted">Apre la pagina Biblioteca.</p>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, e per ricevere le richieste di biblioteche nuove.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button></div><p class="muted">Apre la pagina Biblioteca.</p>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove e per scegliere dove ricevere gli avvisi.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
   if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
   if((g.desideri||[]).length) h+='<h3>Libri richiesti</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
@@ -3182,7 +3235,15 @@ function renderAdm(){
   const quando=t=>t?new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'}):'';
   h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b> · ${r.r}${r.io?' · sei tu':''}${premiH(r.pr)}<p class="muted">${[r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${r.io?'':`<div class="gbt">${g.capo&&D.v>=10?`<button class="btn" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
   if((g.inviti||[]).length) h+='<h3>Inviti non ancora usati</h3>'+g.inviti.map((x,i)=>`<div class="gcard row"><span>${x.b?'«'+esc(remT({name:x.b,size:0}))+'»':'Invito alla biblioteca'}<small class="muted"> scade il ${quando(x.f)}</small></span>${g.capo?`<button class="btn2" data-g="vinv" data-i="${i}">Annulla</button>`:''}</div>`).join('');
-  h+='<h3>Avvisi su Telegram</h3>';
+  const can=g.can;
+  if(can){
+    const riga=(k,t,sotto,on)=>`<button class="lrow canr" data-g="can" data-x="${k}" role="switch" aria-checked="${on}"><span><b>${t}</b><small>${sotto}</small></span><i class="sw" aria-checked="${on}"></i></button>`;
+    h+='<h3>Dove vuoi ricevere gli avvisi</h3><p class="muted">Nell’app li vedi sempre. Scegli se riceverli anche fuori. Vale solo per te.</p>'
+      +(g.tg?riga('tg','Telegram','Messaggio dal bot',can.tg):'')
+      +riga('mail','Mail',g.capo?'Al tuo indirizzo Google':can.mail?esc(g.em):'All’indirizzo che scrivi tu',can.mail)
+      +(g.capo||can.mail?'':`<div id="canEm" class="hidden"><input id="gMail" type="email" maxlength="120" placeholder="Il tuo indirizzo mail" autocomplete="email"><p class="muted">Lo vede anche il proprietario della biblioteca.</p><div class="gbt"><button class="btn" data-g="canem">Attiva la mail</button></div></div>`);
+  }
+  h+=can&&g.tg?'':'<h3>'+(can?'Collega Telegram':'Avvisi su Telegram')+'</h3>';
   if(g.bot) h+=`<p class="muted">${g.tg?'Collegato: le richieste ti arrivano anche su Telegram.':'Le richieste ti possono arrivare su Telegram. Il tuo numero non lo vede nessuno.'}</p><div class="gbt"><button class="btn2" data-g="tg">${g.tg?'Collega di nuovo':'Collega Telegram'}</button></div><div id="tgBox"></div>`;
   else h+=g.capo?'<p class="muted">Crea un bot scrivendo a @BotFather su Telegram e incolla qui la chiave che ti dà. Resta solo nel tuo script.</p><input id="tgKey" type="password" autocomplete="off" placeholder="Chiave del bot"><div class="gbt"><button class="btn2" data-g="tgk">Salva la chiave</button></div>':'<p class="muted">Non ancora configurato dal proprietario.</p>';
   if(g.capo) h+=`<h3>Nome e descrizione</h3><p class="muted">Li vedono tutti nell’elenco.</p><input id="gNome" maxlength="40" value="${esc(g.nome)}"><input id="gDesc" maxlength="160" placeholder="Descrizione (facoltativa)" value="${esc(g.desc)}" style="margin-top:8px"><div class="gbt"><button class="btn2" data-g="mod">Salva</button></div>`;
@@ -3199,6 +3260,7 @@ $('#gBody').onclick=async e=>{
     return;
   }
   if(a==='copia'){copiaScript();return;}
+  if(a==='can'&&b.dataset.x==='mail'&&!G.capo&&!G.can.mail){$('#canEm').classList.remove('hidden');$('#gMail').focus();return;}
   b.disabled=true;
   try{
     if(a==='si'||a==='bib'||a==='no'){
@@ -3212,6 +3274,12 @@ $('#gBody').onclick=async e=>{
       const x=G.chieste[i],j=await dPost({a:'rispondibib',k:x.k,si:a==='nsi'});
       if(j.l){LIBS.push({k:nuovoK(),url:D.url,l:j.l,token:D.token,nome:j.nome,ruolo:'bibliotecario',capo:true,stato:'ok',list:[],v:8,last:0});saveD();}
       toast(j.l?'Creata: '+x.n+' è il bibliotecario di '+j.nome:'Risposta mandata');
+    }
+    else if(a==='can'||a==='canem'){
+      const c={tg:!!G.can.tg,mail:!!G.can.mail,em:G.em||''};
+      if(a==='canem'){c.mail=true;c.em=$('#gMail').value.trim();}else c[b.dataset.x]=!c[b.dataset.x];
+      await dPost(Object.assign({a:'canali'},c));
+      toast(c.tg||c.mail?'Avvisi: app'+(c.tg?', Telegram':'')+(c.mail?', mail':''):'Avvisi solo nell’app');
     }
     else if(a==='bsi'||a==='bno') await dPost({a:'approva',nome:G.nuove[i].nome,si:a==='bsi'});
     else if(a==='vinv') await dPost({a:'viainvito',k:G.inviti[i].k});
@@ -4190,7 +4258,25 @@ document.addEventListener('visibilitychange',()=>{
   else if(!cur&&dConfigured()&&Date.now()-(D.last||0)>300000) dSync(true);
 });
 
+async function mostraNota(sup){
+  const [p,q]=sup.dataset.n.split('#');
+  try{
+    const d=await cur.zip.get(p);if(!d) throw 0;
+    const doc=parseMarkup(new TextDecoder('utf-8').decode(d)),id=decodeURIComponent(q);
+    let el=doc.getElementById(id)||[...doc.querySelectorAll('[id],[name]')].find(x=>x.id===id||x.getAttribute('name')===id);if(!el) throw 0;
+    const corto=x=>x.textContent.replace(/[\s\d.\[\]()*†‡^↑↩]/g,'').length<2;
+    while(corto(el)&&el.parentNode&&el.parentNode.nodeType===1&&el.parentNode.localName.toLowerCase()!=='body') el=el.parentNode;
+    if(corto(el)&&el.nextElementSibling) el=el.nextElementSibling;
+    if(el.textContent.length>6000) throw 0;
+    const pz=[...el.querySelectorAll('p,li,div')].filter(x=>!x.querySelector('p,li,div'));
+    $('#ntN').textContent='Nota '+sup.textContent.replace(/[\[\]()]/g,'');
+    $('#ntT').innerHTML=(pz.length?pz:[el]).map((x,i)=>'<p>'+(i?cleanHtml(x):cleanHtml(x).replace(/^\s*(?:<[^>]+>\s*)*[\[(]?(?:\d{1,3}|[*†‡]{1,3})[\])]?[.:)]?\s*(?:<\/[^>]+>\s*)*/,''))+'</p>').join('');
+    openSheet('#sheetNota');
+  }catch(e){toast('Non trovo il testo di questa nota');}
+}
 $('#page').addEventListener('click',e=>{
+  const nt=e.target.closest('sup.nt');
+  if(nt&&!String(window.getSelection()).length){e.stopPropagation();mostraNota(nt);return;}
   const mk=e.target.closest('mark.q');
   if(mk&&!String(window.getSelection()).length){e.stopPropagation();showQuote(mk.dataset.q);return;}
   const ms=e.target.closest('mark.s'),pr=$('#content').getBoundingClientRect(),px=(e.clientX-pr.left)/pr.width;
