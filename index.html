@@ -156,7 +156,7 @@ body:not(.eink) #btnAgg.gira svg{animation:giraA 1s linear infinite}@keyframes g
 .bbr{display:flex;align-items:center;gap:11px;padding:8px 10px;margin:6px 0;border:1px solid var(--bd);border-radius:12px;background:var(--card);cursor:pointer}.bbr.camb{border-color:var(--acc)}
 .bbr img,.bbr .doc{width:38px;height:56px;flex:none;object-fit:cover;border-radius:5px;background:var(--bar)}.bbr .doc{display:flex;align-items:center;justify-content:center;font:700 10px system-ui;color:var(--mut)}
 .bbt{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.bbt small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}.bbt small.leg{color:var(--acc);font-weight:600}
-.bbl{width:42px;height:42px;flex:none;border:0;border-radius:10px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center}.bbl.on{color:var(--accfg);background:var(--acc)}.bbl svg{width:22px;height:22px;fill:currentColor}
+.bbs{display:flex;align-items:center;gap:4px;margin-top:2px}.bbs>span{flex:1;min-width:0;font-size:13px;font-weight:400;color:var(--mut)}.bbs .sw{margin-left:6px}.bbl{width:42px;height:42px;flex:none;border:0;border-radius:10px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center}.bbl.on{color:var(--accfg);background:var(--acc)}.bbl svg{width:22px;height:22px;fill:currentColor}
 .sw{width:50px;height:30px;flex:none;border:2px solid var(--mut);border-radius:16px;background:none;padding:0;position:relative}.sw:after{content:'';position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:left .12s}.sw[aria-checked=true]{background:var(--acc);border-color:var(--acc)}.sw[aria-checked=true]:after{left:24px;background:var(--accfg)}
 #bbBarra{flex:none;position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -3px 12px rgba(0,0,0,.12);font-size:14px}#bbBarra div{display:flex;gap:8px;flex:none}#bbBarra.hidden{display:none}
 #nOsp input,#nOsp textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:11px 12px;font:16px/1.4 system-ui}
@@ -293,7 +293,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 42</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 43</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -1253,7 +1253,7 @@ async function segnaFinito(t,v){
   if(t.b) await setF(t.b,'done',v);else remSegna(t.f,{done:v?1:0});
   renderLib();toast(v?'Spostato in Già letti':'Tolto da Già letti');
 }
-const IC={col:'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
+const IC={cest:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z',col:'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
 const VIEWS=[['reading','In lettura','cycle'],['all','Libri','book'],['docs','Documenti','doc'],['fav','Preferiti','star'],['toread','Da leggere','clock'],['done','Già letti','check'],['authors','Autori','person'],['formats','Formati','layers'],['quotes','Citazioni','quote'],['hls','Sottolineature','quote'],['download','Download da Drive','dl']];
 function openDrawer(){
   const V=S.view||'all';
@@ -3533,9 +3533,23 @@ function renderBib(){
   }).join('')||'<p class="muted">Niente qui con questa scelta.</p>';
   bbBar();
 }
+const pesoF=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round((n||0)/1e3))+' kB';
 function bbRiga(f){
-  const v=bbOra(f),n=BB.lett[f.id]||0,per=v!=='si'&&BB.per[f.id],t=eLibro(f)?remT(f):f.name;
-  return `<div class="bbr${BB.camb.has(f.id)?' camb':''}" data-bid="${esc(f.id)}">${eLibro(f)?`<img loading="lazy" alt="" src="${remCover(dTitle(f.name),remT(f),remA(f))}">`:`<span class="doc">${esc((fmtOf(f.name)||'').toUpperCase())}</span>`}<div class="bbt">${esc(t)}<small>${v==='mio'?'Lo vedi solo tu':v==='no'?'Nascosto':esc(eLibro(f)&&remA(f)||'Si vede')}</small>${n?`<small class="leg">${n===1?'Una persona lo sta leggendo':n+' persone lo stanno leggendo'}</small>`:''}${per?`<small>Lasciato a ${esc(per.join(', '))}</small>`:''}</div><button class="bbl${v==='mio'?' on':''}" data-bl aria-pressed="${v==='mio'}" aria-label="Solo mio: ${esc(t)}"><svg viewBox="0 0 24 24"><path d="${IC.lock}"/></svg></button><button class="sw" role="switch" aria-checked="${v==='si'}" aria-label="Si vede: ${esc(t)}"></button></div>`;
+  const v=bbOra(f),n=BB.lett[f.id]||0,per=v!=='si'&&BB.per[f.id],t=eLibro(f)?remT(f):f.name,au=eLibro(f)&&remA(f)||'';
+  return `<div class="bbr${BB.camb.has(f.id)?' camb':''}" data-bid="${esc(f.id)}">${eLibro(f)?`<img loading="lazy" alt="" src="${remCover(dTitle(f.name),remT(f),remA(f))}">`:`<span class="doc">${esc((fmtOf(f.name)||'').toUpperCase())}</span>`}<div class="bbt">${esc(t)}<div class="bbs"><span>${au?esc(au)+' · ':''}${pesoF(f.size)}${v==='si'?'':`<small>${v==='mio'?'Lo vedi solo tu':'Nascosto'}</small>`}${n?`<small class="leg">${n===1?'Una persona lo sta leggendo':n+' persone lo stanno leggendo'}</small>`:''}${per?`<small>Lasciato a ${esc(per.join(', '))}</small>`:''}</span><button class="bbl" data-bx aria-label="Butta nel cestino: ${esc(t)}"><svg viewBox="0 0 24 24"><path d="${IC.cest}"/></svg></button><button class="bbl${v==='mio'?' on':''}" data-bl aria-pressed="${v==='mio'}" aria-label="Solo mio: ${esc(t)}"><svg viewBox="0 0 24 24"><path d="${IC.lock}"/></svg></button><button class="sw" role="switch" aria-checked="${v==='si'}" aria-label="Si vede: ${esc(t)}"></button></div></div></div>`;
+}
+/* nel cestino di Drive: si recupera per 30 giorni */
+async function bbButta(f){
+  const n=BB.lett[f.id]||0,t=eLibro(f)?remT(f):f.name;
+  if(!confirm('Butto «'+t+'» nel cestino del tuo Google Drive? Sparisce per tutti. Da lì lo puoi recuperare per 30 giorni.'+(n?'\n\nAttenzione: '+(n===1?'una persona lo sta leggendo':n+' persone lo stanno leggendo')+'. Per poterglielo lasciare, nascondilo invece di buttarlo.':''))) return;
+  const q=document.querySelector('[data-bid="'+CSS.escape(f.id)+'"]');if(q){q.style.opacity=.45;q.style.pointerEvents='none';}
+  try{
+    if(bbEra(f)==='no'){await bbManda(new Map([[f.id,'mio']]));bbApplica(new Map([[f.id,'mio']]));}   // un file nascosto a tutti non lo si può toccare: prima torna mio
+    await dPost({a:'trash',id:f.id});
+    const lb=books.find(x=>x.key===dKey(f));if(lb&&!BB.files.some(x=>x!==f&&dKey(x)===dKey(f))){lb.backed=false;lb.nobackup=true;await rq(store('books','readwrite').put(lb));}   // la copia su questo telefono resta, e non torna su Drive da sola
+    BB.files=BB.files.filter(x=>x!==f);BB.camb.delete(f.id);const y=$('#main').scrollTop;renderBib();$('#main').scrollTop=y;
+    toast('«'+t+'» è nel cestino di Drive');dSync(true);
+  }catch(e){toast('Non riuscito: '+e.message);if(q){q.style.opacity='';q.style.pointerEvents='';}}
 }
 function bbBar(){
   const n=BB.camb.size,b=$('#bbBarra');b.classList.toggle('hidden',!n||S.view!=='bib');if(!n) return;
@@ -3552,26 +3566,31 @@ $('#bibPag').onclick=e=>{
   if(g){const k=BB.gr[+g.dataset.i];bbSu().filter(f=>(f.d||'')===k&&bbOra(f)!=='mio').forEach(f=>bbMetti(f,g.dataset.bg));renderBib();return;}   // i libri «solo miei» non si toccano in blocco
   if(!q) return;
   const f=BB.files.find(y=>y.id===q.dataset.bid);if(!f) return;const v=bbOra(f),lk=!!e.target.closest('[data-bl]');
+  if(e.target.closest('[data-bx]')){bbButta(f);return;}
   bbMetti(f,lk?(v==='mio'?'no':'mio'):(v==='si'?'no':'si'));
   if(BB.filtro&&BB.filtro!=='leg'){const y=$('#main').scrollTop;renderBib();$('#main').scrollTop=y;return;}
   q.outerHTML=bbRiga(f);bbBar();const n=document.querySelector('[data-bid="'+CSS.escape(f.id)+'"] '+(lk?'.bbl':'.sw'));if(n) n.focus({preventScroll:true});
 };
 $('#bbNo').onclick=()=>{BB.camb.clear();renderBib();};
-$('#bbSi').onclick=async()=>{
-  const b=$('#bbSi');b.disabled=true;b.textContent='Salvo…';
-  try{
-    let j;
-    if(D.v>=11) j=await dPost({a:'metti',cambi:Object.fromEntries(BB.camb)});
-    else{
-      const c=BB.camb;let doc=BB.doc,mo=new Set(BB.mostra),na=new Set(BB.nasc),pr=new Set(BB.priv);
+async function bbManda(c){
+  if(D.v>=11) return dPost({a:'metti',cambi:Object.fromEntries(c)});
+    {
+      let doc=BB.doc,mo=new Set(BB.mostra),na=new Set(BB.nasc),pr=new Set(BB.priv);
       for(const [id,v] of c){
         const f=BB.files.find(y=>y.id===id);if(!f) continue;const d=!eLibro(f);
         if(d&&v==='no'&&doc==='tutti'){doc='scelti';mo=new Set(BB.files.filter(y=>!eLibro(y)).map(y=>y.id));}
         mo.delete(id);na.delete(id);pr.delete(id);if(v==='mio') pr.add(id);else if(v==='si'){if(d) mo.add(id);}else if(!d) na.add(id);
       }
-      j=await dPost({a:'scegli',cartelle:BB.cart.map(y=>y.id),doc:doc==='tutti'?'tutti':'scelti',mostra:[...mo],nasc:[...na],priv:[...pr]});
+      return dPost({a:'scegli',cartelle:BB.cart.map(y=>y.id),doc:doc==='tutti'?'tutti':'scelti',mostra:[...mo],nasc:[...na],priv:[...pr]});
     }
-    BB.files.forEach(f=>{const v=BB.camb.get(f.id);if(!v) return;const d=!eLibro(f);if(d&&v==='no'&&BB.doc==='tutti'){BB.doc='scelti';BB.mostra=new Set(BB.files.filter(y=>!eLibro(y)).map(y=>y.id));}BB.mostra.delete(f.id);BB.nasc.delete(f.id);BB.priv.delete(f.id);if(v==='mio') BB.priv.add(f.id);else if(v==='si'){if(d) BB.mostra.add(f.id);}else if(!d) BB.nasc.add(f.id);});
+}
+function bbApplica(c){
+    BB.files.forEach(f=>{const v=c.get(f.id);if(!v) return;const d=!eLibro(f);if(d&&v==='no'&&BB.doc==='tutti'){BB.doc='scelti';BB.mostra=new Set(BB.files.filter(y=>!eLibro(y)).map(y=>y.id));}BB.mostra.delete(f.id);BB.nasc.delete(f.id);BB.priv.delete(f.id);if(v==='mio') BB.priv.add(f.id);else if(v==='si'){if(d) BB.mostra.add(f.id);}else if(!d) BB.nasc.add(f.id);});
+}
+$('#bbSi').onclick=async()=>{
+  const b=$('#bbSi');b.disabled=true;b.textContent='Salvo…';
+  try{
+    const c=new Map(BB.camb),j=await bbManda(c);bbApplica(c);
     BB.camb.clear();renderBib();
     toast('Salvato'+(j.avvisati?': '+(j.avvisati===1?'avviso mandato a una persona':'avviso mandato a '+j.avvisati+' persone'):''));
     dSync(true);bbLeggi();
