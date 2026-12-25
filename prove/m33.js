@@ -9,7 +9,7 @@ c.File('_progresso-lettore.json',Buffer.from(JSON.stringify({['fra paolo||sfera.
 (async()=>{const b=await chromium.launch(),errs=[];const x=await b.newContext({viewport:{width:393,height:800}});
 await x.route(/script\.google|openlibrary|googleapis/,r=>{const u=r.request().url();const J=o=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)});if(!u.includes('script.google'))return J({});
  return J(r.request().method()==='POST'?c.post(r.request().postData()):c.get(Object.fromEntries(new URL(u).searchParams)));});
-await x.addInitScript(()=>['tourL','tourR'].forEach(k=>localStorage.setItem('lettoreEpub.'+k,'1')));
+await x.addInitScript(()=>['tourL','tourR'].forEach(k=>(localStorage.setItem('biblessia.tempoDetto','1'),localStorage.setItem('lettoreEpub.'+k,'1'))));
 const p=await x.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());const W=t=>p.waitForTimeout(t);
 await p.goto('http://localhost:8790/#entra='+Buffer.from(JSON.stringify({u:EL,l:'',t:KEY,n:'Fra Paolo'})).toString('base64url'));await W(2000);
 await p.click('[data-u="fra paolo"]').catch(()=>{});await W(2500);

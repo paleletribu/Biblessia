@@ -12,7 +12,7 @@ await x.route(/script\.google|openlibrary|googleapis|weserv|itunes|mzstatic/,r=>
  if(u.includes('mzstatic')) return I(u.includes('/no/')?FINTA:ROSSA);if(u.includes('ibs.it')) return I(FINTA);
  if(u.includes('search.json')) return J({docs:[{title:'x',cover_i:7}]});if(u.includes('/b/id/7')) return I(VERDE);
  return r.fulfill({status:404,headers:H,body:''});});
-await x.addInitScript(()=>['tourL','tourR'].forEach(k=>localStorage.setItem('lettoreEpub.'+k,'1')));const p=await x.newPage();p.on('pageerror',q=>e.push(q.message));p.on('dialog',d=>d.accept());
+await x.addInitScript(()=>['tourL','tourR'].forEach(k=>(localStorage.setItem('biblessia.tempoDetto','1'),localStorage.setItem('lettoreEpub.'+k,'1'))));const p=await x.newPage();p.on('pageerror',q=>e.push(q.message));p.on('dialog',d=>d.accept());
 await p.goto('http://localhost:8790/#entra='+Buffer.from(JSON.stringify({u:EL,l:'',t:KEY,n:'Fra Paolo'})).toString('base64url'));await p.waitForTimeout(2000);await p.click('[data-u="fra paolo"]').catch(()=>{});await p.waitForTimeout(4000);return p;}
 const p=await disp();
 ok(await p.evaluate(()=>JSON.stringify(isbnTutti('ISBN 978-88-04-49290-0 x 9788804492901 y'))==='["9788804492900"]'),'riconosce l’ISBN e scarta quello sbagliato');

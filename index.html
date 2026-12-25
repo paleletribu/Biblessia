@@ -300,7 +300,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 50</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 51</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -493,7 +493,6 @@ body.eink .seg button.on{outline:3px solid #000}
   <div id="libList"></div>
   <div id="libNow">
     <div class="gbt"><button class="btn" id="lbAdm"></button><button class="btn2" id="lbSync">Aggiorna ora</button><button class="btn2" id="lbDev">Usa anche su un altro mio dispositivo</button><button class="btn2" id="lbOut">Esci da questa biblioteca</button></div>
-    <p class="muted" id="lbTempo">Il creatore della biblioteca vede quanto tempo passi in Biblessia e quanti libri leggi, ma nelle statistiche non vede quali.</p>
   </div>
   <h3>Aggiungi una biblioteca</h3>
   <div class="gbt"><button class="btn2" id="lbFind">Cerca nell’elenco</button><button class="btn2" id="lbNew">Creane una nuova</button><button class="btn2" id="lbCode">Ho un codice</button></div>
@@ -536,6 +535,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <div class="gbt"><button class="btn" id="nCollega">Collega la biblioteca</button></div>
   </div>
 </div>
+<div id="sheetTempo" class="sheet hidden"><h2>Prima di cominciare</h2><p style="line-height:1.5;margin:8px 0">Il creatore della biblioteca può vedere quanto tempo passi in Biblessia e quanti libri leggi. Nelle statistiche non vede quali.</p><div class="gbt"><button class="btn" id="tmOk">Ho capito</button></div></div>
 <div id="sheetStat" class="sheet hidden"><h2>Statistiche</h2><div id="stBody"></div></div>
 <div id="sheetAdm" class="sheet hidden"><h2>Gestione della biblioteca</h2><div id="gBody"></div></div>
 <div id="sheetHl" class="sheet hidden">
@@ -3062,7 +3062,7 @@ function renderLibs(){
   $('#libList').innerHTML=riga('mia','Biblioteca personale','I libri stanno solo su questo telefono',D.k==='mia')+LIBS.map(x=>riga(x.k,x.nome||'Biblioteca',x.stato===ATTESA?(x.nb?'In attesa della risposta del creatore di Biblessia':'In attesa della risposta del bibliotecario'):x.stato==='no'?'La richiesta non è stata accettata: tocca per toglierla':x.fuori?'Non hai più accesso':'Sei '+(x.capo?'il creatore':x.ruolo||'lettore')+(x.n?' · '+x.n:''),D.k===x.k)).join('');
   const c=D.k!=='mia';
   $('#libNow').classList.toggle('hidden',!c);
-  $('#lbAdm').classList.toggle('hidden',!canEdit());$('#lbTempo').classList.toggle('hidden',!!D.capo);
+  $('#lbAdm').classList.toggle('hidden',!canEdit());
   $('#lbAdm').textContent='Gestisci '+(D.nome||'')+(D.attese?' · '+D.attese+' in attesa':'');
 }
 $('#libList').onclick=async e=>{
@@ -3335,6 +3335,7 @@ try{tpDev=localStorage.getItem('biblessia.dev')||'';if(!tpDev){tpDev=Math.random
 const giornoK=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 function contaTempo(){
   const ora=Date.now(),s=Math.min(90,(ora-tpUlt)/1000),vista=tpVista;tpUlt=ora;tpVista=!document.hidden;
+  if(!D.capo&&!tpDetto()) return;   // prima si avvisa, poi si conta
   if(!tpDev||!U||!dConfigured()||D.v<3||!mioInvio(U.id)||!(s>0)) return;
   const mosso=Math.max(tpTocco,cur?P(cur.meta).last||0:0);
   if(!tts.playing&&!(vista&&ora-mosso<3e5)) return;   // fermo da 5 minuti: non si conta
@@ -3346,6 +3347,15 @@ function contaTempo(){
   const gg={};for(const k in x.g) gg[k]=Math.round(x.g[k]);
   pend['f@@'+U.id+'@@'+TK+tpDev]={n:U.name,tot:Math.round(x.tot),g:gg,last:ora};
 }
+/* avviso a chi legge: una volta sola, appena entra in una biblioteca */
+const tpDetto=()=>{try{return !!localStorage.getItem('biblessia.tempoDetto');}catch(e){return true;}};
+$('#tmOk').onclick=()=>closeSheets();
+if(!tpDetto()){let pronto=0;const giro=setInterval(()=>{
+  const v=!document.hidden&&U&&dConfigured()&&D.ruolo&&!D.capo&&!tts.playing&&!document.querySelector('#tour')&&$('#back').classList.contains('hidden')&&$('#dback').classList.contains('hidden')&&$('#who').classList.contains('hidden')&&$('#start').classList.contains('hidden');
+  pronto=v?pronto+1:0;if(pronto<2) return;
+  clearInterval(giro);try{localStorage.setItem('biblessia.tempoDetto','1');}catch(e){}
+  openSheet('#sheetTempo');
+},1200);}
 ['pointerdown','keydown','scroll','touchmove'].forEach(t=>document.addEventListener(t,()=>{tpTocco=Date.now();},{capture:true,passive:true}));
 setInterval(contaTempo,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) tpTocco=Date.now();contaTempo();},true);   // prima di chi spedisce
@@ -3389,7 +3399,7 @@ function renderStat(){
     +(c.libri.length>10&&!ST.tutti?'<div class="gbt"><button class="btn2" data-st="tutti">Mostra tutti</button></div>':'')
     +'<h3>Tempo passato in Biblessia</h3>'+con.map(x=>`<div class="str"><b>${esc(x.n)}</b>${bar(x.s,mt)}<small>${durata(x.s)}</small></div>`).join('')
     +(senza.length?`<p class="muted">Ancora nessun tempo per: ${esc(senza.map(x=>x.n).join(', '))}.</p>`:'')
-    +'<p class="muted">Il tempo si conta da quando ognuno ha la Mk 50. Vale leggere, ascoltare e sfogliare la biblioteca; dopo 5 minuti senza toccare niente si ferma. Chi legge sa che vedi il tempo.</p>';
+    +'<p class="muted">Il tempo si conta da quando ognuno ha aggiornato Biblessia. Vale leggere, ascoltare e sfogliare la biblioteca; dopo 5 minuti senza toccare niente si ferma. Chi legge viene avvisato una volta sola, all’inizio.</p>';
 }
 $('#stBody').onclick=e=>{const b=e.target.closest('[data-sg],[data-st]');if(!b) return;if(b.dataset.st) ST.tutti=true;else stG=+b.dataset.sg;renderStat();};
 /* ---------- Aggiorna: versione nuova dell'app e libri nuovi ---------- */

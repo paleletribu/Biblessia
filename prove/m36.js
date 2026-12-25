@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');const fs=require('fs');const ok=(c,m)=>{console.log((c?'✓ ':'✗ ROTTO ')+m);if(!c)process.exitCode=1;};
 (async()=>{const b=await chromium.launch(),e=[];const x=await b.newContext({viewport:{width:393,height:800},userAgent:'Mozilla/5.0 (Linux; Android 14) Chrome/140 Mobile'});
-await x.addInitScript(()=>['tourL','tourR'].forEach(k=>localStorage.setItem('lettoreEpub.'+k,'1')));let p=await x.newPage();p.on('pageerror',q=>e.push(q.message));p.on('dialog',d=>d.accept());const W=t=>p.waitForTimeout(t);
+await x.addInitScript(()=>['tourL','tourR'].forEach(k=>(localStorage.setItem('biblessia.tempoDetto','1'),localStorage.setItem('lettoreEpub.'+k,'1'))));let p=await x.newPage();p.on('pageerror',q=>e.push(q.message));p.on('dialog',d=>d.accept());const W=t=>p.waitForTimeout(t);
 await p.goto('http://localhost:8790/');await W(900);ok(await p.isVisible('#stInst'),'x');
 await p.click('#stMia');await W(900);await p.evaluate(()=>S.mode==='solo'||goSolo&&goSolo());await W(500);if(await p.isVisible('#whoNew')){await p.fill('#whoNew','Fra Paolo');await p.keyboard.press('Enter');}await W(500);
 await p.setInputFiles('#file','/home/claude/bib/t/prova.epub');await W(2500);await p.evaluate(()=>{if(!cur)openBook(books[0].id)});await W(1200);

@@ -9,7 +9,7 @@ c.File('_progresso-lettore.json',Buffer.from(JSON.stringify({'paolo||inglese.epu
 (async()=>{const b=await chromium.launch();const errs=[];
 async function disp(nome){const x=await b.newContext({viewport:{width:393,height:800},hasTouch:true});const p=await x.newPage();p.on('pageerror',e=>errs.push(nome+': '+e.message));p.on('dialog',d=>{p.dial=(p.dial||[]);p.dial.push(d.message());d.accept(p.risp)});
  await x.route(/script\.google|openlibrary|googleapis/,r=>{const u=r.request().url();const J=o=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(o)});if(!u.includes('script.google'))return J({});const k=u.split('?')[0];if(!S[k])return J({error:'boh'});J(r.request().method()==='POST'?S[k].post(r.request().postData()):S[k].get(Object.fromEntries(new URL(u).searchParams)));});
- await p.addInitScript(()=>['tourL','tourR'].forEach(k=>localStorage.setItem('lettoreEpub.'+k,'1')));return p;}
+ await p.addInitScript(()=>['tourL','tourR'].forEach(k=>(localStorage.setItem('biblessia.tempoDetto','1'),localStorage.setItem('lettoreEpub.'+k,'1'))));return p;}
 const W=(p,t=700)=>p.waitForTimeout(t),B='http://localhost:8790/';
 const link=k=>B+'#entra='+Buffer.from(JSON.stringify(k)).toString('base64url');
 const P=await disp('Paolo');await P.goto(link({u:EL,l:'',t:KEY,n:'Paolo'}));await W(P,1800);
