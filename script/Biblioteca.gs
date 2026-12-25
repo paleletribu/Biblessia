@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 15;
+const VERSIONE = 16;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -146,6 +146,7 @@ function gestisci(p) {
     const f = libro(p.id, bib, io), bytes = f.getBlob().getBytes();
     return { name: f.getName(), size: bytes.length, data: Utilities.base64Encode(bytes) };
   }
+  if (a === 'tempo') return contaTempo(p, bib);
   if (a === 'desidera') return desidera(p, bib, io);
   if (a === 'desideri') return { lista: desideri(bib, io) };
   if (a === 'esci') { if (io.k) { P.deleteProperty('u:' + bib.id + ':' + io.k); P.deleteProperty('v:' + bib.id + ':' + io.k); } return { ok: true }; }
@@ -178,6 +179,7 @@ function gestisci(p) {
       desideri: desideri(bib, io),
       persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k, ts: us[k].ts || 0, pr: us[k].pr || [], sl: us[k].sl || [], st: st[us[k].uid] || null }; }),
       inviti: inviti(bib),
+      tempo: io.capo ? leggi('t:' + bib.id) || { tot: 0, g: {} } : null,
       tenere: io.capo ? chiedonoDiTenere(bib) : [],
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       chieste: io.capo && CENTRALE ? bibChieste() : [],
@@ -674,7 +676,7 @@ function raccogli(cartella, files, visti, dove) {
   while (ds.hasNext()) raccogli(ds.next(), files, visti, qui);
 }
 
-// ---------- inviti: fanno entrare una persona sola entro 7 giorni, oppure un certo numero di persone, oppure tutti per un certo tempo ----------
+// ---------- inviti: fanno entrare una persona sola entro 7 giorni, oppure un certo numero di persone, oppure tutti fino a una certa data ----------
 function invita(p, bib, io) {
   const f = p.id ? libro(p.id, bib, io) : null, c = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40), ora = Date.now();
   return conBlocco(function () {
@@ -683,9 +685,12 @@ function invita(p, bib, io) {
     for (const k in vecchi) if (vecchi[k].f < ora) P.deleteProperty('i:' + bib.id + ':' + k); else vivi++;
     if (vivi >= 60) return { error: 'ci sono già troppi inviti aperti: aspetta che scadano' };
     const i = { da: nomeLettore(p.da), k: f ? f.getName() + '|' + f.getSize() : '', f: ora + 6048e5 };
-    const quante = Math.floor(Number(p.quante) || 0), ore = Math.floor(Number(p.ore) || 0);
+    const quante = Math.floor(Number(p.quante) || 0), fino = Math.floor(Number(p.fino) || 0);
     if (quante > 0) { i.m = Math.min(quante, 500); i.f = ora + 30 * 864e5; }       // si chiude dopo tante persone (o dopo 30 giorni)
-    else if (ore > 0) { i.m = 0; i.f = ora + Math.min(ore, 90 * 24) * 36e5; }      // aperto a tutti fino alla scadenza
+    else if (p.fino !== undefined) {                                               // aperto a tutti fino alla scadenza
+      if (!(fino > ora)) return { error: 'la scadenza è già passata' };
+      i.m = 0; i.f = Math.min(fino, ora + 366 * 864e5);
+    }
     scrivi('i:' + bib.id + ':' + impronta(c), i);
     return { ok: true, c: c };
   });
@@ -847,13 +852,29 @@ function visibili(prog, io, me) {
   }
   return r;
 }
+/* tempo passato in Biblessia: un solo conto per tutta la biblioteca. Chi l'ha passato non si scrive da nessuna parte. */
+function contaTempo(p, bib) {
+  return conBlocco(function () {
+    const t = leggi('t:' + bib.id) || { tot: 0, g: {} }, ora = Date.now();
+    Object.keys(p.g || {}).slice(0, 10).forEach(function (d) {
+      const s = Math.min(Math.round(Number(p.g[d]) || 0), 86400);
+      if (!/^\d{4}-\d\d-\d\d$/.test(d) || !(s > 0) || !(Math.abs(new Date(d).getTime() - ora) < 40 * 864e5)) return;
+      t.tot += s; t.g[d] = (t.g[d] || 0) + s;
+    });
+    Object.keys(t.g).sort().slice(0, -60).forEach(function (d) { delete t.g[d]; });
+    scrivi('t:' + bib.id, t);
+    return { ok: true };
+  });
+}
 function salvaProgresso(p, bib, io) {
   return conBlocco(function () {
     const f = fileProgresso(bib);
     let prog = {};
     if (f) prog = JSON.parse(f.getBlob().getDataAsString());      // se è rovinato ci si ferma: non si sovrascrive
+    for (const k in prog) if (k.indexOf('@@~tempo~') > 0) delete prog[k];      // i vecchi tempi per persona si cancellano
     let n = 0;
     for (const k in p.items) {
+      if (k.indexOf('@@~tempo~') > 0) continue;
       if (++n > 1000 || k.length > 500) break;
       const v = p.items[k], suo = diChi(k), old = prog[k];
       if (suo === null || !v || typeof v !== 'object' || JSON.stringify(v).length > 6000) continue;
