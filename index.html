@@ -293,7 +293,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 45</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 46</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -1808,12 +1808,12 @@ async function coversRun(force){
       try{
         const r=await driveCoverBlob(f,force);
         const fx=await fixMeta(r.title,r.author,f.name,r.ep);r.title=fx.title;r.author=fx.author;
-        const mia=RC[n]&&RC[n].covT?RC[n]:null;
+        let mia=RC[n]&&RC[n].covT?RC[n]:null;const ancora=()=>{if(RC[n]&&RC[n].covT) mia=RC[n];};   // scelta arrivata mentre si cercava: vale quella
         let bl=r.bl,src='drive';
         if(!bl&&catOfName(f.name)==='book'){bl=await fetchCoverBlob(r.title||n,r.author,r.ep&&r.ep.isbn?await r.ep.isbn():[]);src='web';}
         let ok=false;
-        if(bl){const t=await thumb(bl);if(t){const u=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(t);});RC[n]={u,src,t:Date.now(),m:4,title:r.title||'',author:r.author||''};got++;ok=true;nSrc[src]++;}}
-        if(!ok){RC[n]={t:Date.now(),m:(r.title||!r.err)?4:0,title:r.title||'',author:r.author||''};nNo++;if(r.err&&!firstErr) firstErr=r.err;}
+        if(bl){const t=await thumb(bl);if(t){const u=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(t);});ancora();RC[n]={u,src,t:Date.now(),m:4,title:r.title||'',author:r.author||''};got++;ok=true;nSrc[src]++;}}
+        if(!ok){ancora();RC[n]={t:Date.now(),m:(r.title||!r.err)?4:0,title:r.title||'',author:r.author||''};nNo++;if(r.err&&!firstErr) firstErr=r.err;}
         if(mia) Object.assign(RC[n],{u:mia.u,src:mia.src,covT:mia.covT});
         saveRC();
       }catch(e){console.error(e);nNo++;}
