@@ -20,7 +20,7 @@ await p.evaluate(()=>{const i=D.list.findIndex(f=>f.name==='santo.epub');openRem
 const t1=await p.evaluate(()=>SH);console.log('  ',t1.slice(0,90).replace(/\n/g,' '));const h1=/#invito=[\w-]+/.exec(t1)[0];ok(!t1.includes(KEY)&&!Buffer.from(h1.slice(8),'base64url').toString().includes(KEY),'l’invito non contiene la chiave del bibliotecario');
 const q=await disp(h1);await q.screenshot({path:'/tmp/claude-0/s/946082692897/scratchpad/invito.png'});await q.fill('#iiNome','Maria');await q.click('#iiSi');await q.waitForTimeout(6000);
 ok(await q.evaluate(()=>D.nome+' '+D.ruolo+' '+(cur&&cur.meta.key.split('|')[0]))==='Pbiblio lettore santo.epub','Maria entra come lettrice e il libro si apre: '+await q.evaluate(()=>D.nome+' '+D.ruolo+' '+(cur&&cur.meta.key.split('|')[0])));
-const z=await disp(h1);await z.waitForTimeout(500);ok(await z.evaluate(()=>/già stato usato/.test($('#toast').textContent)),'lo stesso invito non vale due volte');
+const z=await disp(h1);await z.waitForTimeout(500);ok(await z.evaluate(()=>/già stato usato/.test($('#iiTxt').textContent)&&/Chiedi/.test($('#iiSi').textContent)),'lo stesso invito non vale due volte');
 // invito col permesso, fatto da un lettore
 await q.evaluate(()=>{closeReader();});await q.waitForTimeout(800);await q.evaluate(()=>openCardMenu(books[0].id));await q.waitForTimeout(200);await q.click('#cmInv');await q.waitForTimeout(500);await q.click('[data-m=altro]');await q.waitForTimeout(200);const h2=/#invito=[\w-]+/.exec(await q.evaluate(()=>SH))[0];
 const y=await disp(h2);await y.fill('#iiNome','Luca');await y.click('#iiSi');await y.waitForTimeout(1200);ok(c.get({t:KEY,l:'b1',a:'gestione'}).attese.length===1,'l’invito di un lettore passa dal permesso del bibliotecario');

@@ -300,7 +300,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 51</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 52</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -392,8 +392,8 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="sheetInv" class="sheet hidden">
   <h2>Invita a leggere</h2>
   <p id="ivTit" style="margin:0 0 6px;font-weight:600"></p>
-  <button class="lrow" id="ivUno"><b>Una persona, entra subito</b><small>Il collegamento funziona una volta sola e scade dopo 7 giorni. Entra come lettore in tutta la biblioteca.</small></button>
-  <button class="lrow" id="ivTutti"><b>Più persone, con il tuo permesso</b><small>Puoi metterlo in un gruppo: chi lo apre chiede di entrare e il bibliotecario decide.</small></button>
+  <button class="lrow" id="ivUno"><b>Una persona, entra subito</b><small>Il collegamento funziona una volta sola e scade dopo 7 giorni: non va bene per gruppi e broadcast, dove entra solo il primo. Entra come lettore in tutta la biblioteca.</small></button>
+  <button class="lrow" id="ivTutti"><b>Più persone, con il tuo permesso</b><small>Per gruppi e broadcast: chi lo apre chiede di entrare e il bibliotecario decide.</small></button>
 </div>
 <div id="sheetManda" class="sheet hidden">
   <h2>Manda con…</h2>
@@ -3076,16 +3076,19 @@ $('#libList').onclick=async e=>{
   attiva(b.dataset.lk);
 };
 async function controllaAttese(){
-  let ch=false;
+  let ch=false,entrato=null;
   for(const x of LIBS.filter(l=>l.stato===ATTESA)){
     try{
       const j=await dCall({a:x.nb?'statobib':'stato'},x);
-      if(j.stato==='ok'){Object.assign(x,{stato:'ok',ruolo:j.ruolo,uid:j.uid,n:j.n,nome:j.nome,desc:j.desc,l:j.l});ch=true;if(x.nb){delete x.nb;if(!cur) setTimeout(()=>bibPronta(x),300);else toast('La tua biblioteca '+x.nome+' è pronta');}else toast('Ti hanno accettato in '+j.nome+'! Toccala per entrare.');}
+      if(j.stato==='ok'){Object.assign(x,{stato:'ok',ruolo:j.ruolo,uid:j.uid,n:j.n,nome:j.nome,desc:j.desc,l:j.l});ch=true;if(x.nb){delete x.nb;if(!cur) setTimeout(()=>bibPronta(x),300);else toast('La tua biblioteca '+x.nome+' è pronta');}else if(D===MIA&&!books.length&&!cur) entrato=x;else toast('Ti hanno accettato in '+j.nome+'! Toccala per entrare.');}
       else if(j.stato!==ATTESA){x.stato='no';ch=true;}
     }catch(e){}
   }
   if(ch){saveD();renderLibs();}
+  if(entrato){await attiva(entrato.k);toast('Ti hanno accettato: benvenuto in '+entrato.nome);}   // chi non ha libri suoi entra da solo
 }
+const riguardaAttese=()=>{if(!document.hidden&&!cur&&LIBS.some(l=>l.stato===ATTESA)) controllaAttese();};
+document.addEventListener('visibilitychange',riguardaAttese);setInterval(riguardaAttese,60000);
 $('#btnDrive').onclick=$('#hTit').onclick=openLibs;
 $('#lbFind').onclick=()=>{closeSheets();openFind();};
 $('#lbNew').onclick=()=>{closeSheets();openNew();};
@@ -3577,18 +3580,24 @@ async function invia(subito){
   }catch(e){toast('Non riuscito: '+e.message);}
 }
 let inv=null;
+/* dopo la richiesta: si spiega che bisogna aspettare, e si va avanti quando ha letto */
+function attesaChiara(nome){
+  $('#fsB').innerHTML='<h2>Richiesta inviata</h2><p style="font-size:17px;line-height:1.5">Per entrare in '+esc(nome||'biblioteca')+' aspetta la risposta del bibliotecario.<br>Quando ti ha accettato, riapri Biblessia: trovi i libri.</p><button class="btn" id="fsOk">Ho capito</button>';
+  $('#fsOk').onclick=closeSheets;openSheet('#sheetFesta');
+  return new Promise(ok=>{const t=setInterval(()=>{if($('#sheetFesta').classList.contains('hidden')){clearInterval(t);ok();}},150);});
+}
 async function apriInvito(txt){
   try{
     const o=da64u(txt);if(o.f==='natale') donoNatale();o.u=o.u||ELENCO_URL;if(!URL_OK.test(o.u||'')) throw new Error('invito non valido');
     const gia=LIBS.find(x=>x.url===o.u&&x.l===(o.l||'')&&x.stato!=='no');
     if(gia){
-      if(gia.stato===ATTESA){toast('Hai già chiesto di entrare: aspetta la risposta');return true;}
+      if(gia.stato===ATTESA){await controllaAttese();if(gia.stato===ATTESA) toast('Hai già chiesto di entrare: aspetta la risposta');return true;}
       if(!o.k&&o.c) try{o.k=(await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''})).k;}catch(e){}
       daAprire=o.k||'';if(D===gia) dSync(true);else await attiva(gia.k);return true;
     }
     inv=o;let da=o.da,bib=o.b;
-    if(o.c){const j=await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''});if(!j.ok) throw new Error('questo invito è già stato usato o è scaduto: chiedine un altro');da=j.da||da;bib=o.b=j.nome;}
-    $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':' Il bibliotecario riceverà la tua richiesta'+(o.t?': quando ti accetta, il libro si apre.':'.'));
+    if(o.c){const j=await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''});bib=o.b=j.nome;if(j.ok) da=j.da||da;else{o.c='';o.usato=1;}}   // già usato: si può comunque chiedere di entrare
+    $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':(o.usato?' Questo invito è già stato usato, ma puoi chiedere di entrare: scrivi il tuo nome e tocca il pulsante.':'')+' Il bibliotecario riceverà la tua richiesta'+(o.k?': quando ti accetta, il libro si apre.':'.'));
     $('#iiSi').textContent=o.c?'Entra e leggi':'Chiedi di entrare';
     if(U) $('#iiNome').value=U.name;
     openSheet('#sheetInvito');return true;
@@ -3601,7 +3610,8 @@ $('#iiSi').onclick=async()=>{
   $('#iiSi').disabled=true;
   try{
     if(o.c){
-      const j=await dPost({a:'accetta',c:o.c,n},false,lib);
+      let j;try{j=await dPost({a:'accetta',c:o.c,n},false,lib);}
+      catch(e){if(!/già stato usato o è scaduto/.test(e.message)) throw e;o.c='';o.usato=1;$('#iiSi').disabled=false;return $('#iiSi').onclick();}   // un altro è entrato prima
       Object.assign(lib,{l:j.l,nome:j.nome,desc:j.desc,ruolo:j.ruolo,uid:j.uid,n:j.n,stato:'ok'});
       LIBS=LIBS.filter(y=>!(y.url===lib.url&&y.l===lib.l));LIBS.push(lib);saveD();daAprire=j.k||o.k||'';
       closeSheets();await attiva(lib.k);toast('Benvenuto in '+j.nome);
@@ -3609,7 +3619,7 @@ $('#iiSi').onclick=async()=>{
       const j=await dPost({a:'chiedi',n,msg:o.t?'Vorrei leggere «'+String(o.t).slice(0,120)+'»':''},false,lib);
       if(j.stato==='no') throw new Error('la richiesta non è stata accettata');
       Object.assign(lib,{stato:ATTESA,apri:o.k||''});LIBS=LIBS.filter(y=>!(y.url===lib.url&&y.l===lib.l));LIBS.push(lib);saveD();
-      closeSheets();toast('Richiesta inviata a '+o.b);
+      closeSheets();await attesaChiara(o.b);
       if(!$('#start').classList.contains('hidden')){await attiva('mia');if(!U) await addUser(n);}
     }
   }catch(e){toast('Non riuscito: '+e.message);}
