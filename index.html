@@ -300,7 +300,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 54</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 55</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -3518,7 +3518,7 @@ setTimeout(()=>{
 const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const da64u=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
 const SITO='https://paleletribu.github.io/Biblessia/';
-const colNota=()=>{$('#colNat').textContent=S.eink?'Per i lettori come il Bigme: bianco e nero, niente animazioni, una pagina per volta. Per tornare indietro scegli un altro colore.':S.theme==='natale'?'Anche gli inviti che mandi adesso sono natalizi: chi apre Biblessia per la prima volta la trova così.':'';};
+const colNota=()=>{$('#colNat').textContent=S.eink?'Per i lettori come il Bigme: bianco e nero, niente animazioni, una pagina per volta. Per tornare indietro scegli un altro colore.':S.theme==='natale'?'Con questo colore anche gli inviti che mandi fanno gli auguri di Natale.':'';};
 $('#sheetCol').onclick=e=>{const b=e.target.closest('[data-theme],[data-eink]');if(!b) return;if(b.dataset.eink){S.eink=true;PRIMA=false;}else scegliTema(b.dataset.theme);saveS();applyS();colNota();};
 const augurio=()=>S.theme==='natale'?'🎄 Buon Natale! ':'';
 let ivT=null,daAprire='',mdX='';
@@ -5303,7 +5303,7 @@ instVedi();
 /* ---------- avvio ---------- */
 (async()=>{
   const hash0=location.hash,entra=/#entra=([\w-]+)/.exec(hash0);
-  applyS();if(/[?&]natale\b/.test(location.search)) donoNatale();
+  applyS();donoNatale();   // nelle feste chi apre per la prima volta la trova natalizia
   try{if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();}catch(e){}
   history.replaceState({b:1},'',location.pathname+location.search);history.pushState({g:1},'');
   titoloBib();
