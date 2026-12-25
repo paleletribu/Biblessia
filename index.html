@@ -159,6 +159,8 @@ body:not(.eink) #btnAgg.gira svg{animation:giraA 1s linear infinite}@keyframes g
 .bbl{width:42px;height:42px;flex:none;border:0;border-radius:10px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center}.bbl.on{color:var(--accfg);background:var(--acc)}.bbl svg{width:22px;height:22px;fill:currentColor}
 .sw{width:50px;height:30px;flex:none;border:2px solid var(--mut);border-radius:16px;background:none;padding:0;position:relative}.sw:after{content:'';position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:left .12s}.sw[aria-checked=true]{background:var(--acc);border-color:var(--acc)}.sw[aria-checked=true]:after{left:24px;background:var(--accfg)}
 #bbBarra{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -3px 12px rgba(0,0,0,.12);font-size:14px}#bbBarra div{display:flex;gap:8px;flex:none}#bbBarra.hidden{display:none}
+#nOsp input,#nOsp textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:11px 12px;font:16px/1.4 system-ui}
+#attBar{display:block;width:100%;border:2px solid var(--acc);border-radius:14px;background:var(--card);color:var(--fg);text-align:left;font:600 15px/1.35 system-ui;padding:12px 14px;margin-bottom:12px;flex:none}
 #instBar{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 4px 8px 10px;margin-bottom:12px;font-size:13px;color:var(--mut)}
 #instBar span{flex:1;min-width:0}#instBar .btn{flex:none}
 #sheetInst ol{padding-left:22px;line-height:1.6;font-size:16px}
@@ -279,6 +281,7 @@ body.eink .seg button.on{outline:3px solid #000}
   </div>
   <div id="main">
     <div id="tabs" class="hidden" role="tablist"><button data-tab="bib" role="tab">Biblioteca</button><button data-tab="all" role="tab">Libri</button></div>
+    <button id="attBar" class="hidden"></button>
     <div id="instBar" class="hidden"><button class="btn" data-inst>Installa Biblessia</button><span>Con la sua icona, anche senza rete</span><button class="ib" id="instNo" aria-label="Non ora">×</button></div>
     <div id="empty" class="empty hidden">Nessun libro ancora.<br>Tocca <b>Aggiungi</b> e scegli i tuoi ebook (EPUB, PDF, MOBI, FB2, TXT, HTML).</div>
     <div id="newBar" class="hidden" role="status"><button id="newApri"></button><button class="ib" id="newNo" aria-label="Chiudi l’avviso">×</button></div>
@@ -291,7 +294,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 40</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 41</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
@@ -494,7 +497,12 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="row2"><label for="nNome">Nome</label><input id="nNome" maxlength="40" autocomplete="off"></div>
   <div id="nStato" class="muted"></div>
   <div class="row2"><label for="nDesc">Descrizione (facoltativa)</label><input id="nDesc" maxlength="160" autocomplete="off"></div>
-  <div class="gbt"><button class="btn" id="nMio">Crea sul mio Drive</button><button class="btn2" id="nAltro">Crea su un Drive da collegare</button></div>
+  <div class="gbt"><button class="btn" id="nMio">Crea sul mio Drive</button></div>
+  <h3>Dove tenere i libri?</h3>
+  <div class="gcard hidden" id="nOsp"><b>La chiedo al creatore di Biblessia</b><p>La via facile: nessuno script, basta il telefono. Quando accetta, tu sei il bibliotecario: aggiungi libri e fai entrare le persone.</p><p class="muted">I libri stanno sul suo Google Drive: anche lui vede i libri e chi c’è nella biblioteca.</p>
+    <input id="nChi" maxlength="40" placeholder="Il tuo nome" autocomplete="name"><textarea id="nMsg" maxlength="400" rows="3" placeholder="Scrivigli due righe: per chi è, che libri ci metterai"></textarea>
+    <div class="gbt"><button class="btn" id="nChiedi">Manda la richiesta</button></div></div>
+  <div class="gcard"><b>Sul mio Google Drive</b><p>Fai tutto da solo e i libri restano a casa tua. Serve uno script da mettere una volta sola, meglio dal computer.</p><div class="gbt"><button class="btn2" id="nAltro">Mostrami come si fa</button></div></div>
   <div id="nPassi" class="hidden">
     <h3>Collega il Google Drive</h3>
     <p class="muted">I libri staranno in una cartella del Drive con cui fai questi passi. Si fa una volta sola, meglio dal computer.</p>
@@ -1935,7 +1943,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 11;
+const VERSIONE = 12;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -2029,6 +2037,9 @@ function gestisci(p) {
   if (a === 'elenco') return { elenco: elenco() };
   if (a === 'nome') return { libero: nomeLibero(p.n) };
   if (a === 'registra') return registra(p);
+  if (a === 'chiedibib') return chiediBib(p);
+  if (a === 'statobib') return statoBib(p);
+  if (a === 'annullabib') { const q = leggi('n:' + impronta(p.t)); if (q && q.st !== 'ok') P.deleteProperty('n:' + impronta(p.t)); return { ok: true }; }
   const bib = bibDi(p.l);
   if (a === 'info') return { v: VERSIONE, l: bib.id, nome: bib.nome, desc: bib.desc };
   if (a === 'chiedi') return chiedi(p, bib);
@@ -2060,7 +2071,7 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [] };
-    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
+    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
     return r;
   }
   if (a === 'progress' && !p.items) return { progress: visibili(leggiProgresso(bib), io, p.me) };
@@ -2099,6 +2110,7 @@ function gestisci(p) {
       inviti: inviti(bib),
       tenere: io.capo ? chiedonoDiTenere(bib) : [],
       nuove: io.capo && CENTRALE ? daApprovare() : [],
+      chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
       nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
       bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg
@@ -2135,13 +2147,9 @@ function gestisci(p) {
   if (a === 'privato') return conBlocco(function () { return conAvvisi(bib, false, function () { return privato(p, bib, io); }); });
   if (a === 'sposta') return conBlocco(function () { return conAvvisi(bib, true, function () { return sposta(p, bib); }); });
   if (a === 'creabib') return conBlocco(function () {
-    const nome = pulito(p.nome, 40);
-    if (!nomeLibero(nome)) return { error: 'questo nome esiste già' };
-    const b = biblioteche(), id = 'b' + Date.now().toString(36);
-    b.push({ id: id, nome: nome, desc: pulito(p.desc, 160), cartella: DriveApp.createFolder('Biblessia - ' + nome).getId() });
-    scrivi('bib', b);
-    return { ok: true, l: id, nome: nome };
+    return creaBib(p.nome, p.desc);
   });
+  if (a === 'rispondibib') return CENTRALE ? conBlocco(function () { return rispondiBib(p); }) : { error: 'comando sconosciuto' };
   if (a === 'approva') return conBlocco(function () {
     const k = 'e:' + norma(p.nome), e = leggi(k);
     if (!e) return { error: 'non trovata' };
@@ -2166,6 +2174,59 @@ function elenco() {
     const e = conPrefisso('e:');
     for (const k in e) if (e[k].st === 'ok') r.push({ nome: e[k].nome, desc: e[k].desc, l: e[k].l, url: e[k].url });
   }
+  return r;
+}
+function creaBib(n, desc) {
+  const nome = pulito(n, 40);
+  if (!nomeLibero(nome)) return { error: 'questo nome esiste già' };
+  const b = biblioteche(), id = 'b' + Date.now().toString(36);
+  b.push({ id: id, nome: nome, desc: pulito(desc, 160), cartella: DriveApp.createFolder('Biblessia - ' + nome).getId() });
+  scrivi('bib', b);
+  return { ok: true, l: id, nome: nome };
+}
+/* chi vuole una biblioteca senza avere uno script la chiede al creatore: n:<impronta> = { n, nome, desc, msg, st, ts } */
+function chiediBib(p) {
+  if (!CENTRALE) return { error: 'questo script non tiene l\'elenco' };
+  if (String(p.t || '').length < 24) return { error: 'chiave mancante' };
+  const n = nomeLettore(p.n), nome = pulito(p.nome, 40), msg = pulito(p.msg, 400), k = impronta(p.t);
+  if (n.length < 2) return { error: 'scrivi il tuo nome' };
+  freno('chiedibib', 15);
+  const r = conBlocco(function () {
+    const q = conPrefisso('n:');
+    let vive = 0;
+    if (q[k]) return { stato: q[k].st };
+    for (const x in q) {
+      if (q[x].st !== 'attesa') { if (Date.now() - q[x].ts > 5184e6) P.deleteProperty('n:' + x); continue; }
+      vive++;
+      if (norma(q[x].nome) === norma(nome)) return { error: 'qualcuno ha già chiesto questo nome: scegline un altro' };
+    }
+    if (vive >= 40) return { error: 'ci sono troppe richieste in attesa: riprova più avanti' };
+    if (!nomeLibero(nome)) return { error: 'questo nome esiste già: scegline un altro' };
+    scrivi('n:' + k, { n: n, nome: nome, desc: pulito(p.desc, 160), msg: msg, st: 'attesa', ts: Date.now() });
+    return { stato: 'attesa', nuova: true };
+  });
+  if (r.nuova) avvisaCapo(n + ' chiede una biblioteca: "' + nome + '"' + (pulito(p.desc, 160) ? '\n' + pulito(p.desc, 160) : '') + (msg ? '\nScrive: "' + msg + '"' : ''));
+  return r;
+}
+function statoBib(p) {
+  const q = p.t && leggi('n:' + impronta(p.t));
+  if (!q) return { stato: 'niente' };
+  return q.st === 'ok' ? { stato: 'ok', l: q.l, nome: q.nome, desc: q.desc, ruolo: 'bibliotecario', uid: uidDi(q.n), n: q.n } : { stato: q.st, nome: q.nome };
+}
+function bibChieste() {
+  const q = conPrefisso('n:'), r = [];
+  for (const k in q) if (q[k].st === 'attesa') r.push({ k: k, n: q[k].n, nome: q[k].nome, desc: q[k].desc, msg: q[k].msg, ts: q[k].ts });
+  return r;
+}
+function rispondiBib(p) {
+  const q = leggi('n:' + p.k);
+  if (!q || q.st !== 'attesa') return { error: 'la richiesta non c\'è più' };
+  q.ts = Date.now();
+  if (!p.si) { q.st = 'no'; q.msg = ''; scrivi('n:' + p.k, q); return { ok: true }; }
+  const r = creaBib(q.nome, q.desc);
+  if (r.error) return r;
+  scrivi('u:' + r.l + ':' + p.k, { uid: uidDi(q.n), n: q.n, r: 'bibliotecario', ts: Date.now() });
+  q.st = 'ok'; q.l = r.l; q.msg = ''; scrivi('n:' + p.k, q);
   return r;
 }
 function daApprovare() {
@@ -2852,6 +2913,7 @@ function titoloBib(){
   $('#hBib').textContent=D.k==='mia'?'Solo su questo telefono ▾':(D.nome||'Biblioteca')+' ▾';
   const n=(D.ruolo==='bibliotecario'&&D.attese)||0;
   $('#badge').textContent=n;$('#badge').classList.toggle('hidden',!n);
+  $('#attBar').textContent=(n===1?'Una richiesta aspetta':n+' richieste aspettano')+' la tua risposta. Tocca per vedere.';$('#attBar').classList.toggle('hidden',!n);
 }
 let nonAprire=false;   // cambiando biblioteca si resta nell'elenco dei libri
 async function attiva(k){
@@ -2893,7 +2955,7 @@ async function entraCodice(txt){
 function openLibs(){renderLibs();openSheet('#sheetLib');controllaAttese();}
 function renderLibs(){
   const riga=(k,n,s,on)=>`<button class="lrow${on?' on':''}" data-lk="${esc(k)}"><b>${esc(n)}</b><small>${esc(s)}</small></button>`;
-  $('#libList').innerHTML=riga('mia','Biblioteca personale','I libri stanno solo su questo telefono',D.k==='mia')+LIBS.map(x=>riga(x.k,x.nome||'Biblioteca',x.stato===ATTESA?'In attesa della risposta del bibliotecario':x.stato==='no'?'La richiesta non è stata accettata: tocca per toglierla':x.fuori?'Non hai più accesso':'Sei '+(x.ruolo||'lettore')+(x.n?' · '+x.n:''),D.k===x.k)).join('');
+  $('#libList').innerHTML=riga('mia','Biblioteca personale','I libri stanno solo su questo telefono',D.k==='mia')+LIBS.map(x=>riga(x.k,x.nome||'Biblioteca',x.stato===ATTESA?(x.nb?'In attesa della risposta del creatore di Biblessia':'In attesa della risposta del bibliotecario'):x.stato==='no'?'La richiesta non è stata accettata: tocca per toglierla':x.fuori?'Non hai più accesso':'Sei '+(x.ruolo||'lettore')+(x.n?' · '+x.n:''),D.k===x.k)).join('');
   const c=D.k!=='mia';
   $('#libNow').classList.toggle('hidden',!c);
   $('#lbAdm').classList.toggle('hidden',!canEdit());
@@ -2903,7 +2965,7 @@ $('#libList').onclick=async e=>{
   const b=e.target.closest('[data-lk]');if(!b) return;
   const x=LIBS.find(l=>l.k===b.dataset.lk);
   if(x&&x.stato===ATTESA){
-    if(confirm('La richiesta di entrare in "'+x.nome+'" è ancora in attesa. Vuoi annullarla?')){try{await dPost({a:'annulla'},false,x);}catch(e){}LIBS=LIBS.filter(l=>l!==x);saveD();renderLibs();}
+    if(confirm('La richiesta '+(x.nb?'di creare':'di entrare in')+' "'+x.nome+'" è ancora in attesa. Vuoi annullarla?')){try{await dPost({a:x.nb?'annullabib':'annulla'},false,x);}catch(e){}LIBS=LIBS.filter(l=>l!==x);saveD();renderLibs();}
     return;
   }
   if(x&&x.stato==='no'){LIBS=LIBS.filter(l=>l!==x);saveD();renderLibs();return;}
@@ -2913,8 +2975,8 @@ async function controllaAttese(){
   let ch=false;
   for(const x of LIBS.filter(l=>l.stato===ATTESA)){
     try{
-      const j=await dCall({a:'stato'},x);
-      if(j.stato==='ok'){Object.assign(x,{stato:'ok',ruolo:j.ruolo,uid:j.uid,n:j.n,nome:j.nome,desc:j.desc,l:j.l});ch=true;toast('Ti hanno accettato in '+j.nome+'! Toccala per entrare.');}
+      const j=await dCall({a:x.nb?'statobib':'stato'},x);
+      if(j.stato==='ok'){Object.assign(x,{stato:'ok',ruolo:j.ruolo,uid:j.uid,n:j.n,nome:j.nome,desc:j.desc,l:j.l});ch=true;if(x.nb){delete x.nb;if(!cur) setTimeout(()=>bibPronta(x),300);else toast('La tua biblioteca '+x.nome+' è pronta');}else toast('Ti hanno accettato in '+j.nome+'! Toccala per entrare.');}
       else if(j.stato!==ATTESA){x.stato='no';ch=true;}
     }catch(e){}
   }
@@ -2997,7 +3059,23 @@ function openNew(){
   $('#nNome').value=NB.nome||'';$('#nDesc').value=NB.desc||'';
   $('#nPassi').classList.toggle('hidden',!NB.chiave);
   $('#nMio').classList.toggle('hidden',!LIBS.some(x=>x.capo));
+  $('#nOsp').classList.add('hidden');if(U&&!$('#nChi').value) $('#nChi').value=U.name;
+  if(!LIBS.some(x=>x.capo&&x.url===ELENCO_URL)) centrale({a:'info'}).then(j=>$('#nOsp').classList.toggle('hidden',!(j.v>=12))).catch(()=>{});
   openSheet('#sheetNew');controllaNome();
+}
+$('#nChiedi').onclick=async()=>{
+  const n=$('#nChi').value.trim();if(n.length<2){toast('Scrivi il tuo nome');$('#nChi').focus();return;}
+  if(!okNome()) return;const b=$('#nChiedi');b.disabled=true;
+  const lib={k:nuovoK(),url:ELENCO_URL,l:'nuova',token:nuovaChiave(),nome:$('#nNome').value.trim(),desc:$('#nDesc').value.trim(),n,list:[],v:8,last:0,stato:ATTESA,nb:1};
+  try{
+    await dPost({a:'chiedibib',n,nome:lib.nome,desc:lib.desc,msg:$('#nMsg').value.trim()},false,lib);
+    LIBS.push(lib);saveD();$('#nMsg').value=$('#nNome').value=$('#nDesc').value='';closeSheets();openLibs();toast('Richiesta mandata: la risposta arriva qui in Biblessia');
+  }catch(e){toast('Non riuscito: '+e.message);}
+  b.disabled=false;
+};
+function bibPronta(x){
+  $('#fsB').innerHTML='<div style="font-size:64px;line-height:1.2">📚</div><h2>La tua biblioteca è pronta!</h2><p style="font-size:18px"><b>'+esc(x.nome)+'</b></p><p class="muted">Sei il bibliotecario: aggiungi i libri e invita le persone.</p><button class="btn" id="fsOk">Apri la biblioteca</button>';
+  $('#fsOk').onclick=()=>{closeSheets();attiva(x.k);};closeSheets();openSheet('#sheetFesta');
 }
 async function controllaNome(){
   const n=$('#nNome').value.trim();nbLibero=false;
@@ -3057,14 +3135,15 @@ function festa(nuovi){
 }
 /* gestione (bibliotecari) */
 let G=null;
-$('#lbAdm').onclick=()=>{closeSheets();openAdm();};
+$('#lbAdm').onclick=()=>{closeSheets();openAdm();};$('#attBar').onclick=()=>openAdm();
 async function openAdm(){
   $('#gBody').textContent='Carico…';openSheet('#sheetAdm');
   try{G=await dCall({a:'gestione'});renderAdm();}catch(e){$('#gBody').textContent='Non riuscito: '+e.message;}
 }
 function renderAdm(){
-  const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length;saveD();titoloBib();
-  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button></div><p class="muted">Apre la pagina Biblioteca.</p>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi sta leggendo un libro che togli.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length+(g.chieste||[]).length;saveD();titoloBib();
+  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button></div><p class="muted">Apre la pagina Biblioteca.</p>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, e per ricevere le richieste di biblioteche nuove.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
   if((g.desideri||[]).length) h+='<h3>Libri richiesti</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
   if(g.nuove.length) h+='<h3>Biblioteche nuove da mettere nell’elenco</h3>'+g.nuove.map((r,i)=>`<div class="gcard"><b>${esc(r.nome)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}<div class="gbt"><button class="btn" data-g="bsi" data-i="${i}">Approva</button><button class="btn2" data-g="bno" data-i="${i}">Rifiuta</button></div></div>`).join('');
@@ -3097,6 +3176,11 @@ $('#gBody').onclick=async e=>{
     else if(a==='dsi'||a==='dno') await dPost({a:'desfatto',k:G.desideri[i].k,si:a==='dsi'});
     else if(a==='tsi'||a==='tno'){const x=G.tenere[i];await dPost({a:'tieni',k:x.k,id:x.id,si:a==='tsi'});toast('Risposta mandata a '+x.n);}
     else if(a==='trip'){const q=G.persone[i],x=q.sl[+b.dataset.x];if(!confirm('Non lasciare più questo libro a '+q.n+'?')){b.disabled=false;return;}await dPost({a:'tieni',k:q.k,id:x.i,si:false});}
+    else if(a==='nsi'||a==='nno'){
+      const x=G.chieste[i],j=await dPost({a:'rispondibib',k:x.k,si:a==='nsi'});
+      if(j.l){LIBS.push({k:nuovoK(),url:D.url,l:j.l,token:D.token,nome:j.nome,ruolo:'bibliotecario',capo:true,stato:'ok',list:[],v:8,last:0});saveD();}
+      toast(j.l?'Creata: '+x.n+' è il bibliotecario di '+j.nome:'Risposta mandata');
+    }
     else if(a==='bsi'||a==='bno') await dPost({a:'approva',nome:G.nuove[i].nome,si:a==='bsi'});
     else if(a==='vinv') await dPost({a:'viainvito',k:G.inviti[i].k});
     else if(a==='pdai'||a==='ptogli'){

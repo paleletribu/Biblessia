@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 11;
+const VERSIONE = 12;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -102,6 +102,9 @@ function gestisci(p) {
   if (a === 'elenco') return { elenco: elenco() };
   if (a === 'nome') return { libero: nomeLibero(p.n) };
   if (a === 'registra') return registra(p);
+  if (a === 'chiedibib') return chiediBib(p);
+  if (a === 'statobib') return statoBib(p);
+  if (a === 'annullabib') { const q = leggi('n:' + impronta(p.t)); if (q && q.st !== 'ok') P.deleteProperty('n:' + impronta(p.t)); return { ok: true }; }
   const bib = bibDi(p.l);
   if (a === 'info') return { v: VERSIONE, l: bib.id, nome: bib.nome, desc: bib.desc };
   if (a === 'chiedi') return chiedi(p, bib);
@@ -133,7 +136,7 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [] };
-    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
+    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
     return r;
   }
   if (a === 'progress' && !p.items) return { progress: visibili(leggiProgresso(bib), io, p.me) };
@@ -172,6 +175,7 @@ function gestisci(p) {
       inviti: inviti(bib),
       tenere: io.capo ? chiedonoDiTenere(bib) : [],
       nuove: io.capo && CENTRALE ? daApprovare() : [],
+      chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
       nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
       bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg
@@ -208,13 +212,9 @@ function gestisci(p) {
   if (a === 'privato') return conBlocco(function () { return conAvvisi(bib, false, function () { return privato(p, bib, io); }); });
   if (a === 'sposta') return conBlocco(function () { return conAvvisi(bib, true, function () { return sposta(p, bib); }); });
   if (a === 'creabib') return conBlocco(function () {
-    const nome = pulito(p.nome, 40);
-    if (!nomeLibero(nome)) return { error: 'questo nome esiste già' };
-    const b = biblioteche(), id = 'b' + Date.now().toString(36);
-    b.push({ id: id, nome: nome, desc: pulito(p.desc, 160), cartella: DriveApp.createFolder('Biblessia - ' + nome).getId() });
-    scrivi('bib', b);
-    return { ok: true, l: id, nome: nome };
+    return creaBib(p.nome, p.desc);
   });
+  if (a === 'rispondibib') return CENTRALE ? conBlocco(function () { return rispondiBib(p); }) : { error: 'comando sconosciuto' };
   if (a === 'approva') return conBlocco(function () {
     const k = 'e:' + norma(p.nome), e = leggi(k);
     if (!e) return { error: 'non trovata' };
@@ -239,6 +239,59 @@ function elenco() {
     const e = conPrefisso('e:');
     for (const k in e) if (e[k].st === 'ok') r.push({ nome: e[k].nome, desc: e[k].desc, l: e[k].l, url: e[k].url });
   }
+  return r;
+}
+function creaBib(n, desc) {
+  const nome = pulito(n, 40);
+  if (!nomeLibero(nome)) return { error: 'questo nome esiste già' };
+  const b = biblioteche(), id = 'b' + Date.now().toString(36);
+  b.push({ id: id, nome: nome, desc: pulito(desc, 160), cartella: DriveApp.createFolder('Biblessia - ' + nome).getId() });
+  scrivi('bib', b);
+  return { ok: true, l: id, nome: nome };
+}
+/* chi vuole una biblioteca senza avere uno script la chiede al creatore: n:<impronta> = { n, nome, desc, msg, st, ts } */
+function chiediBib(p) {
+  if (!CENTRALE) return { error: 'questo script non tiene l\'elenco' };
+  if (String(p.t || '').length < 24) return { error: 'chiave mancante' };
+  const n = nomeLettore(p.n), nome = pulito(p.nome, 40), msg = pulito(p.msg, 400), k = impronta(p.t);
+  if (n.length < 2) return { error: 'scrivi il tuo nome' };
+  freno('chiedibib', 15);
+  const r = conBlocco(function () {
+    const q = conPrefisso('n:');
+    let vive = 0;
+    if (q[k]) return { stato: q[k].st };
+    for (const x in q) {
+      if (q[x].st !== 'attesa') { if (Date.now() - q[x].ts > 5184e6) P.deleteProperty('n:' + x); continue; }
+      vive++;
+      if (norma(q[x].nome) === norma(nome)) return { error: 'qualcuno ha già chiesto questo nome: scegline un altro' };
+    }
+    if (vive >= 40) return { error: 'ci sono troppe richieste in attesa: riprova più avanti' };
+    if (!nomeLibero(nome)) return { error: 'questo nome esiste già: scegline un altro' };
+    scrivi('n:' + k, { n: n, nome: nome, desc: pulito(p.desc, 160), msg: msg, st: 'attesa', ts: Date.now() });
+    return { stato: 'attesa', nuova: true };
+  });
+  if (r.nuova) avvisaCapo(n + ' chiede una biblioteca: "' + nome + '"' + (pulito(p.desc, 160) ? '\n' + pulito(p.desc, 160) : '') + (msg ? '\nScrive: "' + msg + '"' : ''));
+  return r;
+}
+function statoBib(p) {
+  const q = p.t && leggi('n:' + impronta(p.t));
+  if (!q) return { stato: 'niente' };
+  return q.st === 'ok' ? { stato: 'ok', l: q.l, nome: q.nome, desc: q.desc, ruolo: 'bibliotecario', uid: uidDi(q.n), n: q.n } : { stato: q.st, nome: q.nome };
+}
+function bibChieste() {
+  const q = conPrefisso('n:'), r = [];
+  for (const k in q) if (q[k].st === 'attesa') r.push({ k: k, n: q[k].n, nome: q[k].nome, desc: q[k].desc, msg: q[k].msg, ts: q[k].ts });
+  return r;
+}
+function rispondiBib(p) {
+  const q = leggi('n:' + p.k);
+  if (!q || q.st !== 'attesa') return { error: 'la richiesta non c\'è più' };
+  q.ts = Date.now();
+  if (!p.si) { q.st = 'no'; q.msg = ''; scrivi('n:' + p.k, q); return { ok: true }; }
+  const r = creaBib(q.nome, q.desc);
+  if (r.error) return r;
+  scrivi('u:' + r.l + ':' + p.k, { uid: uidDi(q.n), n: q.n, r: 'bibliotecario', ts: Date.now() });
+  q.st = 'ok'; q.l = r.l; q.msg = ''; scrivi('n:' + p.k, q);
   return r;
 }
 function daApprovare() {
