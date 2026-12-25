@@ -13,7 +13,7 @@ const crypto=require('crypto'),imp=t=>crypto.createHash('sha256').update(t).dige
 for(const [t,n] of [[T,'Luca'],[T2,'Maria']]) c.P['u:b1:'+imp(t)]=JSON.stringify({uid:n.toLowerCase(),n,r:'lettore',ts:Date.now()});
 const F=fl['San Fr'],K=F.name+'|'+F.b.length;c.post(JSON.stringify({t:T,l:'b1',a:'progress',items:{['luca||'+K]:{pct:.4,last:Date.now(),ch:1}}}));
 const q=await disp({u:EL,l:'',t:T,n:'Luca'}),Wq=t=>q.waitForTimeout(t);
-ok(!await q.isVisible('#tabs')&&!/cosa si vede/.test(await q.evaluate(()=>{openDrawer();const t=$('#dList').innerText;closeDrawer();return t})),'un lettore non vede la pagina Biblioteca');
+ok(!await q.isVisible('[data-tab=bib]')&&await q.locator('#tabs button').count()===10&&!/cosa si vede/.test(await q.evaluate(()=>{openDrawer();const t=$('#dList').innerText;closeDrawer();return t})),'un lettore non vede la pagina Biblioteca');
 const sw=(o,a,z)=>o.evaluate(([a,z])=>{const m=$('#main'),t=x=>new Touch({identifier:1,target:m,clientX:x,clientY:300});m.dispatchEvent(new TouchEvent('touchstart',{touches:[t(a)],changedTouches:[t(a)]}));m.dispatchEvent(new TouchEvent('touchend',{changedTouches:[t(z)]}));},[a,z]);
 await p.screenshot({path:OUT+'a0.png'});await sw(p,60,300);await W(900);ok(await p.isVisible('#bibPag')&&await p.locator('.bbr').count()===4,'swipe a destra: pagina Biblioteca con i 4 libri');
 ok(/Una persona lo sta leggendo/.test(await p.innerText('.bbr:has-text("San Francesco")')),'dice quante persone leggono, senza nomi');await p.screenshot({path:OUT+'a1.png'});
