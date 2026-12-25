@@ -23,7 +23,8 @@ body.t-bordo{--bg:#f7efe9;--fg:#3a1f22;--mut:#7a5a58;--card:#fdf8f3;--bar:#ecdcd
 body.t-noce{--bg:#2a1f17;--fg:#ead9c0;--mut:#b39c80;--card:#362920;--bar:#221811;--acc:#d9a45b;--accfg:#2a1a08;--hl:#5f4a22;--bd:#4c3a2c}
 body.t-lampada{--bg:#12241d;--fg:#dfe6d6;--mut:#94a89a;--card:#1a3128;--bar:#0d1c16;--acc:#d8b45a;--accfg:#1d1804;--hl:#47502a;--bd:#294439}
 body.t-natale{--bg:#fbf6ec;--fg:#2b2420;--mut:#6f625a;--card:#fffdf8;--bar:#efe6d6;--acc:#a8192a;--accfg:#fff;--hl:#cfe5c4;--bd:#e2d6c2}
-body.t-natale #lib>.top{--bar:#17502f;--fg:#fff;--mut:#d6e6da;--card:#226341;--bd:#3c7a58;color:#fff;border-bottom-color:#17502f}
+body.eink .temi button.on{background:#000;color:#fff}
+body.t-natale:not(.eink) #lib>.top{--bar:#17502f;--fg:#fff;--mut:#d6e6da;--card:#226341;--bd:#3c7a58;color:#fff;border-bottom-color:#17502f}
 .luci{display:none}body.t-natale:not(.eink) .luci{display:block;height:24px;margin:0 0 -6px;overflow:hidden;flex:none;pointer-events:none;position:relative;z-index:2}
 #neve{display:none}body.t-natale:not(.eink) #neve{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}#neve i{position:absolute;top:-30px;color:#8fb4c4;opacity:.55;font-style:normal;animation:cade linear infinite}@keyframes cade{to{transform:translate(26px,110vh) rotate(200deg)}}
 .luci .l1{animation:luce 2.4s ease-in-out infinite}.luci .l2{animation:luce 2.4s ease-in-out 1.2s infinite}@keyframes luce{50%{opacity:.35}}
@@ -295,7 +296,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 48</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 49</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -360,7 +361,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="row2"><label>Lettura</label><div class="seg"><button data-pg="1">Gira le pagine</button><button data-pg="0">Scorri</button></div></div>
   <div class="row2"><label>Schermo intero: barre nascoste, tocca al centro per farle comparire</label><div class="seg"><button data-full="0">No</button><button data-full="1">Sì</button></div></div>
   <div class="row2"><label>Sottolineature da vedere</label><div class="seg"><button data-hv="tutte">Tutte</button><button data-hv="mie">Solo le mie</button><button data-hv="altri">Degli altri</button></div></div>
-  <div class="row2"><label>Colore</label></div><div class="temi"><button data-theme="light"><span style="background:#fafafa;color:#1c1c1e;--p:#2563eb" aria-hidden="true">Aa</span>Chiaro</button><button data-theme="sepia"><span style="background:#f4ecd8;color:#433422;--p:#8a5a2b" aria-hidden="true">Aa</span>Seppia</button><button data-theme="oliva"><span style="background:#ecebd9;color:#2f3320;--p:#5a6b1f" aria-hidden="true">Aa</span>Oliva</button><button data-theme="bordo"><span style="background:#f7efe9;color:#3a1f22;--p:#7b1e2e" aria-hidden="true">Aa</span>Bordeaux</button><button data-theme="noce"><span style="background:#2a1f17;color:#ead9c0;--p:#d9a45b" aria-hidden="true">Aa</span>Noce</button><button data-theme="lampada"><span style="background:#12241d;color:#dfe6d6;--p:#d8b45a" aria-hidden="true">Aa</span>Verde lampada</button><button data-theme="dark"><span style="background:#121212;color:#d6d6d6;--p:#7fb0ff" aria-hidden="true">Aa</span>Scuro</button><button data-theme="natale"><span style="background:#fbf6ec;color:#2b2420;--p:#a8192a" aria-hidden="true">🎄</span>Natale</button></div>
+  <div class="row2"><label>Colore</label></div><div class="temi"><button data-theme="light"><span style="background:#fafafa;color:#1c1c1e;--p:#2563eb" aria-hidden="true">Aa</span>Chiaro</button><button data-theme="sepia"><span style="background:#f4ecd8;color:#433422;--p:#8a5a2b" aria-hidden="true">Aa</span>Seppia</button><button data-theme="oliva"><span style="background:#ecebd9;color:#2f3320;--p:#5a6b1f" aria-hidden="true">Aa</span>Oliva</button><button data-theme="bordo"><span style="background:#f7efe9;color:#3a1f22;--p:#7b1e2e" aria-hidden="true">Aa</span>Bordeaux</button><button data-theme="noce"><span style="background:#2a1f17;color:#ead9c0;--p:#d9a45b" aria-hidden="true">Aa</span>Noce</button><button data-theme="lampada"><span style="background:#12241d;color:#dfe6d6;--p:#d8b45a" aria-hidden="true">Aa</span>Verde lampada</button><button data-theme="dark"><span style="background:#121212;color:#d6d6d6;--p:#7fb0ff" aria-hidden="true">Aa</span>Scuro</button><button data-theme="natale"><span style="background:#fbf6ec;color:#2b2420;--p:#a8192a" aria-hidden="true">🎄</span>Natale</button><button data-eink="1"><span style="background:#fff;color:#000;--p:#000" aria-hidden="true">Aa</span>E-ink</button></div>
   <div class="row2"><label>Interlinea</label><div class="seg"><button data-lh="1.4">Stretta</button><button data-lh="1.65">Normale</button><button data-lh="1.9">Ampia</button></div></div>
   <div class="row2"><label>Schermo e-ink (Bigme B6): bianco e nero, niente animazioni, pagina per pagina con tocchi ai lati o tasti</label><div class="seg"><button data-eink="0">No</button><button data-eink="1">Sì</button></div></div>
   <div class="row2"><label>Tocco su una parola (Chrome apre la ricerca Google). Con “No” il tocco gira solo le pagine; per sottolineare tieni premuto come sempre</label><div class="seg"><button data-goog="0">No</button><button data-goog="1">Sì</button></div></div>
@@ -421,7 +422,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="gbt"><button class="btn" id="iiSi">Entra e leggi</button></div>
 </div>
 <div id="sheetCosa" class="sheet hidden"><h2>Cartelle del tuo Drive</h2><div id="kBody"></div></div>
-<div id="sheetCol" class="sheet hidden"><h2>Colore di Biblessia</h2><div class="temi"><button data-theme="light"><span style="background:#fafafa;color:#1c1c1e;--p:#2563eb" aria-hidden="true">Aa</span>Chiaro</button><button data-theme="sepia"><span style="background:#f4ecd8;color:#433422;--p:#8a5a2b" aria-hidden="true">Aa</span>Seppia</button><button data-theme="oliva"><span style="background:#ecebd9;color:#2f3320;--p:#5a6b1f" aria-hidden="true">Aa</span>Oliva</button><button data-theme="bordo"><span style="background:#f7efe9;color:#3a1f22;--p:#7b1e2e" aria-hidden="true">Aa</span>Bordeaux</button><button data-theme="noce"><span style="background:#2a1f17;color:#ead9c0;--p:#d9a45b" aria-hidden="true">Aa</span>Noce</button><button data-theme="lampada"><span style="background:#12241d;color:#dfe6d6;--p:#d8b45a" aria-hidden="true">Aa</span>Verde lampada</button><button data-theme="dark"><span style="background:#121212;color:#d6d6d6;--p:#7fb0ff" aria-hidden="true">Aa</span>Scuro</button><button data-theme="natale"><span style="background:#fbf6ec;color:#2b2420;--p:#a8192a" aria-hidden="true">🎄</span>Natale</button></div><p class="muted" id="colNat"></p></div>
+<div id="sheetCol" class="sheet hidden"><h2>Colore di Biblessia</h2><div class="temi"><button data-theme="light"><span style="background:#fafafa;color:#1c1c1e;--p:#2563eb" aria-hidden="true">Aa</span>Chiaro</button><button data-theme="sepia"><span style="background:#f4ecd8;color:#433422;--p:#8a5a2b" aria-hidden="true">Aa</span>Seppia</button><button data-theme="oliva"><span style="background:#ecebd9;color:#2f3320;--p:#5a6b1f" aria-hidden="true">Aa</span>Oliva</button><button data-theme="bordo"><span style="background:#f7efe9;color:#3a1f22;--p:#7b1e2e" aria-hidden="true">Aa</span>Bordeaux</button><button data-theme="noce"><span style="background:#2a1f17;color:#ead9c0;--p:#d9a45b" aria-hidden="true">Aa</span>Noce</button><button data-theme="lampada"><span style="background:#12241d;color:#dfe6d6;--p:#d8b45a" aria-hidden="true">Aa</span>Verde lampada</button><button data-theme="dark"><span style="background:#121212;color:#d6d6d6;--p:#7fb0ff" aria-hidden="true">Aa</span>Scuro</button><button data-theme="natale"><span style="background:#fbf6ec;color:#2b2420;--p:#a8192a" aria-hidden="true">🎄</span>Natale</button><button data-eink="1"><span style="background:#fff;color:#000;--p:#000" aria-hidden="true">Aa</span>E-ink</button></div><p class="muted" id="colNat"></p></div>
 <div id="sheetAvvio" class="sheet hidden">
   <h2>Quando apro Biblessia</h2>
   <button class="lrow" data-avvio="libro"><b>Apri l’ultimo libro</b><small>Riprende da dove eri arrivato. Con “indietro” torni all’elenco.</small></button>
@@ -1190,7 +1191,7 @@ function saveS(){try{localStorage.setItem('lettoreEpub.s',JSON.stringify(S));}ca
 const FONTS={serif:"Georgia,'Noto Serif',serif",book:"Palatino,'Palatino Linotype','Book Antiqua','Noto Serif',serif",sans:"system-ui,Roboto,'Segoe UI',sans-serif",verdana:"Verdana,'DejaVu Sans',Roboto,sans-serif",cond:"'sans-serif-condensed','Roboto Condensed','Arial Narrow',sans-serif",mono:"ui-monospace,'Droid Sans Mono',Menlo,monospace"};
 /* Natale regalato con un invito: dopo l'Epifania torna il colore di sempre, se la persona non ne ha scelto uno */
 if(S.dono&&Date.now()>S.dono){S.theme=DEF.theme;delete S.dono;}
-function scegliTema(t){S.theme=t;delete S.dono;PRIMA=false;}
+function scegliTema(t){S.theme=t;S.eink=false;delete S.dono;PRIMA=false;}
 function donoNatale(){
   if(!PRIMA) return;const d=new Date(),a=d.getMonth()===11?d.getFullYear()+1:d.getFullYear(),f=+new Date(a,0,7);
   if(d.getMonth()!==11&&Date.now()>f) return;   // vale solo a dicembre e fino all'Epifania
@@ -1219,7 +1220,7 @@ function applyS(){
   $('#rateLbl').textContent=S.rate+'×';
   document.querySelectorAll('[data-hv]').forEach(x=>x.classList.toggle('on',x.dataset.hv===S.hv));
   document.querySelectorAll('[data-font]').forEach(x=>x.classList.toggle('on',x.dataset.font===S.font));
-  document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('on',x.dataset.theme===S.theme));
+  document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('on',!S.eink&&x.dataset.theme===S.theme));
   document.querySelectorAll('[data-eink]').forEach(x=>x.classList.toggle('on',(x.dataset.eink==='1')===!!S.eink));
   document.querySelectorAll('[data-lh]').forEach(x=>x.classList.toggle('on',+x.dataset.lh===+S.lh));
 }
@@ -1291,7 +1292,7 @@ function openDrawer(){
   $('#dWho').textContent=(D.k==='mia'?'':D.nome+' · ')+(!U?'':(S.mode==='solo'&&!D.uid?'Uso personale · ':'Legge: ')+U.name);
   $('#dPremi').innerHTML=premiH(D.premi);
   const it=(x,ic,l)=>`<button class="ditem" data-x="${x}"><svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg>${l}</button>`;
-  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('colore','col','Colore: '+(document.querySelector('#sheetCol [data-theme="'+S.theme+'"]')||{textContent:'Chiaro'}).textContent.replace(/^(Aa|🎄)/,''))+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia o aggiungi lettore')+it('solo','person','Uso personale'));
+  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('colore','col','Colore: '+(S.eink?'E-ink':(document.querySelector('#sheetCol [data-theme="'+S.theme+'"]')||{textContent:'Chiaro'}).textContent.replace(/^(Aa|🎄)/,'')))+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia o aggiungi lettore')+it('solo','person','Uso personale'));
   $('#dback').classList.remove('hidden');$('#drawer').classList.remove('hidden');
 }
 function closeDrawer(){$('#dback').classList.add('hidden');$('#drawer').classList.add('hidden');}
@@ -3418,8 +3419,8 @@ setTimeout(()=>{
 const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const da64u=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
 const SITO='https://paleletribu.github.io/Biblessia/';
-const colNota=()=>{$('#colNat').textContent=S.theme==='natale'?'Anche gli inviti che mandi adesso sono natalizi: chi apre Biblessia per la prima volta la trova così.':'';};
-$('#sheetCol').onclick=e=>{const b=e.target.closest('[data-theme]');if(!b) return;scegliTema(b.dataset.theme);saveS();applyS();colNota();};
+const colNota=()=>{$('#colNat').textContent=S.eink?'Per i lettori come il Bigme: bianco e nero, niente animazioni, una pagina per volta. Per tornare indietro scegli un altro colore.':S.theme==='natale'?'Anche gli inviti che mandi adesso sono natalizi: chi apre Biblessia per la prima volta la trova così.':'';};
+$('#sheetCol').onclick=e=>{const b=e.target.closest('[data-theme],[data-eink]');if(!b) return;if(b.dataset.eink){S.eink=true;PRIMA=false;}else scegliTema(b.dataset.theme);saveS();applyS();colNota();};
 const augurio=()=>S.theme==='natale'?'🎄 Buon Natale! ':'';
 let ivT=null,daAprire='',mdX='';
 function manda(x){mdX=x;$('#mdTxt').textContent=x;$('#sheetManda [data-m=altro]').style.display=navigator.share?'':'none';openSheet('#sheetManda');}
