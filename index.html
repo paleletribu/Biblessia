@@ -137,6 +137,17 @@ body:not(.eink) #btnAgg.gira svg{animation:giraA 1s linear infinite}@keyframes g
 .nuovo{display:inline-block;background:var(--acc);color:var(--accfg);border-radius:8px;font:600 11px system-ui;padding:2px 7px;margin-bottom:3px}
 .premi{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.premi span{border:1px solid var(--bd);border-radius:12px;padding:3px 9px;font-size:13px;font-weight:600;background:var(--bg)}
 #preMio{height:42px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);padding:0 12px;font:16px system-ui}
+#tabs{display:flex;gap:6px;margin:0 0 10px;padding:4px;flex:none;border-radius:14px;background:var(--bar)}#tabs button{flex:1;height:40px;border:0;border-radius:11px;background:none;color:var(--mut);font:600 15px system-ui}#tabs button.on{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#main.bv #titRow,#main.bv #sortRow,#main.bv #grid,#main.bv #viewEmpty,#main.bv #empty,#main.bv #newBar,#main.bv #instBar{display:none}
+#bibPag{padding:0 0 90px}#bbCerca{width:100%;box-sizing:border-box;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:0 14px;font:16px system-ui}
+#bbChips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#bbChips button{height:38px;padding:0 13px;border:1px solid var(--bd);border-radius:19px;background:var(--card);color:var(--fg);font:600 14px system-ui}#bbChips button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}#bbChips i{flex-basis:100%;height:0}
+.bbg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 6px}.bbg b{font-size:15px;overflow-wrap:anywhere}.bbg div{display:flex;gap:6px;flex:none}.bbg .btn2{height:36px;padding:0 12px}
+.bbr{display:flex;align-items:center;gap:11px;padding:8px 10px;margin:6px 0;border:1px solid var(--bd);border-radius:12px;background:var(--card);cursor:pointer}.bbr.camb{border-color:var(--acc)}
+.bbr img,.bbr .doc{width:38px;height:56px;flex:none;object-fit:cover;border-radius:5px;background:var(--bar)}.bbr .doc{display:flex;align-items:center;justify-content:center;font:700 10px system-ui;color:var(--mut)}
+.bbt{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.bbt small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}.bbt small.leg{color:var(--acc);font-weight:600}
+.bbl{width:42px;height:42px;flex:none;border:0;border-radius:10px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center}.bbl.on{color:var(--accfg);background:var(--acc)}.bbl svg{width:22px;height:22px;fill:currentColor}
+.sw{width:50px;height:30px;flex:none;border:2px solid var(--mut);border-radius:16px;background:none;padding:0;position:relative}.sw:after{content:'';position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:left .12s}.sw[aria-checked=true]{background:var(--acc);border-color:var(--acc)}.sw[aria-checked=true]:after{left:24px;background:var(--accfg)}
+#bbBarra{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -3px 12px rgba(0,0,0,.12);font-size:14px}#bbBarra div{display:flex;gap:8px;flex:none}#bbBarra.hidden{display:none}
 #instBar{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 4px 8px 10px;margin-bottom:12px;font-size:13px;color:var(--mut)}
 #instBar span{flex:1;min-width:0}#instBar .btn{flex:none}
 #sheetInst ol{padding-left:22px;line-height:1.6;font-size:16px}
@@ -256,6 +267,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <button class="btn" id="btnAdd" aria-label="Aggiungi un libro"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg><span>Aggiungi</span></button>
   </div>
   <div id="main">
+    <div id="tabs" class="hidden" role="tablist"><button data-tab="bib" role="tab">Biblioteca</button><button data-tab="all" role="tab">Libri</button></div>
     <div id="instBar" class="hidden"><button class="btn" data-inst>Installa Biblessia</button><span>Con la sua icona, anche senza rete</span><button class="ib" id="instNo" aria-label="Non ora">×</button></div>
     <div id="empty" class="empty hidden">Nessun libro ancora.<br>Tocca <b>Aggiungi</b> e scegli i tuoi ebook (EPUB, PDF, MOBI, FB2, TXT, HTML).</div>
     <div id="newBar" class="hidden" role="status"><button id="newApri"></button><button class="ib" id="newNo" aria-label="Chiudi l’avviso">×</button></div>
@@ -264,8 +276,13 @@ body.eink .seg button.on{outline:3px solid #000}
     <div id="trStatus" class="hidden"><span class="spin"></span><span id="trTxt"></span><button id="trFerma">Annulla</button></div>
     <div id="sortRow"><label for="sortSel">Ordina per</label><select id="sortSel"><option value="added">Caricamento</option><option value="title">Titolo</option><option value="author">Autore</option><option value="year">Anno</option></select><button class="btn2" id="sortDir" aria-label="Inverti ordine"></button></div>
     <div id="grid"></div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 38</footer>
+    <div id="bibPag" class="hidden">
+      <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
+      <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
+    </div>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 39</footer>
   </div>
+  <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
   <input type="file" id="fileDir" webkitdirectory multiple hidden>
 </div>
@@ -381,7 +398,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <input id="iiNome" type="text" maxlength="40" placeholder="Il tuo nome" autocomplete="name">
   <div class="gbt"><button class="btn" id="iiSi">Entra e leggi</button></div>
 </div>
-<div id="sheetCosa" class="sheet hidden"><h2>Cosa mostrare nella biblioteca</h2><div id="kBody"></div></div>
+<div id="sheetCosa" class="sheet hidden"><h2>Cartelle del tuo Drive</h2><div id="kBody"></div></div>
 <div id="sheetAvvio" class="sheet hidden">
   <h2>Quando apro Biblessia</h2>
   <button class="lrow" data-avvio="libro"><b>Apri l’ultimo libro</b><small>Riprende da dove eri arrivato. Con “indietro” torni all’elenco.</small></button>
@@ -394,6 +411,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <p style="font-size:13px;color:var(--mut)">Fanno le stesse cose e si aggiornano da sole. Sono separate: se le metti tutte e due, i libri si scaricano in ognuna, mentre i segni di lettura passano da una all’altra con la biblioteca.</p>
 </div>
 <div id="sheetFesta" class="sheet hidden"><div id="fsB" style="text-align:center;padding:10px 0 6px"></div></div>
+<div id="sheetTolti" class="sheet hidden"><div id="toB"></div></div>
 <div id="sheetNov" class="sheet hidden"><h2>Novità</h2><div id="nvBody"></div></div>
 <div id="sheetInst" class="sheet hidden">
   <h2>Installa Biblessia</h2>
@@ -1193,7 +1211,7 @@ async function segnaFinito(t,v){
   if(t.b) await setF(t.b,'done',v);else remSegna(t.f,{done:v?1:0});
   renderLib();toast(v?'Spostato in Già letti':'Tolto da Già letti');
 }
-const IC={share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
+const IC={bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
 const VIEWS=[['reading','In lettura','cycle'],['all','Libri','book'],['docs','Documenti','doc'],['fav','Preferiti','star'],['toread','Da leggere','clock'],['done','Già letti','check'],['authors','Autori','person'],['formats','Formati','layers'],['quotes','Citazioni','quote'],['hls','Sottolineature','quote'],['download','Download da Drive','dl']];
 function openDrawer(){
   const V=S.view||'all';
@@ -1202,7 +1220,7 @@ function openDrawer(){
   $('#dWho').textContent=(D.k==='mia'?'':D.nome+' · ')+(!U?'':(S.mode==='solo'&&!D.uid?'Uso personale · ':'Legge: ')+U.name);
   $('#dPremi').innerHTML=premiH(D.premi);
   const it=(x,ic,l)=>`<button class="ditem" data-x="${x}"><svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg>${l}</button>`;
-  $('#dList').innerHTML=VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia lettore')+it('solo','person','Uso personale'));
+  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia lettore')+it('solo','person','Uso personale'));
   $('#dback').classList.remove('hidden');$('#drawer').classList.remove('hidden');
 }
 function closeDrawer(){$('#dback').classList.add('hidden');$('#drawer').classList.add('hidden');}
@@ -1259,7 +1277,9 @@ function renderLib(){
   if(dConfigured()) D.list.forEach((f,i)=>{if(!keys.has(dKey(f))) remote.push([f,i]);});
   remote.sort((a,b)=>remT(a[0]).localeCompare(remT(b[0]),'it',{sensitivity:'base'}));
   $('#empty').classList.toggle('hidden',books.length>0||remote.length>0);
+  if(S.view==='bib'&&!D.capo) S.view='all';
   const V=S.view||'all';
+  if(bibVista(V==='bib')) return;
   let list=books.filter(b=>V==='reading'?isReading(b):V==='fav'?F(b,'fav'):V==='toread'?F(b,'toread'):V==='done'?isDone(b):V==='download'?false:V==='all'?catOf(b)==='book'&&!isDone(b):V==='docs'?catOf(b)==='doc'&&!isDone(b):true);
   const sez=['reading','fav','toread','done'].includes(V);
   const showRemote=V==='all'||V==='docs'||V==='download'||sez;
@@ -1277,7 +1297,7 @@ function renderLib(){
     const fmt=b.kind==='text'?'TESTO':String(b.fmt||'epub').toUpperCase();
     return `<div class="card" data-id="${esc(b.id)}"><div class="cover">${cv}${senzaCov(b)?`<button class="cvb" data-cvb="${esc(b.id)}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(b.title)}</div><div class="cauth">${esc(b.author||'')}</div><div class="cauth">${fmt}${b.kind==='text'?'':', '+szs(b)}${pc>0?' · letto '+pc+'%':''}</div><div class="prog"><i style="width:${pc}%"></i></div><div class="cacts"><button data-shb="${esc(b.id)}" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="${IC.share}"/></svg></button><button data-fav="${esc(b.id)}" class="${F(b,'fav')?'on':''}" aria-label="Preferito"><svg viewBox="0 0 24 24"><path d="${F(b,'fav')?IC.starF:IC.star}"/></svg></button><button data-toread="${esc(b.id)}" class="${F(b,'toread')?'on':''}" aria-label="Da leggere"><svg viewBox="0 0 24 24"><path d="${IC.clock}"/></svg></button><button data-done="${esc(b.id)}" class="${isDone(b)?'on':''}" aria-label="Già letto"><svg viewBox="0 0 24 24"><path d="${IC.check}"/></svg></button><button data-del="${esc(b.id)}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   };
-  const remCard=([f,i])=>`<div class="card remote" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt="">${remSenza(f)?`<button class="cvb" data-cvr="${i}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div><div class="cauth">${remA(f)?esc(remA(f))+'<br>':''}${D.visti&&!D.visti.includes(f.id)?'<span class="nuovo">Nuovo</span><br>':''}${f.p?'Solo tuo · ':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB${RS(f).pct>=.005?' · letto '+Math.round(RS(f).pct*100)+'%':''}</div><div class="cacts"><button data-shr="${i}" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="${IC.share}"/></svg></button><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
+  const remCard=([f,i])=>`<div class="card remote" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt="">${remSenza(f)?`<button class="cvb" data-cvr="${i}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div><div class="cauth">${remA(f)?esc(remA(f))+'<br>':''}${D.visti&&!D.visti.includes(f.id)?'<span class="nuovo">Nuovo</span><br>':''}${f.p?'Solo tuo · ':f.s?'Lasciato a te · ':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB${RS(f).pct>=.005?' · letto '+Math.round(RS(f).pct*100)+'%':''}</div><div class="cacts"><button data-shr="${i}" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="${IC.share}"/></svg></button><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   let html='';
   if(V==='authors'||V==='formats'){
     const g={};
@@ -1326,7 +1346,7 @@ $('#grid').addEventListener('click',e=>{
   const sh=e.target.closest('[data-shb],[data-shr]');
   if(sh){   // libro della biblioteca: invito a leggerlo; libro solo sul telefono o privato: il file
     e.stopPropagation();const b=sh.dataset.shb&&books.find(x=>x.id===sh.dataset.shb),f=b?dFileOf(b):D.list[+sh.dataset.shr];if(!b&&!f) return;
-    tgt={b:b||null,f};$(dConfigured()&&f&&!f.p?'#cmInv':'#cmShare').click();return;
+    tgt={b:b||null,f};$(dConfigured()&&f&&!f.p&&!f.s?'#cmInv':'#cmShare').click();return;
   }
   const rm=e.target.closest('[data-rmenu]');
   if(rm){e.stopPropagation();openRemMenu(+rm.dataset.rmenu);return;}
@@ -1351,7 +1371,7 @@ function menuShow(){
   const t=tgt,loc=!!t.b;
   $('#cmTitle').textContent=loc?t.b.title:remT(t.f);
   $('#cmMove').style.display=loc?'':'none';
-  $('#cmInv').style.display=dConfigured()&&t.f&&!t.f.p?'':'none';
+  $('#cmInv').style.display=dConfigured()&&t.f&&!t.f.p&&!t.f.s?'':'none';
   $('#cmPriv').style.display=D.capo&&D.v>=9&&dConfigured()&&t.f?'':'none';$('#cmPriv').textContent=t.f&&t.f.p?'Mettilo nella biblioteca, per tutti':'Tienilo solo per me';
   const fin=loc?isDone(t.b):RS(t.f).done,leg=loc?isReading(t.b):RS(t.f).reading;
   $('#cmLeggo').textContent=leg?'Non lo sto più leggendo':'Lo sto leggendo';
@@ -1880,7 +1900,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 10;
+const VERSIONE = 11;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -1965,7 +1985,7 @@ function chi(t, bib) {
   if (!t) return null;
   if (String(t) === CHIAVE) return { capo: true, ruolo: 'bibliotecario', uid: '', n: '' };
   const u = leggi('u:' + bib.id + ':' + impronta(t));
-  return u ? { capo: false, ruolo: u.r, uid: u.uid, n: u.n, k: impronta(t), pr: u.pr || [] } : null;
+  return u ? { capo: false, ruolo: u.r, uid: u.uid, n: u.n, k: impronta(t), pr: u.pr || [], sl: (u.sl || []).map(function (x) { return x.i; }) } : null;
 }
 
 function gestisci(p) {
@@ -1992,9 +2012,20 @@ function gestisci(p) {
   if (a === '') {
     const files = [];
     const sc = scelte(bib);
-    tuttiFile(bib, sc).forEach(function (f) { if (visibile(f, sc, io)) files.push(sc.priv.indexOf(f.id) >= 0 ? { id: f.id, name: f.name, size: f.size, p: 1 } : { id: f.id, name: f.name, size: f.size }); });
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [] };
-    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length : 0);
+    const presi = {};
+    tuttiFile(bib, sc).forEach(function (f) {
+      if (!visibile(f, sc, io)) return;
+      const x = { id: f.id, name: f.name, size: f.size };
+      if (io.capo && sc.priv.indexOf(f.id) >= 0) x.p = 1;
+      if (!io.capo && !visibile(f, sc, NESSUNO)) x.s = 1;      // tolto agli altri, lasciato a questa persona
+      presi[f.id] = 1; files.push(x);
+    });
+    (io.sl || []).forEach(function (id) {
+      if (presi[id]) return;
+      try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
+    });
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [] };
+    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
     return r;
   }
   if (a === 'progress' && !p.items) return { progress: visibili(leggiProgresso(bib), io, p.me) };
@@ -2006,7 +2037,12 @@ function gestisci(p) {
   }
   if (a === 'desidera') return desidera(p, bib, io);
   if (a === 'desideri') return { lista: desideri(bib, io) };
-  if (a === 'esci') { if (io.k) P.deleteProperty('u:' + bib.id + ':' + io.k); return { ok: true }; }
+  if (a === 'esci') { if (io.k) { P.deleteProperty('u:' + bib.id + ':' + io.k); P.deleteProperty('v:' + bib.id + ':' + io.k); } return { ok: true }; }
+  if (a === 'tienimelo') return tienimelo(p, bib, io);
+  if (a === 'avvisovisto') return conBlocco(function () {
+    if (io.k) scriviAvvisi(bib, io.k, (leggi('v:' + bib.id + ':' + io.k) || []).filter(function (x) { return x.id !== p.id || x.st === 'chiesto'; }));
+    return { ok: true };
+  });
 
   // --- solo bibliotecari ---
   if (io.ruolo !== 'bibliotecario') return { error: 'solo il bibliotecario può farlo' };
@@ -2024,8 +2060,9 @@ function gestisci(p) {
     return {
       attese: inAttesa(bib),
       desideri: desideri(bib, io),
-      persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k, ts: us[k].ts || 0, pr: us[k].pr || [], st: st[us[k].uid] || null }; }),
+      persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k, ts: us[k].ts || 0, pr: us[k].pr || [], sl: us[k].sl || [], st: st[us[k].uid] || null }; }),
       inviti: inviti(bib),
+      tenere: io.capo ? chiedonoDiTenere(bib) : [],
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
       nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
@@ -2033,7 +2070,7 @@ function gestisci(p) {
     };
   }
   if (a === 'rispondi') return rispondiRichiesta(p, bib);
-  if (a === 'togli') { P.deleteProperty('u:' + bib.id + ':' + p.k); return { ok: true }; }
+  if (a === 'togli') { P.deleteProperty('u:' + bib.id + ':' + p.k); P.deleteProperty('v:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'tgcodice') return tgCodice(bib, io);
   if (a === 'tgcontrolla') return tgControlla(p.c);
 
@@ -2048,8 +2085,10 @@ function gestisci(p) {
     return { ok: true, nome: nome, desc: pulito(p.desc, 160) };
   });
   if (a === 'cartelle') return cartelle(p, bib);
-  if (a === 'cosa') { const sc = scelte(bib); return { files: tuttiFile(bib, sc), doc: sc.doc, mostra: sc.mostra, nasc: sc.nasc, priv: sc.priv, cartelle: nomiCartelle(sc, bib) }; }
-  if (a === 'scegli') return conBlocco(function () { return scegli(p, bib); });
+  if (a === 'cosa') { const sc = scelte(bib), fl = tuttiFile(bib, sc); return { files: fl, lett: quantiLeggono(bib, fl), per: lasciati(bib), doc: sc.doc, mostra: sc.mostra, nasc: sc.nasc, priv: sc.priv, cartelle: nomiCartelle(sc, bib) }; }
+  if (a === 'scegli') return conBlocco(function () { return conAvvisi(bib, true, function () { return scegli(p, bib); }); });
+  if (a === 'metti') return conBlocco(function () { return conAvvisi(bib, false, function (files) { return metti(p, bib, files); }); });
+  if (a === 'tieni') return conBlocco(function () { return tieni(p, bib); });
   if (a === 'viainvito') { P.deleteProperty('i:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'premia') return conBlocco(function () {
     const k = 'u:' + bib.id + ':' + p.k, u = leggi(k);
@@ -2058,8 +2097,8 @@ function gestisci(p) {
     scrivi(k, u);
     return { ok: true, pr: u.pr };
   });
-  if (a === 'privato') return conBlocco(function () { return privato(p, bib, io); });
-  if (a === 'sposta') return sposta(p, bib);
+  if (a === 'privato') return conBlocco(function () { return conAvvisi(bib, false, function () { return privato(p, bib, io); }); });
+  if (a === 'sposta') return conBlocco(function () { return conAvvisi(bib, true, function () { return sposta(p, bib); }); });
   if (a === 'creabib') return conBlocco(function () {
     const nome = pulito(p.nome, 40);
     if (!nomeLibero(nome)) return { error: 'questo nome esiste già' };
@@ -2242,6 +2281,108 @@ function privato(p, bib, io) {
   return scegli(sc, bib);
 }
 
+/* cambi veloci dalla pagina Biblioteca: p.cambi = { id: 'si' | 'no' | 'mio' } */
+function metti(p, bib, files) {
+  const sc = scelte(bib), cambi = p.cambi || {}, togli = function (l, id) { return l.filter(function (x) { return x !== id; }); };
+  let n = 0;
+  files.forEach(function (f) {
+    const v = cambi[f.id], doc = !LIBRO.test(f.name);
+    if (v !== 'si' && v !== 'no' && v !== 'mio') return;
+    n++;
+    if (doc && v === 'no' && sc.doc === 'tutti') { sc.doc = 'scelti'; sc.mostra = files.filter(function (x) { return !LIBRO.test(x.name); }).map(function (x) { return x.id; }); }
+    sc.nasc = togli(sc.nasc, f.id); sc.priv = togli(sc.priv, f.id); sc.mostra = togli(sc.mostra, f.id);
+    if (v === 'mio') sc.priv.push(f.id);
+    else if (v === 'si') { if (doc) sc.mostra.push(f.id); }
+    else if (!doc) sc.nasc.push(f.id);
+  });
+  scegli(sc, bib);
+  return { ok: true, n: n };
+}
+
+// ---------- libri tolti mentre qualcuno li legge ----------
+/* v:<biblioteca>:<persona> = avvisi: { id, n: nome del file, z: peso, st: 'tolto' | 'chiesto' | 'si' | 'no', ts } */
+const NESSUNO = { capo: false, sl: [] };
+function scriviAvvisi(bib, k, l) {
+  const q = 'v:' + bib.id + ':' + k;
+  if (l.length) scrivi(q, l.slice(-25)); else P.deleteProperty(q);
+}
+/* le persone che stanno leggendo ognuno di questi file: { id: [chiave della persona] } */
+function chiLegge(bib, files) {
+  const us = conPrefisso('u:' + bib.id + ':'), prog = leggiProgresso(bib), r = {};
+  files.forEach(function (f) {
+    for (const k in us) {
+      const c = f.name + '|' + f.size, x = prog[us[k].uid + '||' + c] || {}, s = prog['f@@' + us[k].uid + '@@' + c] || {};
+      const finito = s.done === undefined || s.done < 0 ? (x.pct || 0) >= 0.97 : !!s.done;
+      const legge = s.leggo === undefined || s.leggo < 0 ? (x.last || 0) > 0 && (x.pct || 0) > 0 : !!s.leggo;
+      if (legge && !finito) (r[f.id] = r[f.id] || []).push(k);
+    }
+  });
+  return r;
+}
+function quantiLeggono(bib, files) { const l = chiLegge(bib, files), r = {}; for (const id in l) r[id] = l[id].length; return r; }
+function lasciati(bib) {
+  const us = conPrefisso('u:' + bib.id + ':'), r = {};
+  for (const k in us) (us[k].sl || []).forEach(function (x) { (r[x.i] = r[x.i] || []).push(us[k].n); });
+  return r;
+}
+/* esegue un cambio e poi avvisa chi stava leggendo un libro che non si vede più */
+function conAvvisi(bib, rileggi, cambia) {
+  const s1 = scelte(bib), f1 = tuttiFile(bib, s1), si = function (s) { return function (f) { return visibile(f, s, NESSUNO); }; };
+  const prima = f1.filter(si(s1)), r = cambia(f1);
+  if (r && r.error) return r;
+  const s2 = scelte(bib), dopo = (rileggi ? tuttiFile(bib, s2) : f1).filter(si(s2)), ci = {}, nomi = {};
+  dopo.forEach(function (f) { ci[f.id] = 1; nomi[f.name + '|' + f.size] = 1; });
+  const tolti = prima.filter(function (f) { return !ci[f.id] && !nomi[f.name + '|' + f.size]; });
+  const vecchi = conPrefisso('v:' + bib.id + ':');
+  for (const k in vecchi) { const l = vecchi[k].filter(function (x) { return !ci[x.id]; }); if (l.length !== vecchi[k].length) scriviAvvisi(bib, k, l); }
+  r.avvisati = 0;
+  if (!tolti.length) return r;
+  const chi = chiLegge(bib, tolti), us = conPrefisso('u:' + bib.id + ':'), visti = {};
+  tolti.forEach(function (f) {
+    (chi[f.id] || []).forEach(function (k) {
+      if ((us[k].sl || []).some(function (x) { return x.i === f.id; })) return;
+      const l = (leggi('v:' + bib.id + ':' + k) || []).filter(function (x) { return x.id !== f.id; });
+      l.push({ id: f.id, n: f.name, z: f.size, st: 'tolto', ts: Date.now() });
+      scriviAvvisi(bib, k, l); visti[k] = 1;
+    });
+  });
+  r.avvisati = Object.keys(visti).length;
+  return r;
+}
+function tienimelo(p, bib, io) {
+  if (!io.k) return { error: 'solo un lettore può chiederlo' };
+  const r = conBlocco(function () {
+    const l = leggi('v:' + bib.id + ':' + io.k) || [], x = l.filter(function (y) { return y.id === p.id; })[0];
+    if (!x) return { error: 'questo libro non c\'è più tra gli avvisi' };
+    if (x.st !== 'tolto') return { ok: true };
+    x.st = 'chiesto'; x.ts = Date.now();
+    scriviAvvisi(bib, io.k, l);
+    return { ok: true, nuovo: x.n };
+  });
+  if (r.nuovo) avvisaCapo(io.n + ' stava leggendo "' + r.nuovo.replace(/\.\w{2,5}$/, '') + '", che hai tolto da ' + bib.nome + ', e chiede di poterlo tenere.');
+  return r;
+}
+function chiedonoDiTenere(bib) {
+  const v = conPrefisso('v:' + bib.id + ':'), r = [];
+  for (const k in v) { const u = leggi('u:' + bib.id + ':' + k); if (u) v[k].forEach(function (x) { if (x.st === 'chiesto') r.push({ k: k, n: u.n, id: x.id, f: x.n, z: x.z, ts: x.ts }); }); }
+  return r;
+}
+/* il proprietario lascia (si) o non lascia più (no) un libro a una persona sola */
+function tieni(p, bib) {
+  const ku = 'u:' + bib.id + ':' + p.k, u = leggi(ku);
+  if (!u) return { error: 'questa persona non c\'è più' };
+  const l = leggi('v:' + bib.id + ':' + p.k) || [];
+  let x = l.filter(function (y) { return y.id === p.id; })[0];
+  const gia = (u.sl || []).filter(function (y) { return y.i === p.id; })[0];
+  if (!x && !gia) return { error: 'la richiesta non c\'è più' };
+  if (!x) { x = { id: p.id, n: gia.n, z: 0 }; l.push(x); }
+  u.sl = (u.sl || []).filter(function (y) { return y.i !== p.id; });
+  if (p.si) { if (u.sl.length >= 60) return { error: 'questa persona ha già troppi libri lasciati' }; u.sl.push({ i: p.id, n: x.n }); }
+  x.st = p.si ? 'si' : 'no'; x.ts = Date.now();
+  scrivi(ku, u); scriviAvvisi(bib, p.k, l);
+  return { ok: true };
+}
+
 // ---------- libri richiesti dai lettori ----------
 function desidera(p, bib, io) {
   const t = pulito(p.titolo, 160), au = pulito(p.autore, 100), m = pulito(p.nota, 300);
@@ -2284,6 +2425,7 @@ function tuttiFile(bib, sc) {
   return files;
 }
 function visibile(f, sc, io) {
+  if (io.sl && io.sl.indexOf(f.id) >= 0) return true;           // lasciato a questa persona
   if (sc.nasc.indexOf(f.id) >= 0) return false;
   if (sc.priv.indexOf(f.id) >= 0) return io.capo;              // libri personali del proprietario
   if (LIBRO.test(f.name) || sc.doc === 'tutti') return true;
@@ -2296,6 +2438,7 @@ function dentro(oggetto, cartelle) {
 }
 function libro(id, bib, io) {
   const f = DriveApp.getFileById(id), sc = scelte(bib);
+  if (io.sl && io.sl.indexOf(f.getId()) >= 0 && EBOOK.test(f.getName()) && !f.isTrashed()) return f;
   if (!EBOOK.test(f.getName()) || !dentro(f, radici(sc, bib)) || !visibile({ id: f.getId(), name: f.getName() }, sc, io)) throw new Error('questo file non è un libro della biblioteca');
   return f;
 }
@@ -2438,7 +2581,13 @@ function modificaMeta(b, bib, io) {
   });
   const zip = Utilities.zip(first.concat(rest), f.getName());
   zip.setContentType('application/epub+zip');
-  const nuovo = DriveApp.getFolderById(bib.cartella).createFile(zip);
+  const ps = f.getParents(), nuovo = (ps.hasNext() ? ps.next() : DriveApp.getFolderById(bib.cartella)).createFile(zip);
+  conBlocco(function () {   // il file nuovo eredita dal vecchio: nascosto, personale, mostrato, lasciato a qualcuno
+    const s = scelte(bib), v = f.getId(), n = nuovo.getId(), cambia = function (l) { return l.map(function (x) { return x === v ? n : x; }); };
+    if (s.nasc.concat(s.priv, s.mostra).indexOf(v) >= 0) { s.nasc = cambia(s.nasc); s.priv = cambia(s.priv); s.mostra = cambia(s.mostra); scegli(s, bib); }
+    const us = conPrefisso('u:' + bib.id + ':');
+    for (const k in us) if ((us[k].sl || []).some(function (x) { return x.i === v; })) { us[k].sl.forEach(function (x) { if (x.i === v) x.i = n; }); scrivi('u:' + bib.id + ':' + k, us[k]); }
+  });
   f.setTrashed(true);
   return { ok: true, id: nuovo.getId(), name: nuovo.getName(), size: nuovo.getSize() };
 }
@@ -2643,7 +2792,7 @@ async function dSync(quiet){
     if(j.uid&&(D.uid!==j.uid||D.n!==j.n)){D.uid=j.uid;D.n=j.n;showWho();}
     if(!D.visti) D.visti=D.list.map(f=>f.id);   // prima volta: niente avviso
     {const v=D.premi||[],l=j.premi||[],nu=l.filter(x=>!v.some(y=>y.t===x.t&&y.ts===x.ts));D.premi=l;if(nu.length&&!cur) setTimeout(()=>{if(!cur&&$('#back').classList.contains('hidden')) festa(nu);},700);}
-    saveD();titoloBib();
+    D.avvisi=j.avvisi||[];saveD();titoloBib();setTimeout(avvisiTolti,900);
     const pr=j.progress||{};
     prPrendi(Object.assign({},pr,pend));
     await applyRemoteProgress(pr);
@@ -2879,12 +3028,13 @@ async function openAdm(){
   try{G=await dCall({a:'gestione'});renderAdm();}catch(e){$('#gBody').textContent='Non riuscito: '+e.message;}
 }
 function renderAdm(){
-  const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length;saveD();titoloBib();
-  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button></div><p class="muted">Cartelle, libri e documenti che si vedono nella biblioteca.</p>':'<div class="gcard"><b>C’è uno script più nuovo</b><p>Serve per scegliere le cartelle, nascondere i documenti e invitare. Copialo, incollalo in <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> al posto del vecchio, salva, poi: Esegui il deployment › Gestisci deployment › matita › Nuova versione. Meglio dal computer.</p><div class="gbt"><button class="btn" data-g="copia">Copia lo script aggiornato</button></div></div>'):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length;saveD();titoloBib();
+  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button></div><p class="muted">Apre la pagina Biblioteca.</p>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi sta leggendo un libro che togli.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
   if((g.desideri||[]).length) h+='<h3>Libri richiesti</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
   if(g.nuove.length) h+='<h3>Biblioteche nuove da mettere nell’elenco</h3>'+g.nuove.map((r,i)=>`<div class="gcard"><b>${esc(r.nome)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}<div class="gbt"><button class="btn" data-g="bsi" data-i="${i}">Approva</button><button class="btn2" data-g="bno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   const quando=t=>t?new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'}):'';
-  h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b> · ${r.r}${r.io?' · sei tu':''}${premiH(r.pr)}<p class="muted">${[r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${r.io?'':`<div class="gbt">${g.capo&&D.v>=10?`<button class="btn" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
+  h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b> · ${r.r}${r.io?' · sei tu':''}${premiH(r.pr)}<p class="muted">${[r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${r.io?'':`<div class="gbt">${g.capo&&D.v>=10?`<button class="btn" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
   if((g.inviti||[]).length) h+='<h3>Inviti non ancora usati</h3>'+g.inviti.map((x,i)=>`<div class="gcard row"><span>${x.b?'«'+esc(remT({name:x.b,size:0}))+'»':'Invito alla biblioteca'}<small class="muted"> scade il ${quando(x.f)}</small></span>${g.capo?`<button class="btn2" data-g="vinv" data-i="${i}">Annulla</button>`:''}</div>`).join('');
   h+='<h3>Avvisi su Telegram</h3>';
   if(g.bot) h+=`<p class="muted">${g.tg?'Collegato: le richieste ti arrivano anche su Telegram.':'Le richieste ti possono arrivare su Telegram. Il tuo numero non lo vede nessuno.'}</p><div class="gbt"><button class="btn2" data-g="tg">${g.tg?'Collega di nuovo':'Collega Telegram'}</button></div><div id="tgBox"></div>`;
@@ -2895,14 +3045,14 @@ function renderAdm(){
 $('#gBody').onclick=async e=>{
   const b=e.target.closest('[data-g]');if(!b||b.disabled) return;
   const a=b.dataset.g,i=+b.dataset.i;
-  if(a==='cosa'){closeSheets();openCosa();return;}
+  if(a==='cosa'){closeSheets();S.view='bib';saveS();renderLib();$('#main').scrollTop=0;return;}
   if(a==='pre'){
     const o=$('#pre'+i),q=G.persone[i];if(o.innerHTML){o.innerHTML='';return;}
     document.querySelectorAll('#gBody [id^=pre]').forEach(x=>{if(/^pre\d/.test(x.id)) x.innerHTML='';});
     o.innerHTML=`<div class="mandg" style="margin-top:12px">${PREMI.map((x,k)=>`<button class="btn2" data-g="pdai" data-i="${i}" data-x="${k}">${x.e} ${x.t}</button>`).join('')}</div><div style="display:flex;gap:8px;margin-top:10px"><input id="preMio" type="text" maxlength="40" placeholder="Un titolo inventato da te" style="flex:1;min-width:0"><button class="btn" data-g="pdai" data-i="${i}" data-x="mio">Dai</button></div>${(q.pr||[]).length?'<p class="muted" style="margin:12px 0 4px">Togli un premio</p>'+q.pr.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0" data-g="ptogli" data-i="${i}" data-x="${k}">${esc(x.e)} ${esc(x.t)} ×</button>`).join(''):''}`;
     return;
   }
-  if(a==='copia'){toast(await copyText(scriptPieno())?'Copiato: contiene la tua chiave, incollalo solo nel tuo script':'Non riesco a copiare');return;}
+  if(a==='copia'){copiaScript();return;}
   b.disabled=true;
   try{
     if(a==='si'||a==='bib'||a==='no'){
@@ -2910,6 +3060,8 @@ $('#gBody').onclick=async e=>{
       await dPost({a:'rispondi',k:G.attese[i].k,si:a!=='no',ruolo:a==='bib'?'bibliotecario':'lettore'});
     }
     else if(a==='dsi'||a==='dno') await dPost({a:'desfatto',k:G.desideri[i].k,si:a==='dsi'});
+    else if(a==='tsi'||a==='tno'){const x=G.tenere[i];await dPost({a:'tieni',k:x.k,id:x.id,si:a==='tsi'});toast('Risposta mandata a '+x.n);}
+    else if(a==='trip'){const q=G.persone[i],x=q.sl[+b.dataset.x];if(!confirm('Non lasciare più questo libro a '+q.n+'?')){b.disabled=false;return;}await dPost({a:'tieni',k:q.k,id:x.i,si:false});}
     else if(a==='bsi'||a==='bno') await dPost({a:'approva',nome:G.nuove[i].nome,si:a==='bsi'});
     else if(a==='vinv') await dPost({a:'viainvito',k:G.inviti[i].k});
     else if(a==='pdai'||a==='ptogli'){
@@ -3159,18 +3311,12 @@ async function openCosa(){
   try{const j=await dCall({a:'cosa'});K={files:j.files,cart:j.cartelle,doc:j.doc,mostra:new Set(j.mostra),nasc:new Set(j.nasc)};renderCosa();}
   catch(e){$('#kBody').textContent='Non riuscito: '+e.message;}
 }
-const eLibro=f=>/\.epub$/i.test(f.name),kSu=f=>eLibro(f)?!K.nasc.has(f.id):(K.doc==='tutti'||K.mostra.has(f.id));
+const eLibro=f=>/\.epub$/i.test(f.name);
 function renderCosa(){
-  const li=K.files.filter(eLibro),dc=K.files.filter(f=>!eLibro(f));
-  const riga=f=>`<label class="kr"><input type="checkbox" data-kf="${esc(f.id)}"${kSu(f)?' checked':''}><span>${esc(eLibro(f)?remT(f):f.name)}<small>${esc(f.d||'')}</small></span></label>`;
-  const n=l=>l.filter(kSu).length,ap=[...document.querySelectorAll('#kBody details[open]')].map(d=>d.dataset.k);
-  $('#kBody').innerHTML=`<h3>Cartelle del tuo Drive</h3>${K.cart.map((c,i)=>`<div class="gcard row"><span><b>${esc(c.nome)}</b><small class="muted"> e le sue sottocartelle</small></span>${K.cart.length>1?`<button class="btn2" data-kc="${i}">Togli</button>`:''}</div>`).join('')}
+  const dc=K.files.filter(f=>!eLibro(f));
+  $('#kBody').innerHTML=`<p class="muted">Biblessia guarda in queste cartelle e nelle loro sottocartelle. Poi nella pagina Biblioteca scegli cosa si vede.</p>${K.cart.map((c,i)=>`<div class="gcard row"><b>${esc(c.nome)}</b>${K.cart.length>1?`<button class="btn2" data-kc="${i}">Togli</button>`:''}</div>`).join('')}
   <div class="gbt"><button class="btn2" data-ka="agg">Aggiungi una cartella</button><button class="btn2" data-ka="cam">Usa solo un’altra</button></div><div id="kNav"></div>
-  <h3>Libri EPUB: si vedono ${n(li)} su ${li.length}</h3><details data-k="l"><summary>Scegli uno per uno</summary><div class="gbt"><button class="btn2" data-ka="lsi">Tutti</button><button class="btn2" data-ka="lno">Nessuno</button></div>${li.map(riga).join('')}</details>
-  <h3>Documenti: si vedono ${n(dc)} su ${dc.length}</h3><p class="muted">PDF, testi e altri file. Se non li spunti, non li vede nessuno.</p><details data-k="d"><summary>Scegli uno per uno</summary><div class="gbt"><button class="btn2" data-ka="dno">Nascondi tutti</button></div>${dc.map(riga).join('')}</details>
-  ${dc.length?'<div class="gbt"><button class="btn2" data-ka="sposta">Sposta i documenti in un’altra cartella di Drive</button></div>':''}
-  <div class="gbt" style="position:sticky;bottom:-20px;background:var(--card);padding:10px 0"><button class="btn" data-ka="salva">Salva</button></div>`;
-  ap.forEach(k=>{const d=document.querySelector('#kBody details[data-k="'+k+'"]');if(d) d.open=true;});
+  ${dc.length?'<h3>Documenti in mezzo ai libri</h3><div class="gbt"><button class="btn2" data-ka="sposta">Sposta '+dc.length+' documenti in un’altra cartella di Drive</button></div>':''}`;
 }
 async function kNav(id,solo){
   const o=$('#kNav');o.textContent='Apro…';
@@ -3181,40 +3327,145 @@ async function kNav(id,solo){
       const b=e.target.closest('[data-kn]');if(!b) return;e.stopPropagation();const x=b.dataset.kn;
       if(x==='su') return kNav(j.su,solo);
       if(x!=='ok') return kNav(j.figli[+x].id,solo);
-      const c={id:j.id,nome:j.nome};K.cart=solo?[c]:K.cart.filter(y=>y.id!==c.id).concat(c);await kSalva(true);
+      const c={id:j.id,nome:j.nome};K.cart=solo?[c]:K.cart.filter(y=>y.id!==c.id).concat(c);await kSalva();
     };
   }catch(e){o.textContent='Non riuscito: '+e.message;}
 }
-async function kSalva(resta){
+async function kSalva(){
   await dPost({a:'scegli',cartelle:K.cart.map(c=>c.id),doc:K.doc==='tutti'?'tutti':'scelti',mostra:[...K.mostra],nasc:[...K.nasc]});
-  if(resta) return openCosa();
-  closeSheets();toast('Salvato');dSync(true);
+  bbLeggi();dSync(true);return openCosa();
 }
-$('#kBody').onchange=e=>{
-  const c=e.target.closest('[data-kf]');if(!c) return;const f=K.files.find(x=>x.id===c.dataset.kf);
-  if(eLibro(f)) c.checked?K.nasc.delete(f.id):K.nasc.add(f.id);
-  else{if(K.doc==='tutti'){K.doc='scelti';K.files.filter(x=>!eLibro(x)).forEach(x=>K.mostra.add(x.id));}c.checked?K.mostra.add(f.id):K.mostra.delete(f.id);}
-  renderCosa();
-};
 $('#kBody').onclick=async e=>{
   const c=e.target.closest('[data-kc]'),b=e.target.closest('[data-ka]');
   try{
-    if(c){K.cart.splice(+c.dataset.kc,1);await kSalva(true);return;}
+    if(c){K.cart.splice(+c.dataset.kc,1);await kSalva();return;}
     if(!b) return;const a=b.dataset.ka;
     if(a==='agg'||a==='cam') return kNav('',a==='cam');
-    if(a==='lsi') K.nasc.clear();
-    if(a==='lno') K.files.filter(eLibro).forEach(f=>K.nasc.add(f.id));
-    if(a==='dno'){K.doc='scelti';K.mostra.clear();}
-    if(a==='salva'){b.disabled=true;await kSalva();return;}
     if(a==='sposta'){
       const l=K.files.filter(f=>!eLibro(f));
       if(!confirm('Sposto '+l.length+' documenti nella cartella "Documenti (da Biblessia)" del tuo Drive. Non cancello niente. Attenzione: se li leggi con ReadEra, potrebbe non trovarli più nella sua cartella. Procedere?')) return;
       b.disabled=true;let n=0;
       for(let i=0;i<l.length;i+=20){b.textContent='Sposto… '+i+' di '+l.length;n+=(await dPost({a:'sposta',ids:l.slice(i,i+20).map(f=>f.id)})).n;}
-      toast(n+' documenti spostati'+(n<l.length?', '+(l.length-n)+' non riusciti':''));return openCosa();
+      toast(n+' documenti spostati'+(n<l.length?', '+(l.length-n)+' non riusciti':''));bbLeggi();return openCosa();
     }
     renderCosa();
   }catch(err){toast('Non riuscito: '+err.message);b&&(b.disabled=false);}
+};
+/* ---------- pagina Biblioteca (solo il proprietario): cosa si vede, con un tocco ---------- */
+const SCRIPT_V=+/const VERSIONE = (\d+)/.exec(SCRIPT_GS)[1];
+const scriptCard=(perche,at)=>`<div class="gcard"><b>C’è uno script più nuovo</b><p>${perche} Copialo, incollalo in <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> al posto del vecchio, salva, poi: Esegui il deployment › Gestisci deployment › matita › Nuova versione. Meglio dal computer.</p><div class="gbt"><button class="btn" ${at}="copia">Copia lo script aggiornato</button></div></div>`;
+const copiaScript=async()=>toast(await copyText(scriptPieno())?'Copiato: contiene la tua chiave, incollalo solo nel tuo script':'Non riesco a copiare');
+let BB={k:'',files:null,camb:new Map(),tipo:'l',filtro:'',carica:false,err:''};
+const bbChiave=()=>'biblessia.cosa.'+D.k;
+function bbPrendi(j){
+  Object.assign(BB,{files:j.files,doc:j.doc,mostra:new Set(j.mostra),nasc:new Set(j.nasc),priv:new Set(j.priv||[]),lett:j.lett||{},per:j.per||{},cart:j.cartelle});
+  for(const [id,v] of BB.camb) if(!BB.files.some(f=>f.id===id&&bbEra(f)!==v)) BB.camb.delete(id);
+}
+const bbEra=f=>BB.priv.has(f.id)?'mio':eLibro(f)?(BB.nasc.has(f.id)?'no':'si'):(BB.doc==='tutti'||BB.mostra.has(f.id)?'si':'no');
+const bbOra=f=>BB.camb.get(f.id)||bbEra(f);
+async function bbLeggi(){
+  if(!D.capo||BB.carica) return;BB.carica=true;BB.err='';const d=D;
+  try{
+    const j=await dCall({a:'cosa'});if(D!==d) return;
+    try{localStorage.setItem(bbChiave(),JSON.stringify(j));}catch(e){}
+    bbPrendi(j);
+  }catch(e){BB.err=e.message;}
+  finally{BB.carica=false;if(D===d&&S.view==='bib') renderBib();}
+}
+/* mostra o nasconde la pagina; vero se è lei quella aperta */
+let bbAperta=false;
+function bibVista(si){
+  const capo=!!(D.capo&&dConfigured());
+  $('#tabs').classList.toggle('hidden',!capo||!['all','bib'].includes(S.view||'all'));
+  document.querySelectorAll('#tabs button').forEach(b=>{const on=b.dataset.tab===(si?'bib':'all');b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  $('#main').classList.toggle('bv',si);$('#bibPag').classList.toggle('hidden',!si);
+  if(!si){if(bbAperta&&BB.camb.size) toast('Biblioteca: hai cambi non ancora salvati');bbAperta=false;$('#bbBarra').classList.add('hidden');return false;}
+  if(BB.k!==D.k){
+    BB={k:D.k,files:null,camb:new Map(),tipo:'l',filtro:'',carica:false,err:''};$('#bbCerca').value='';
+    try{const j=JSON.parse(localStorage.getItem(bbChiave())||'null');if(j) bbPrendi(j);}catch(e){}
+  }
+  if(!bbAperta){bbAperta=true;renderBib();bbLeggi();}
+  return true;
+}
+const bbSu=()=>{   // i file da far vedere adesso, con ricerca e filtro
+  const q=normT($('#bbCerca').value),t=BB.files.filter(f=>eLibro(f)===(BB.tipo==='l'));
+  return t.filter(f=>(!BB.filtro||(BB.filtro==='leg'?BB.lett[f.id]:bbOra(f)===BB.filtro))&&(!q||normT(remT(f)+' '+(remA(f)||'')+' '+f.name).includes(q)));
+};
+function renderBib(){
+  if(!BB.files){$('#bbChips').innerHTML=$('#bbCart').innerHTML='';$('#bbLista').innerHTML=BB.err?`<div class="gcard"><b>Non riesco a leggere la biblioteca</b><p>${esc(BB.err)}</p><div class="gbt"><button class="btn2" data-bb="rileggi">Riprova</button></div></div>`:'<p class="muted"><span class="spin"></span> Leggo le cartelle del tuo Drive…</p>';bbBar();return;}
+  const li=BB.files.filter(eLibro),dc=BB.files.filter(f=>!eLibro(f)),t=BB.tipo==='l'?li:dc,n=k=>t.filter(f=>k==='leg'?BB.lett[f.id]:bbOra(f)===k).length;
+  const ch=(a,v,l,on)=>`<button data-${a}="${v}" class="${on?'on':''}" aria-pressed="${on}">${l}</button>`;
+  $('#bbChips').innerHTML=ch('bt','l','Libri '+li.length,BB.tipo==='l')+ch('bt','d','Documenti '+dc.length,BB.tipo==='d')+'<i></i>'+[['','Tutti'],['si','Si vedono '+n('si')],['no','Nascosti '+n('no')],['mio','Solo miei '+n('mio')]].concat(n('leg')?[['leg','In lettura '+n('leg')]]:[]).map(([k,l])=>ch('bf',k,l,BB.filtro===k)).join('');
+  $('#bbCart').innerHTML=(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi sta leggendo un libro che togli. Il resto della pagina funziona già.','data-bb'):'')+`<div class="gbt"><button class="btn2" data-bb="cart">Cartelle di Drive: ${esc(BB.cart.map(c=>c.nome).join(', '))}</button></div>`;
+  const gr=new Map();for(const f of bbSu()){const k=f.d||'';if(!gr.has(k)) gr.set(k,[]);gr.get(k).push(f);}
+  BB.gr=[...gr.keys()].sort((a,b)=>a.localeCompare(b,'it',{sensitivity:'base',numeric:true}));
+  $('#bbLista').innerHTML=BB.gr.map((k,i)=>{
+    const l=gr.get(k).sort((a,b)=>remT(a).localeCompare(remT(b),'it',{sensitivity:'base',numeric:true}));
+    return `<div class="bbg"><b>${esc(k)}</b><div><button class="btn2" data-bg="si" data-i="${i}">Tutti sì</button><button class="btn2" data-bg="no" data-i="${i}">Tutti no</button></div></div>`+l.map(bbRiga).join('');
+  }).join('')||'<p class="muted">Niente qui con questa scelta.</p>';
+  bbBar();
+}
+function bbRiga(f){
+  const v=bbOra(f),n=BB.lett[f.id]||0,per=v!=='si'&&BB.per[f.id],t=eLibro(f)?remT(f):f.name;
+  return `<div class="bbr${BB.camb.has(f.id)?' camb':''}" data-bid="${esc(f.id)}">${eLibro(f)?`<img loading="lazy" alt="" src="${remCover(dTitle(f.name),remT(f),remA(f))}">`:`<span class="doc">${esc((fmtOf(f.name)||'').toUpperCase())}</span>`}<div class="bbt">${esc(t)}<small>${v==='mio'?'Lo vedi solo tu':v==='no'?'Nascosto':esc(eLibro(f)&&remA(f)||'Si vede')}</small>${n?`<small class="leg">${n===1?'Una persona lo sta leggendo':n+' persone lo stanno leggendo'}</small>`:''}${per?`<small>Lasciato a ${esc(per.join(', '))}</small>`:''}</div><button class="bbl${v==='mio'?' on':''}" data-bl aria-pressed="${v==='mio'}" aria-label="Solo mio: ${esc(t)}"><svg viewBox="0 0 24 24"><path d="${IC.lock}"/></svg></button><button class="sw" role="switch" aria-checked="${v==='si'}" aria-label="Si vede: ${esc(t)}"></button></div>`;
+}
+function bbBar(){
+  const n=BB.camb.size,b=$('#bbBarra');b.classList.toggle('hidden',!n||S.view!=='bib');if(!n) return;
+  const av=[...BB.camb].filter(([id,v])=>{const f=BB.files.find(x=>x.id===id);return v!=='si'&&f&&bbEra(f)==='si'&&BB.lett[id];}).length;
+  b.querySelector('span').textContent=(n===1?'1 cambio':n+' cambi')+(av?D.v>=11?'. Chi sta leggendo riceve un avviso':'':'');
+}
+function bbMetti(f,v){if(bbEra(f)===v) BB.camb.delete(f.id);else BB.camb.set(f.id,v);}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b) return;S.view=b.dataset.tab;saveS();renderLib();$('#main').scrollTop=0;};
+$('#bbCerca').oninput=()=>{if(BB.files) renderBib();};
+$('#bibPag').onclick=e=>{
+  const c=e.target.closest('[data-bt],[data-bf]'),g=e.target.closest('[data-bg]'),x=e.target.closest('[data-bb]'),q=e.target.closest('[data-bid]');
+  if(c){if(c.dataset.bt){BB.tipo=c.dataset.bt;BB.filtro='';}else BB.filtro=c.dataset.bf;renderBib();return;}
+  if(x){const a=x.dataset.bb;if(a==='copia') copiaScript();else if(a==='cart') openCosa();else{renderBib();$('#bbLista').textContent='Riprovo…';bbLeggi();}return;}
+  if(g){const k=BB.gr[+g.dataset.i];bbSu().filter(f=>(f.d||'')===k&&bbOra(f)!=='mio').forEach(f=>bbMetti(f,g.dataset.bg));renderBib();return;}   // i libri «solo miei» non si toccano in blocco
+  if(!q) return;
+  const f=BB.files.find(y=>y.id===q.dataset.bid);if(!f) return;const v=bbOra(f),lk=!!e.target.closest('[data-bl]');
+  bbMetti(f,lk?(v==='mio'?'no':'mio'):(v==='si'?'no':'si'));
+  if(BB.filtro&&BB.filtro!=='leg'){const y=$('#main').scrollTop;renderBib();$('#main').scrollTop=y;return;}
+  q.outerHTML=bbRiga(f);bbBar();const n=document.querySelector('[data-bid="'+CSS.escape(f.id)+'"] '+(lk?'.bbl':'.sw'));if(n) n.focus({preventScroll:true});
+};
+$('#bbNo').onclick=()=>{BB.camb.clear();renderBib();};
+$('#bbSi').onclick=async()=>{
+  const b=$('#bbSi');b.disabled=true;b.textContent='Salvo…';
+  try{
+    let j;
+    if(D.v>=11) j=await dPost({a:'metti',cambi:Object.fromEntries(BB.camb)});
+    else{
+      const c=BB.camb;let doc=BB.doc,mo=new Set(BB.mostra),na=new Set(BB.nasc),pr=new Set(BB.priv);
+      for(const [id,v] of c){
+        const f=BB.files.find(y=>y.id===id);if(!f) continue;const d=!eLibro(f);
+        if(d&&v==='no'&&doc==='tutti'){doc='scelti';mo=new Set(BB.files.filter(y=>!eLibro(y)).map(y=>y.id));}
+        mo.delete(id);na.delete(id);pr.delete(id);if(v==='mio') pr.add(id);else if(v==='si'){if(d) mo.add(id);}else if(!d) na.add(id);
+      }
+      j=await dPost({a:'scegli',cartelle:BB.cart.map(y=>y.id),doc:doc==='tutti'?'tutti':'scelti',mostra:[...mo],nasc:[...na],priv:[...pr]});
+    }
+    BB.files.forEach(f=>{const v=BB.camb.get(f.id);if(!v) return;const d=!eLibro(f);if(d&&v==='no'&&BB.doc==='tutti'){BB.doc='scelti';BB.mostra=new Set(BB.files.filter(y=>!eLibro(y)).map(y=>y.id));}BB.mostra.delete(f.id);BB.nasc.delete(f.id);BB.priv.delete(f.id);if(v==='mio') BB.priv.add(f.id);else if(v==='si'){if(d) BB.mostra.add(f.id);}else if(!d) BB.nasc.add(f.id);});
+    BB.camb.clear();renderBib();
+    toast('Salvato'+(j.avvisati?': '+(j.avvisati===1?'avviso mandato a una persona':'avviso mandato a '+j.avvisati+' persone'):''));
+    dSync(true);bbLeggi();
+  }catch(e){toast('Non riuscito: '+e.message);}
+  b.disabled=false;b.textContent='Salva';
+};
+/* chi legge: il bibliotecario ha tolto un libro che stavo leggendo */
+const toVisti=new Set();
+function avvisiTolti(){
+  if(cur||!$('#back').classList.contains('hidden')||!$('#who').classList.contains('hidden')||D.capo) return;
+  const l=(D.avvisi||[]).filter(x=>x.st!=='chiesto'&&!toVisti.has(x.id+x.st));if(!l.length) return;
+  const ti=x=>'<b>«'+esc(remT({name:x.n,size:x.z}))+'»</b>',sul=x=>books.some(b=>b.key===x.n+'|'+x.z);
+  $('#toB').innerHTML='<h2>'+(l.some(x=>x.st==='tolto')?'Un libro che stavi leggendo':'Risposta del bibliotecario')+'</h2>'+l.map(x=>`<div class="gcard" data-to="${esc(x.id)}">${x.st==='tolto'?`<p style="font-size:16px">Il bibliotecario ha tolto ${ti(x)} da ${esc(D.nome)}.</p><p class="muted">${sul(x)?'Sul tuo telefono ce l’hai ancora. ':''}Se vuoi continuare, puoi chiedergli di lasciarlo solo a te.</p><div class="gbt"><button class="btn" data-t="chiedi">Chiedi di lasciarlo a me</button><button class="btn2" data-t="ok">Va bene così</button></div>`:`<p style="font-size:16px">${x.st==='si'?ti(x)+' resta a te: puoi continuare a leggerlo.':'Il bibliotecario non può lasciarti '+ti(x)+'.'}</p><div class="gbt"><button class="btn" data-t="ok">Ho capito</button></div>`}</div>`).join('');
+  l.forEach(x=>toVisti.add(x.id+x.st));openSheet('#sheetTolti');
+}
+$('#toB').onclick=async e=>{
+  const b=e.target.closest('[data-t]');if(!b) return;const c=b.closest('[data-to]'),id=c.dataset.to;b.disabled=true;
+  try{
+    if(b.dataset.t==='chiedi'){await dPost({a:'tienimelo',id});D.avvisi.forEach(x=>{if(x.id===id) x.st='chiesto';});toast('Richiesta mandata: la risposta arriva qui');}
+    else{await dPost({a:'avvisovisto',id});D.avvisi=D.avvisi.filter(x=>x.id!==id);}
+    saveD();c.remove();if(!document.querySelector('#toB [data-to]')) closeSheets();
+  }catch(x){toast('Non riuscito: '+x.message);b.disabled=false;}
 };
 /* ---------- libri che arrivano da altre app ---------- */
 async function arrivi(){
@@ -3470,7 +3721,7 @@ $('#main').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touche
 $('#main').addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
   if(Math.abs(dx)<80||Math.abs(dx)<2.2*Math.abs(dy)) return;
-  const i=giro.indexOf(S.view||'all'),n=giro[(i<0?1:i)+(dx<0?1:-1)];
+  const g2=D.capo?['reading','bib'].concat(giro.slice(1)):giro,i=g2.indexOf(S.view||'all'),n=g2[(i<0?g2.indexOf('all'):i)+(dx<0?1:-1)];
   if(n){S.view=n;saveS();renderLib();$('#main').scrollTop=0;}
 },{passive:true});}
 $('#btnBack').onclick=()=>{if(history.state&&history.state.r) history.back(); else closeReader();};
