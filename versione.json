@@ -1,13 +1,13 @@
 {
- "mk": 49,
+ "mk": 50,
  "novita": [
+  "Per il creatore: la voce Statistiche, con i libri più letti e il tempo passato in Biblessia",
+  "Il creatore della biblioteca vede quanto tempo passi in Biblessia, ma nelle statistiche non vede quali libri leggi",
   "Non trovi un libro? Tocca + e poi «Chiedi un libro»",
   "Tocca il numerino di una nota per leggerla; la voce non lo legge più",
   "Se leggi solo tu, non ti chiede più chi legge. Per aggiungere qualcuno: menu, Cambia o aggiungi lettore",
   "Le pagine sono in basso, con le icone: tocca o scorri col dito",
   "Vuoi una biblioteca tua? Ora puoi chiederla al creatore, senza script",
-  "Colori nuovi: Seppia, Oliva, Bordeaux, Noce, Verde lampada e Natale. Dal menu, tocca Colore",
-  "Pagina Biblioteca per il creatore: scorri verso destra e scegli con un tocco cosa si vede",
-  "Se viene tolto un libro che stai leggendo ricevi un avviso e puoi chiedere di tenerlo"
+  "Colori nuovi: Seppia, Oliva, Bordeaux, Noce, Verde lampada e Natale. Dal menu, tocca Colore"
  ]
 }
