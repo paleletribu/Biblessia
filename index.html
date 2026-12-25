@@ -162,7 +162,7 @@ body:not(.eink) #btnAgg.gira svg{animation:giraA 1s linear infinite}@keyframes g
 #bbBarra{flex:none;position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--card);border-top:1px solid var(--bd);box-shadow:0 -3px 12px rgba(0,0,0,.12);font-size:14px}#bbBarra div{display:flex;gap:8px;flex:none}#bbBarra.hidden{display:none}
 #nOsp input,#nOsp textarea{width:100%;box-sizing:border-box;margin-top:8px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:11px 12px;font:16px/1.4 system-ui}
 #attBar{display:block;width:100%;border:2px solid var(--acc);border-radius:14px;background:var(--card);color:var(--fg);text-align:left;font:600 15px/1.35 system-ui;padding:12px 14px;margin-bottom:12px;flex:none}
-.lrow.canr{display:flex;align-items:center;justify-content:space-between;gap:12px}.canr .sw{pointer-events:none}#gMail{width:100%;box-sizing:border-box;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:0 12px;font:16px system-ui}
+.lrow.canr{display:flex;align-items:center;justify-content:space-between;gap:12px}.canr .sw{pointer-events:none}#ivNum{width:100%;box-sizing:border-box;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:0 12px;font:16px system-ui}#gMail{width:100%;box-sizing:border-box;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--card);color:var(--fg);padding:0 12px;font:16px system-ui}
 details.pers{padding:0}details.pers>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;font-size:16px;font-weight:600;cursor:pointer;list-style:none;overflow-wrap:anywhere}details.pers>summary::-webkit-details-marker{display:none}details.pers>summary:after{content:'';flex:none;width:9px;height:9px;margin:-4px 4px 0 0;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg)}details.pers[open]>summary:after{margin-top:4px;transform:rotate(225deg)}details.pers>div{padding:0 14px 13px}
 .stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.stt .gcard{margin:0}.stt b{display:block;font-size:20px;line-height:1.25}.stt span{font-size:13px;color:var(--mut)}
 .stper{display:flex;gap:8px;margin:8px 0}.stper button{flex:1;padding-left:6px;padding-right:6px}.stper button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
@@ -300,7 +300,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 52</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 53</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -393,6 +393,8 @@ body.eink .seg button.on{outline:3px solid #000}
   <h2>Invita a leggere</h2>
   <p id="ivTit" style="margin:0 0 6px;font-weight:600"></p>
   <button class="lrow" id="ivUno"><b>Una persona, entra subito</b><small>Il collegamento funziona una volta sola e scade dopo 7 giorni: non va bene per gruppi e broadcast, dove entra solo il primo. Entra come lettore in tutta la biblioteca.</small></button>
+  <button class="lrow" id="ivPiu" aria-expanded="false"><b>Più persone, entrano subito</b><small>Per gruppi e broadcast: scegli tu quando si chiude. Entra anche chi riceve il collegamento da altri.</small></button>
+  <div id="ivPan" class="gcard hidden"></div>
   <button class="lrow" id="ivTutti"><b>Più persone, con il tuo permesso</b><small>Per gruppi e broadcast: chi lo apre chiede di entrare e il bibliotecario decide.</small></button>
 </div>
 <div id="sheetManda" class="sheet hidden">
@@ -1316,7 +1318,7 @@ $('#dList').addEventListener('click',e=>{
   if(b.dataset.x==='chiedi'){openDes();return;}
   if(b.dataset.x==='stat'){openStat();return;}
   if(b.dataset.x==='consiglia'){manda(augurio()+'Ti consiglio Biblessia: libri da leggere e da ascoltare, gratis.\n'+SITO+(S.theme==='natale'?'?natale':''));return;}
-  if(b.dataset.x==='invbib'){ivT={bib:true};$('#ivTit').textContent='Biblioteca '+D.nome;openSheet('#sheetInv');return;}
+  if(b.dataset.x==='invbib'){ivT={bib:true};$('#ivTit').textContent='Biblioteca '+D.nome;ivChiudi();openSheet('#sheetInv');return;}
   if(b.dataset.x==='colore'){applyS();colNota();openSheet('#sheetCol');return;}
   if(b.dataset.x==='avvio'){openSheet('#sheetAvvio');return;}
   if(b.dataset.x==='aiuto'){tour(TOUR_L,null);return;}
@@ -1986,7 +1988,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 14;
+const VERSIONE = 15;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -2652,7 +2654,7 @@ function raccogli(cartella, files, visti, dove) {
   while (ds.hasNext()) raccogli(ds.next(), files, visti, qui);
 }
 
-// ---------- inviti: un collegamento che fa entrare una persona sola, entro 7 giorni ----------
+// ---------- inviti: fanno entrare una persona sola entro 7 giorni, oppure un certo numero di persone, oppure tutti per un certo tempo ----------
 function invita(p, bib, io) {
   const f = p.id ? libro(p.id, bib, io) : null, c = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40), ora = Date.now();
   return conBlocco(function () {
@@ -2660,13 +2662,17 @@ function invita(p, bib, io) {
     let vivi = 0;
     for (const k in vecchi) if (vecchi[k].f < ora) P.deleteProperty('i:' + bib.id + ':' + k); else vivi++;
     if (vivi >= 60) return { error: 'ci sono già troppi inviti aperti: aspetta che scadano' };
-    scrivi('i:' + bib.id + ':' + impronta(c), { da: nomeLettore(p.da), k: f ? f.getName() + '|' + f.getSize() : '', f: ora + 6048e5 });
+    const i = { da: nomeLettore(p.da), k: f ? f.getName() + '|' + f.getSize() : '', f: ora + 6048e5 };
+    const quante = Math.floor(Number(p.quante) || 0), ore = Math.floor(Number(p.ore) || 0);
+    if (quante > 0) { i.m = Math.min(quante, 500); i.f = ora + 30 * 864e5; }       // si chiude dopo tante persone (o dopo 30 giorni)
+    else if (ore > 0) { i.m = 0; i.f = ora + Math.min(ore, 90 * 24) * 36e5; }      // aperto a tutti fino alla scadenza
+    scrivi('i:' + bib.id + ':' + impronta(c), i);
     return { ok: true, c: c };
   });
 }
 function inviti(bib) {
   const i = conPrefisso('i:' + bib.id + ':'), r = [];
-  for (const k in i) if (i[k].f > Date.now()) r.push({ k: k, da: i[k].da, b: String(i[k].k || '').split('|')[0], f: i[k].f });
+  for (const k in i) if (i[k].f > Date.now()) r.push({ k: k, da: i[k].da, b: String(i[k].k || '').split('|')[0], f: i[k].f, m: i[k].m === undefined ? 1 : i[k].m, u: i[k].u || 0 });
   return r;
 }
 /* per ogni lettore: ultima lettura e quanti libri ha finito o sta leggendo. I titoli non si dicono. */
@@ -2696,7 +2702,8 @@ function accetta(p, bib) {
     for (const x in us) if (us[x].uid === uid) return { error: 'in questa biblioteca c\'è già qualcuno con questo nome: aggiungi il cognome' };
     for (const x in prog) if (x.indexOf(uid + '||') === 0) return { error: 'questo nome è già stato usato qui: aggiungi il cognome' };
     scrivi(ku, { uid: uid, n: n, r: 'lettore', ts: Date.now() });
-    P.deleteProperty(ki);
+    i.u = (i.u || 0) + 1;
+    if (i.m === 0 || i.u < (i.m || 1)) scrivi(ki, i); else P.deleteProperty(ki);
     return { ok: true, l: bib.id, nome: bib.nome, desc: bib.desc, ruolo: 'lettore', uid: uid, n: n, k: i.k };
   });
   if (r.ok) avvisa(bib, n + ' è entrato in ' + bib.nome + ' con un invito.');
@@ -3251,14 +3258,14 @@ async function openAdm(){
 }
 function renderAdm(){
   const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length+(g.chieste||[]).length;saveD();titoloBib();
-  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove e per scegliere dove ricevere gli avvisi.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove, per gli inviti a più persone e per scegliere dove ricevere gli avvisi.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
   if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
   if((g.desideri||[]).length) h+='<h3>Libri richiesti</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
   if(g.nuove.length) h+='<h3>Biblioteche nuove da mettere nell’elenco</h3>'+g.nuove.map((r,i)=>`<div class="gcard"><b>${esc(r.nome)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}<div class="gbt"><button class="btn" data-g="bsi" data-i="${i}">Approva</button><button class="btn2" data-g="bno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   const quando=t=>t?new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'}):'';
   h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.map((r,i)=>`<details class="gcard pers" data-pk="${esc(r.k)}"${apertiP.has(r.k)?' open':''}><summary>${esc(r.n)}</summary><div>${premiH(r.pr)}<p class="muted">${[r.r+(r.io?' (sei tu)':''),r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${r.io?'':`<div class="gbt">${g.capo&&D.v>=10?`<button class="btn" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div></details>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
-  if((g.inviti||[]).length) h+='<h3>Inviti non ancora usati</h3>'+g.inviti.map((x,i)=>`<div class="gcard row"><span>${x.b?'«'+esc(remT({name:x.b,size:0}))+'»':'Invito alla biblioteca'}<small class="muted"> scade il ${quando(x.f)}</small></span>${g.capo?`<button class="btn2" data-g="vinv" data-i="${i}">Annulla</button>`:''}</div>`).join('');
+  if((g.inviti||[]).length) h+='<h3>Inviti aperti</h3>'+g.inviti.map((x,i)=>`<div class="gcard row"><span>${x.b?'«'+esc(remT({name:x.b,size:0}))+'»':'Invito alla biblioteca'}<small class="muted" style="display:block">${x.m===undefined||x.m===1?'Per una persona':x.m===0?'Per tutti · '+(x.u===1?'entrata 1 persona':'entrate '+x.u+' persone'):'Entrate '+x.u+' persone su '+x.m} · scade ${new Date(x.f).toLocaleString('it',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</small></span>${g.capo?`<button class="btn2" data-g="vinv" data-i="${i}">Annulla</button>`:''}</div>`).join('');
   const can=g.can;
   if(can){
     const riga=(k,t,sotto,on)=>`<button class="lrow canr" data-g="can" data-x="${k}" role="switch" aria-checked="${on}"><span><b>${t}</b><small>${sotto}</small></span><i class="sw" aria-checked="${on}"></i></button>`;
@@ -3562,16 +3569,39 @@ $('#cmInv').onclick=()=>{
   ivT=tgt;if(!ivT||!ivT.f) return;closeSheets();
   if(!canEdit()){invia(false);return;}
   $('#ivTit').textContent=ivT.b?ivT.b.title:remT(ivT.f);
-  openSheet('#sheetInv');
+  ivChiudi();openSheet('#sheetInv');
 };
+/* invito per più persone: si chiude dopo tante persone, giorni oppure ore */
+const IVT={pers:{t:'Persone',v:[5,10,30,50],max:500},giorni:{t:'Giorni',v:[1,3,7,30],max:90},ore:{t:'Ore',v:[1,3,12,24],max:72}};
+let ivM='pers',ivN=10;
+const ivChiudi=()=>{$('#ivPan').classList.add('hidden');$('#ivPiu').setAttribute('aria-expanded','false');};
+const ivFrase=()=>!ivN?'Scrivi un numero.':ivM==='pers'?(ivN===1?'Entra una persona, poi si chiude.':'Entrano le prime '+ivN+' persone, poi si chiude.')+' Resta aperto al massimo 30 giorni.':'Entra chiunque abbia il collegamento, fino a '+new Date(Date.now()+ivN*(ivM==='ore'?36e5:864e5)).toLocaleString('it',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
+function ivDis(){
+  const o=IVT[ivM];
+  $('#ivPan').innerHTML='<p style="margin-top:0"><b>Si chiude dopo un numero di:</b></p><div class="stper">'+Object.keys(IVT).map(k=>`<button class="btn2${k===ivM?' on':''}" data-im="${k}" aria-pressed="${k===ivM}">${IVT[k].t}</button>`).join('')+'</div><div class="stper">'+o.v.map(n=>`<button class="btn2${n===ivN?' on':''}" data-in="${n}" aria-pressed="${n===ivN}">${n}</button>`).join('')+`</div><input id="ivNum" type="number" inputmode="numeric" min="1" max="${o.max}" placeholder="Un altro numero" aria-label="Un altro numero" value="${o.v.includes(ivN)||!ivN?'':ivN}"><p id="ivFr">${ivFrase()}</p><div class="gbt"><button class="btn" data-ivai="1">Prepara l’invito</button></div>`;
+}
+$('#ivPiu').onclick=async()=>{
+  if(!$('#ivPan').classList.contains('hidden')){ivChiudi();return;}
+  $('#ivPan').classList.remove('hidden');$('#ivPiu').setAttribute('aria-expanded','true');
+  if(D.v<15){$('#ivPan').textContent='Controllo lo script…';try{const j=await dCall({a:'info'});if(j.v){D.v=j.v;saveD();}}catch(e){}}
+  if(D.v<15) $('#ivPan').innerHTML=D.capo?scriptCard('Serve per far entrare subito più persone con un solo collegamento.','data-iv'):'<p>Il proprietario della biblioteca deve prima aggiornare lo script.</p>';else ivDis();
+};
+$('#ivPan').onclick=e=>{
+  const b=e.target.closest('button');if(!b) return;
+  if(b.dataset.iv==='copia'){copiaScript();return;}
+  if(b.dataset.im){ivM=b.dataset.im;ivN=IVT[ivM].v[1];ivDis();}
+  else if(b.dataset.in){ivN=+b.dataset.in;ivDis();}
+  else if(b.dataset.ivai){if(!ivN){toast('Scrivi un numero');return;}invia(true,ivM==='pers'?{quante:ivN}:{ore:ivM==='ore'?ivN:ivN*24});}
+};
+$('#ivPan').oninput=e=>{if(e.target.id!=='ivNum') return;ivN=Math.max(0,Math.min(IVT[ivM].max,Math.floor(+e.target.value)||0));document.querySelectorAll('#ivPan [data-in]').forEach(x=>{const s=+x.dataset.in===ivN;x.classList.toggle('on',s);x.setAttribute('aria-pressed',s);});$('#ivFr').textContent=ivFrase()+(+e.target.value>IVT[ivM].max?' Il massimo è '+IVT[ivM].max+'.':'');};
 $('#ivUno').onclick=()=>invia(true);$('#ivTutti').onclick=()=>invia(false);
-async function invia(subito){
+async function invia(subito,quanto){
   const t=ivT,ti=t.bib?'':t.b?t.b.title:remT(t.f),io=(U&&U.name)||D.n||'';
   try{
     let o={u:D.url===ELENCO_URL?'':D.url,l:D.l||'',b:D.nome,k:t.bib?'':dKey(t.f),t:ti.slice(0,80),da:io};
     if(subito){
       if(D.v<9) throw new Error('prima aggiorna lo script della biblioteca (Biblioteche › Gestisci)');
-      toast('Preparo l’invito…');o.c=(await dPost({a:'invita',id:t.bib?'':t.f.id,da:io})).c;o={u:o.u,l:o.l,c:o.c,t:o.t};
+      toast('Preparo l’invito…');o.c=(await dPost({a:'invita',id:t.bib?'':t.f.id,da:io,...quanto})).c;o={u:o.u,l:o.l,c:o.c,t:o.t};
     }
     closeSheets();
     if(S.theme==='natale') o.f='natale';
@@ -3597,7 +3627,7 @@ async function apriInvito(txt){
     }
     inv=o;let da=o.da,bib=o.b;
     if(o.c){const j=await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''});bib=o.b=j.nome;if(j.ok) da=j.da||da;else{o.c='';o.usato=1;}}   // già usato: si può comunque chiedere di entrare
-    $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':(o.usato?' Questo invito è già stato usato, ma puoi chiedere di entrare: scrivi il tuo nome e tocca il pulsante.':'')+' Il bibliotecario riceverà la tua richiesta'+(o.k?': quando ti accetta, il libro si apre.':'.'));
+    $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':(o.usato?' Questo invito è già stato usato o è scaduto, ma puoi chiedere di entrare: scrivi il tuo nome e tocca il pulsante.':'')+' Il bibliotecario riceverà la tua richiesta'+(o.k?': quando ti accetta, il libro si apre.':'.'));
     $('#iiSi').textContent=o.c?'Entra e leggi':'Chiedi di entrare';
     if(U) $('#iiNome').value=U.name;
     openSheet('#sheetInvito');return true;

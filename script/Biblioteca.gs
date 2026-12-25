@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 14;
+const VERSIONE = 15;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -674,7 +674,7 @@ function raccogli(cartella, files, visti, dove) {
   while (ds.hasNext()) raccogli(ds.next(), files, visti, qui);
 }
 
-// ---------- inviti: un collegamento che fa entrare una persona sola, entro 7 giorni ----------
+// ---------- inviti: fanno entrare una persona sola entro 7 giorni, oppure un certo numero di persone, oppure tutti per un certo tempo ----------
 function invita(p, bib, io) {
   const f = p.id ? libro(p.id, bib, io) : null, c = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40), ora = Date.now();
   return conBlocco(function () {
@@ -682,13 +682,17 @@ function invita(p, bib, io) {
     let vivi = 0;
     for (const k in vecchi) if (vecchi[k].f < ora) P.deleteProperty('i:' + bib.id + ':' + k); else vivi++;
     if (vivi >= 60) return { error: 'ci sono già troppi inviti aperti: aspetta che scadano' };
-    scrivi('i:' + bib.id + ':' + impronta(c), { da: nomeLettore(p.da), k: f ? f.getName() + '|' + f.getSize() : '', f: ora + 6048e5 });
+    const i = { da: nomeLettore(p.da), k: f ? f.getName() + '|' + f.getSize() : '', f: ora + 6048e5 };
+    const quante = Math.floor(Number(p.quante) || 0), ore = Math.floor(Number(p.ore) || 0);
+    if (quante > 0) { i.m = Math.min(quante, 500); i.f = ora + 30 * 864e5; }       // si chiude dopo tante persone (o dopo 30 giorni)
+    else if (ore > 0) { i.m = 0; i.f = ora + Math.min(ore, 90 * 24) * 36e5; }      // aperto a tutti fino alla scadenza
+    scrivi('i:' + bib.id + ':' + impronta(c), i);
     return { ok: true, c: c };
   });
 }
 function inviti(bib) {
   const i = conPrefisso('i:' + bib.id + ':'), r = [];
-  for (const k in i) if (i[k].f > Date.now()) r.push({ k: k, da: i[k].da, b: String(i[k].k || '').split('|')[0], f: i[k].f });
+  for (const k in i) if (i[k].f > Date.now()) r.push({ k: k, da: i[k].da, b: String(i[k].k || '').split('|')[0], f: i[k].f, m: i[k].m === undefined ? 1 : i[k].m, u: i[k].u || 0 });
   return r;
 }
 /* per ogni lettore: ultima lettura e quanti libri ha finito o sta leggendo. I titoli non si dicono. */
@@ -718,7 +722,8 @@ function accetta(p, bib) {
     for (const x in us) if (us[x].uid === uid) return { error: 'in questa biblioteca c\'è già qualcuno con questo nome: aggiungi il cognome' };
     for (const x in prog) if (x.indexOf(uid + '||') === 0) return { error: 'questo nome è già stato usato qui: aggiungi il cognome' };
     scrivi(ku, { uid: uid, n: n, r: 'lettore', ts: Date.now() });
-    P.deleteProperty(ki);
+    i.u = (i.u || 0) + 1;
+    if (i.m === 0 || i.u < (i.m || 1)) scrivi(ki, i); else P.deleteProperty(ki);
     return { ok: true, l: bib.id, nome: bib.nome, desc: bib.desc, ruolo: 'lettore', uid: uid, n: n, k: i.k };
   });
   if (r.ok) avvisa(bib, n + ' è entrato in ' + bib.nome + ' con un invito.');
