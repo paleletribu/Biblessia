@@ -1,0 +1,6 @@
+// guarda gli indici di tanti EPUB: node prove/indici.js cartella [tutti]
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+(async()=>{const b=await chromium.launch(),p=await(await b.newContext({serviceWorkers:'block'})).newPage();const D=process.argv[2];await p.route('**/lib/*',r=>r.fulfill({body:fs.readFileSync(path.join(D,decodeURIComponent(r.request().url().split('/lib/')[1])))}));await p.goto('http://localhost:8790/');await p.waitForTimeout(800);
+for(const f of fs.readdirSync(D).filter(x=>/epub$/.test(x))){const r=await p.evaluate(async f=>{try{const ep=await parseEpub(await(await fetch('/lib/'+encodeURIComponent(f))).arrayBuffer());let pov=indicePovero(ep.toc,ep.spine.length);const t=performance.now(),x=await rifaiIndice(ep.zip,ep.spine);if(indiceTagliato(ep.toc)&&x.l.length>=60) pov=true;return {n:ep.toc.length,sp:ep.spine.length,pov,da:x.da,k:x.l.length,ms:Math.round(performance.now()-t),l:x.l.map(e=>'  '.repeat(e.depth)+e.label)};}catch(e){return {err:e.message};}},f);
+console.log((r.pov?'!! ':'   ')+f.slice(0,44)+' | file:',r.sp,'indice:',r.n,'| rifatto:',r.k,r.da,r.ms+'ms',r.err||'');if(r.pov) console.log(r.l.filter((_,i,a)=>i<9||i>a.length-6).map(x=>'        '+x).join('\n'));}
+await b.close();})();

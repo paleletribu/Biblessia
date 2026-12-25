@@ -167,7 +167,14 @@ details.pers{padding:0}details.pers>summary{display:flex;align-items:center;just
 .stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.stt .gcard{margin:0}.stt b{display:block;font-size:20px;line-height:1.25}.stt span{font-size:13px;color:var(--mut)}
 .stper{display:flex;gap:8px;margin:8px 0}.stper button{flex:1;padding-left:6px;padding-right:6px}.stper button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
 .str{margin:14px 0}.str b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.str small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.str i{display:block;height:8px;margin-top:6px;border-radius:4px;background:var(--bd);overflow:hidden}.str i u{display:block;height:100%;border-radius:4px;background:var(--acc)}
+.chiv{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;margin:4px 0 3px;padding:2px 9px 2px 6px;border-radius:11px;border:1px solid var(--bd);font:600 12.5px/1.45 system-ui;color:var(--fg)}.chiv svg{width:16px;height:16px;fill:currentColor;flex:none}.chiv.mio{background:var(--acc);border-color:var(--acc);color:var(--accfg)}.chiv.tel{border-style:dashed;color:var(--mut)}
 sup.nt{color:var(--acc);font-weight:700;font-family:system-ui;font-size:.72em;padding:.7em .5em .5em;margin:-.7em -.25em -.5em -.1em;cursor:pointer}#ntT p{font:calc(var(--fs)*.95)/1.55 var(--font);margin:0 0 .6em}
+.card .cover{position:relative}.dlb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.62);color:#fff;font:700 15px system-ui;z-index:2}.card.scar .cvb{display:none}
+.dll{position:relative;width:44px;height:30px;perspective:120px}.dll:before,.dll:after{content:'';position:absolute;top:0;width:21px;height:30px;background:rgba(255,255,255,.28);border:2px solid #fff;box-sizing:border-box}.dll:before{left:0;border-radius:4px 0 0 4px;border-right-width:1px}.dll:after{right:0;border-radius:0 4px 4px 0;border-left-width:1px}
+.dll i{position:absolute;z-index:1;top:3px;left:22px;width:18px;height:24px;background:#fff;border-radius:0 3px 3px 0;transform-origin:left center;animation:sfoglia 1.8s ease-in-out infinite;opacity:0}.dll i:nth-child(2){animation-delay:.6s}.dll i:nth-child(3){animation-delay:1.2s}
+@keyframes sfoglia{0%{transform:rotateY(0);opacity:0}12%{opacity:.95}70%{transform:rotateY(-178deg);opacity:.95}85%,100%{transform:rotateY(-180deg);opacity:0}}
+.dlb u{display:block;width:70%;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}.dlb s{display:block;height:100%;border-radius:3px;background:#fff;transition:width .3s}.dlb.att s{animation:vaevieni 1.3s ease-in-out infinite alternate}@keyframes vaevieni{from{transform:translateX(0)}to{transform:translateX(186%)}}
+body.eink .dlb{background:#fff;color:#000;border:2px solid #000}body.eink .dll{display:none}body.eink .dlb u{border:1px solid #000;background:#fff}body.eink .dlb s{background:#000;animation:none!important;transition:none}@media (prefers-reduced-motion:reduce){.dll i,.dlb.att s{animation:none}}
 #instBar{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 4px 8px 10px;margin-bottom:12px;font-size:13px;color:var(--mut)}
 #instBar span{flex:1;min-width:0}#instBar .btn{flex:none}
 #sheetInst ol{padding-left:22px;line-height:1.6;font-size:16px}
@@ -300,7 +307,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 55</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 56</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -383,6 +390,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="row2"><button class="btn2" id="cmCov" style="width:100%">Cambia copertina</button></div>
   <div class="row2"><button class="btn2" id="cmTrad" style="width:100%">Traduci in italiano</button></div>
   <div class="row2"><button class="btn2" id="cmShare" style="width:100%">Condividi il file</button></div>
+  <div class="row2"><button class="btn2" id="cmCorr" style="width:100%">Fallo correggere a Claude</button></div>
   <div class="row2"><button class="btn2" id="cmPriv" style="width:100%"></button></div>
   <div class="row2"><button class="btn2" id="cmInv" style="width:100%">Invita qualcuno a leggerlo</button></div>
   <div class="row2"><button class="btn2" id="cmMove" style="width:100%"></button></div>
@@ -441,6 +449,12 @@ body.eink .seg button.on{outline:3px solid #000}
   <p style="font-size:13px;color:var(--mut)">Fanno le stesse cose e si aggiornano da sole. Sono separate: se le metti tutte e due, i libri si scaricano in ognuna, mentre i segni di lettura passano da una all’altra con la biblioteca.</p>
 </div>
 <div id="sheetFesta" class="sheet hidden"><div id="fsB" style="text-align:center;padding:10px 0 6px"></div></div>
+<div id="sheetCorr" class="sheet hidden">
+  <h2>Fallo correggere a Claude</h2><p id="coTit" style="margin:0 0 6px;font-weight:600"></p>
+  <div id="coDiag"></div>
+  <div class="gcard"><b>1. Manda il libro</b><p>Copio già il messaggio con quello che ho trovato. Scegli <b>Claude</b>, incolla il messaggio e invia.</p><div class="gbt"><button class="btn" id="coVai" disabled>Preparo il libro…</button><button class="btn2" id="coCopia">Copia solo il messaggio</button></div></div>
+  <div class="gcard"><b>2. Metti quello corretto</b><p>Quando Claude te lo ridà, aggiungilo con <b>+</b>. Poi butta il vecchio nel cestino.</p></div>
+</div>
 <div id="sheetNota" class="sheet hidden"><h2 id="ntN"></h2><div id="ntT"></div></div>
 <div id="sheetVia" class="sheet hidden"><h2 id="viaTit"></h2><p id="viaTxt" style="line-height:1.45;white-space:pre-line"></p>
   <button class="lrow" data-via="no"><b>Lascialo a chi ce l’ha</b><small>Chi lo ha già scaricato può finirlo. Gli altri non lo vedono più.</small></button>
@@ -678,6 +692,8 @@ async function parseEpub(buf){
   const xml=s=>new DOMParser().parseFromString(s,'application/xml');
   const c=await text('META-INF/container.xml');
   if(!c) throw new Error('non è un EPUB valido');
+  const cif=await text('META-INF/encryption.xml')||'';
+  if(/xmlenc#aes/i.test(cif)&&/URI="[^"]+\.x?html?"/i.test(cif)) throw new Error('è protetto dall’editore (DRM): si apre solo con l’app da cui è stato comprato');
   const opfPath=xml(c).getElementsByTagNameNS('*','rootfile')[0].getAttribute('full-path');
   const opfTxt=await text(opfPath);
   if(!opfTxt) throw new Error('indice del libro mancante');
@@ -866,6 +882,120 @@ async function chapterBlocks(html,path,zip,urls){
     }
   }
   return out.filter(b=>b.type!=='img'||b.src);
+}
+/* ---------- indice rifatto: molti EPUB (spesso convertiti da Kindle o da PDF) hanno solo la voce «Avvio» ---------- */
+const IDX_V=1;
+const IDX_PAR=/^(?:capitolo|cap\.|parte|libro|sezione|lettera|canto|atto|scena|lezione|tappa|giorno|racconto|quaderno|prologo|epilogo|premessa|prefazione|postfazione|introduzione|conclusion[ei]|appendice|ringraziamenti|nota (?:dell|all|del|introduttiv|biografic)|note|bibliografia|cronologia|chapter|part|preface|introduction|foreword|epilogue|prologue|appendix|cap[ií]tulo)(?=[\s.:,–—-]|$)/i;
+const IDX_ORD=/^(?:[IVXLC]{1,7}|\d{1,3})[°ª^.]?\s+(?:questione|parte|capitolo|lettera|giorno|ora|libro|quaderno|incontro|catechesi|meditazione|lezione|stazione)(?=[\s.:,–—-]|$)/i;
+const IDX_NUM=/^(?:\d{1,3}|[IVXLC]{1,7})[.)]?$/;
+const sembraRotto=t=>/Ã.|â€/.test(t);
+const raddrizza=t=>{   // «Lâ€™autore» -> «L’autore»
+  if(!sembraRotto(t)) return t;
+  const m={'€':128,'‚':130,'ƒ':131,'„':132,'…':133,'†':134,'‡':135,'ˆ':136,'‰':137,'Š':138,'‹':139,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'˜':152,'™':153,'š':154,'›':155,'œ':156,'ž':158,'Ÿ':159};
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array([...t].map(c=>{const n=m[c]||c.charCodeAt(0);if(n>255) throw 0;return n;})));}catch(e){return t;}
+};
+/* l'indice del file basta? */
+function indicePovero(toc,spine){
+  const v=new Set(toc.map(t=>t.ch+'#'+t.frag)).size;
+  return v<3||(v<4&&spine>12);
+}
+/* Calibre, quando inventa l'indice, si ferma a 50 voci: se nel libro ce ne sono molte di più vale quello rifatto */
+function indiceTagliato(toc){return toc.length===50;
+}
+/* restituisce le voci trovate dentro il testo; frag «§n» = ennesimo pezzo di testo del capitolo */
+async function rifaiIndice(zip,spine,pausa){
+  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},B=[];let tot=0;const link=[];
+  for(let c=0;c<spine.length;c++){
+    const d=await zip.get(spine[c]);if(!d) continue;
+    const html=dec.decode(d),bl=(await chapterBlocks(html,spine[c],nullo,[])).filter(b=>b.text);
+    let n=0;
+    for(const b of bl){B.push({c,n:n++,t:b.text,h:/^h[1-6]$/.test(b.type)?+b.type[1]:0,g:/^\s*<(?:b|strong)>.*<\/(?:b|strong)>\s*$/.test(b.html),p:tot});tot+=b.text.length;}
+    if((html.match(/<a\b[^>]*href/gi)||[]).length>=5){
+      const dir=spine[c].includes('/')?spine[c].slice(0,spine[c].lastIndexOf('/')+1):'',l=[];
+      for(const a of parseMarkup(html).querySelectorAll('a[href]')){
+        const h=a.getAttribute('href');if(/^[a-z]+:/i.test(h)) continue;
+        const r=resolveFull(dir,h[0]==='#'?spine[c].slice(dir.length)+h:h),k=spine.indexOf(r.path),t=a.textContent.replace(/\s+/g,' ').trim();
+        if(k>=0&&t.length>1&&t.length<140&&!/^[\[(]?[\d*†‡]+[\])]?$/.test(t)) l.push({label:t,ch:k,frag:r.frag,depth:0});
+      }
+      if(l.length>=5) link.push({c,l,car:bl.reduce((s,b)=>s+b.text.length,0)});
+    }
+    if(pausa&&c%6===5) await pausa();
+  }
+  const ini={};for(const b of B) if(ini[b.c]===undefined) ini[b.c]=b.p;
+  const lungo=t=>t.length>90?t.slice(0,88).replace(/\s+\S*$/,'')+'…':t;
+  /* 1. la pagina «Indice» scritta nel libro, se ha i collegamenti */
+  for(const x of link){
+    const diversi=new Set(x.l.map(e=>e.ch+'#'+e.frag)),testo=x.l.reduce((s,e)=>s+e.label.length,0);
+    let su=0;for(let i=1;i<x.l.length;i++) if(x.l[i].ch>=x.l[i-1].ch) su++;
+    if(diversi.size>=5&&testo>x.car*.45&&su>=x.l.length*.85){
+      const out=[];for(const e of x.l){const u=out[out.length-1];if(u&&u.ch===e.ch&&u.frag===e.frag) u.label=lungo(u.label+' '+e.label);else out.push(e);}
+      const copre=(ini[out[out.length-1].ch]||0)-(ini[out[0].ch]||0);
+      if(new Set(out.map(e=>e.ch)).size>=3?copre>tot*.4:out.length>=5&&spine.length<4) {
+        out.forEach(e=>{e.label=e.label.replace(/\s*[.…_·]{4,}[\s.]*\d{0,4}/g,' · ').replace(/[\s·…]+$/,'');});
+        const num=out.filter(e=>/\D\s+\d{1,4}$/.test(e.label)),v=num.map(e=>+/(\d+)$/.exec(e.label)[1]);let cr=0;for(let i=1;i<v.length;i++) if(v[i]>=v[i-1]) cr++;
+        if(num.length>out.length*.7&&cr>=(v.length-1)*.9) num.forEach(e=>{e.label=e.label.replace(/\s+\d{1,4}$/,'');});   // numeri di pagina della stampa
+        return {l:out.filter(e=>e.label).slice(0,600),da:'pagina'};
+      }
+    }
+  }
+  /* 2 e 3. titoli veri, oppure righe che sembrano titoli */
+  const volte=new Map();for(const b of B) if(b.t.length<=160) volte.set(b.t.toLowerCase(),(volte.get(b.t.toLowerCase())||0)+1);
+  const raccogli=buono=>{
+    const out=[];
+    for(let i=0;i<B.length;i++){
+      const lv=buono(B[i],i);if(!lv) continue;
+      const u=out[out.length-1];
+      if(u&&u.i1===i-1&&u.ch===B[i].c&&u.label.length+B[i].t.length<130&&(lv>=u.lv||IDX_NUM.test(u.solo)||IDX_PAR.test(u.solo))&&!(IDX_PAR.test(B[i].t)&&!IDX_NUM.test(u.solo))){u.label+=(/[.:–-]$/.test(u.label)?' ':' · ')+B[i].t;u.i1=i;continue;}
+      out.push({label:B[i].t,solo:B[i].t,ch:B[i].c,frag:'§'+B[i].n,lv,i1:i,p:B[i].p});
+    }
+    /* tante voci attaccate senza testo in mezzo: è l'indice stampato nel libro, non i capitoli */
+    for(let i=0;i<out.length;){
+      let k=i;while(k+1<out.length&&out[k+1].p-out[k].p<out[k].label.length+60) k++;
+      if(k-i>=4&&out.length-(k-i)>=4) out.splice(i,k-i);
+      i=Math.max(i+1,k-(k-i>=4?k-i:0)+1);
+    }
+    for(const e of out){
+      e.label=e.label.replace(/^\d{1,3} · (?=[IVXLC]{1,7}(?: ·|$))/,'');
+      if(IDX_NUM.test(e.label)||e.label.length<2){const n=B.slice(e.i1+1,e.i1+4).find(b=>b.c===e.ch&&b.t.length>12&&/\p{L}{3}/u.test(b.t));if(n) e.label+=' · '+(n.t.length>40?n.t.slice(0,40).replace(/\s+\S*$/,'')+'…':n.t);}
+    }
+    {   // «16 · Identità e Fine»: se i numeri non vanno 1, 2, 3… sono numeri di pagina
+      const q=out.filter(e=>/^\d{1,3} · /.test(e.label)),v=q.map(e=>parseInt(e.label));let ok=0;for(let i=1;i<v.length;i++) if(v[i]===v[i-1]+1||v[i]===1) ok++;
+      if(q.length<3||ok<(v.length-1)*.6) q.forEach(e=>{e.label=e.label.replace(/^\d{1,3} · /,'');});
+    }
+    const li=[...new Set(out.map(e=>e.lv))].sort();
+    return out.filter(e=>!/^\d{1,3}$/.test(e.label)).map(e=>({label:lungo(e.label),ch:e.ch,frag:e.frag,depth:Math.min(2,li.indexOf(e.lv)),p:e.p}));
+  };
+  const basta=l=>l.length>=3&&l.length<=700&&l[l.length-1].p-l[0].p>tot*.35;
+  const H=raccogli(b=>b.h&&b.t.length<=160&&!IDX_NUM.test(b.t)&&volte.get(b.t.toLowerCase())<6?b.h:0);
+  const primi=new Set();{let c=-1,k=0;for(let i=0;i<B.length;i++){if(B[i].c!==c){c=B[i].c;k=0;}if(k++<3) primi.add(i);}}
+  const P=raccogli((b,i)=>{
+    if(b.t.length>90||volte.get(b.t.toLowerCase())>=4||!/[\p{L}\d]/u.test(b.t)) return 0;
+    if(b.h) return IDX_NUM.test(b.t)?0:1;
+    if(IDX_ORD.test(b.t)&&b.t.length<70) return 1;
+    const fine=/[,;]$/.test(b.t)||/^[a-zà-ù«"(–-]/.test(b.t);
+    if(IDX_PAR.test(b.t)&&!fine&&b.t.length<70&&!/[a-zà-ù]\.$/.test(b.t)) return 1;
+    if(IDX_NUM.test(b.t)&&primi.has(i)&&spine.length>2) return 1;
+    if(fine||/[.!]$/.test(b.t)) return 0;
+    const L=b.t.replace(/[^\p{L}]/gu,'');
+    if(L.length>=5&&L===L.toUpperCase()&&(primi.has(i)||b.g||spine.length<4)) return 1;
+    if(b.g&&L.length>=3&&primi.has(i)) return 1;
+    const a=B[i-1];if(a&&a.c===b.c&&a.t.length<40&&(IDX_PAR.test(a.t)||IDX_ORD.test(a.t))&&L.length>2&&L===L.toUpperCase()) return 1;
+    if(!b.n&&spine.length>4&&b.t.length<=60&&L.length>2&&/^[A-ZÀ-Ù\d]/.test(b.t)&&!/:$/.test(b.t)&&B.slice(i+1,i+5).some(x=>x.c===b.c&&x.t.length>120)) return 1;   // prima riga del file, corta
+    return 0;
+  });
+  const par=P.filter(e=>IDX_PAR.test(e.label)||IDX_ORD.test(e.label)).length;
+  if(basta(H)&&!(P.length>H.length*1.5&&P.length<400&&par>=5)) return {l:H,da:'titoli'};
+  if(basta(P)) return {l:P,da:'righe'};
+  if(basta(H)) return {l:H,da:'titoli'};
+  /* 4. niente titoli: una voce per ogni file, o ogni tanto testo, con le prime parole */
+  const parole=i=>{let t='';for(let k=i;k<B.length&&t.length<34&&k<i+4;k++) if(B[k].t.length>3) t+=(t?' ':'')+B[k].t;return t.length>46?t.slice(0,46).replace(/\s+\S*$/,'')+'…':t;};
+  const out=[];
+  if(spine.length>=4){let c=-1;B.forEach((b,i)=>{if(b.c!==c){c=b.c;out.push({label:parole(i),ch:c,frag:'',depth:0,p:b.p});}});}
+  if(out.length<4||tot/out.length>45000){
+    out.length=0;const passo=Math.max(12000,tot/60);let pr=-passo;
+    B.forEach((b,i)=>{if(b.p-pr>=passo&&b.t.length>30&&(/^[«“"–—(]?\s*[A-ZÀ-Ù\d]/.test(b.t)||b.p-pr>passo*1.3)){pr=b.p;out.push({label:Math.round(b.p/tot*100)+'% · '+parole(i),ch:b.c,frag:'§'+b.n,depth:0,p:b.p});}});
+  }
+  return {l:out.length>1?out:[],da:'pezzi'};
 }
 /*TESTEND*/
 /* ---------- altri formati: TXT, FB2, HTML, PDF, MOBI ---------- */
@@ -1290,6 +1420,7 @@ async function segnaFinito(t,v){
   if(t.b) await setF(t.b,'done',v);else remSegna(t.f,{done:v?1:0});
   renderLib();toast(v?'Spostato in Già letti':'Tolto da Già letti');
 }
+const dlSt=new Map();   // libri che stanno arrivando: id -> percentuale (-1: Google lo prepara)
 const IC={cest:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z',col:'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
 const VIEWS=[['reading','In lettura','cycle'],['all','Libri','book'],['docs','Documenti','doc'],['fav','Preferiti','star'],['toread','Da leggere','clock'],['done','Già letti','check'],['authors','Autori','person'],['formats','Formati','layers'],['quotes','Citazioni','quote'],['hls','Sottolineature','quote'],['download','Download da Drive','dl']];
 function openDrawer(){
@@ -1376,9 +1507,9 @@ function renderLib(){
     else cv=esc((b.title||'?').trim().charAt(0).toUpperCase());
     const pc=Math.round((P(b).pct||0)*100);
     const fmt=b.kind==='text'?'TESTO':String(b.fmt||'epub').toUpperCase();
-    return `<div class="card" data-id="${esc(b.id)}"><div class="cover">${cv}${senzaCov(b)?`<button class="cvb" data-cvb="${esc(b.id)}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(b.title)}</div><div class="cauth">${esc(b.author||'')}</div><div class="cauth">${fmt}${b.kind==='text'?'':', '+szs(b)}${pc>0?' · letto '+pc+'%':''}</div><div class="prog"><i style="width:${pc}%"></i></div><div class="cacts"><button data-shb="${esc(b.id)}" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="${IC.share}"/></svg></button><button data-fav="${esc(b.id)}" class="${F(b,'fav')?'on':''}" aria-label="Preferito"><svg viewBox="0 0 24 24"><path d="${F(b,'fav')?IC.starF:IC.star}"/></svg></button><button data-toread="${esc(b.id)}" class="${F(b,'toread')?'on':''}" aria-label="Da leggere"><svg viewBox="0 0 24 24"><path d="${IC.clock}"/></svg></button><button data-done="${esc(b.id)}" class="${isDone(b)?'on':''}" aria-label="Già letto"><svg viewBox="0 0 24 24"><path d="${IC.check}"/></svg></button><button data-del="${esc(b.id)}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
+    return `<div class="card" data-id="${esc(b.id)}"><div class="cover">${cv}${senzaCov(b)?`<button class="cvb" data-cvb="${esc(b.id)}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(b.title)}</div><div class="cauth">${esc(b.author||'')}</div>${chiVede(dFileOf(b))}<div class="cauth">${fmt}${b.kind==='text'?'':', '+szs(b)}${pc>0?' · letto '+pc+'%':''}</div><div class="prog"><i style="width:${pc}%"></i></div><div class="cacts"><button data-shb="${esc(b.id)}" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="${IC.share}"/></svg></button><button data-fav="${esc(b.id)}" class="${F(b,'fav')?'on':''}" aria-label="Preferito"><svg viewBox="0 0 24 24"><path d="${F(b,'fav')?IC.starF:IC.star}"/></svg></button><button data-toread="${esc(b.id)}" class="${F(b,'toread')?'on':''}" aria-label="Da leggere"><svg viewBox="0 0 24 24"><path d="${IC.clock}"/></svg></button><button data-done="${esc(b.id)}" class="${isDone(b)?'on':''}" aria-label="Già letto"><svg viewBox="0 0 24 24"><path d="${IC.check}"/></svg></button><button data-del="${esc(b.id)}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   };
-  const remCard=([f,i])=>`<div class="card remote" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt="">${remSenza(f)?`<button class="cvb" data-cvr="${i}">Scegli copertina</button>`:''}</div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div><div class="cauth">${remA(f)?esc(remA(f))+'<br>':''}${D.visti&&!D.visti.includes(f.id)?'<span class="nuovo">Nuovo</span><br>':''}${f.p?'Solo tuo · ':f.s?'Lasciato a te · ':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB${RS(f).pct>=.005?' · letto '+Math.round(RS(f).pct*100)+'%':''}</div><div class="cacts"><button data-shr="${i}" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="${IC.share}"/></svg></button><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
+  const remCard=([f,i])=>`<div class="card remote${dlSt.has(f.id)?' scar':''}" data-rid="${esc(f.id)}" data-rem="${i}" data-rn="${esc(dTitle(f.name))}"><div class="cover"><img src="${remCover(dTitle(f.name),remT(f),remA(f))}" alt="">${remSenza(f)?`<button class="cvb" data-cvr="${i}">Scegli copertina</button>`:''}${dlH(f.id)}</div><div class="cinfo"><div class="ctitle">${esc(remT(f))}</div>${remA(f)?`<div class="cauth">${esc(remA(f))}</div>`:''}${chiVede(f)}<div class="cauth">${D.visti&&!D.visti.includes(f.id)?'<span class="nuovo">Nuovo</span><br>':''}${f.p&&!D.capo?'Solo tuo · ':f.s?'Lasciato a te · ':''}su Drive · ${(f.size/1e6).toFixed(1).replace('.',',')} MB${RS(f).pct>=.005?' · letto '+Math.round(RS(f).pct*100)+'%':''}</div><div class="cacts"><button data-shr="${i}" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="${IC.share}"/></svg></button><button data-rmenu="${i}" aria-label="Altro"><svg viewBox="0 0 24 24"><path d="${IC.dots}"/></svg></button></div></div></div>`;
   let html='';
   if(V==='authors'||V==='formats'){
     const g={};
@@ -1453,6 +1584,7 @@ function menuShow(){
   $('#cmTitle').textContent=loc?t.b.title:remT(t.f);
   $('#cmMove').style.display=loc?'':'none';
   $('#cmInv').style.display=dConfigured()&&t.f&&!t.f.p&&!t.f.s?'':'none';
+  $('#cmCorr').style.display=dConfigured()&&canEdit()&&fmtOf(t.f?t.f.name:String(t.b.key||'').split('|')[0])==='epub'?'':'none';
   $('#cmPriv').style.display=D.capo&&D.v>=9&&dConfigured()&&t.f?'':'none';$('#cmPriv').textContent=t.f&&t.f.p?'Mettilo nella biblioteca, per tutti':'Tienilo solo per me';
   const fin=loc?isDone(t.b):RS(t.f).done,leg=loc?isReading(t.b):RS(t.f).reading;
   $('#cmLeggo').textContent=leg?'Non lo sto più leggendo':'Lo sto leggendo';
@@ -3787,6 +3919,12 @@ function renderBib(){
   }).join('')||'<p class="muted">Niente qui con questa scelta.</p>';
   bbBar();
 }
+/* il creatore vede subito, su ogni libro, chi lo può leggere */
+function chiVede(f){
+  if(!D.capo||!dConfigured()) return '';
+  const [k,ic,t]=!f?['tel','M17 1H7a2 2 0 0 0-2 2v18c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14z','Solo su questo telefono']:f.p?['mio',IC.lock,'Solo mio']:['tutti','M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05A4.2 4.2 0 0 1 17 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z','Per tutti'];
+  return `<div class="chiv ${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic}"/></svg>${t}</div>`;
+}
 const pesoF=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round((n||0)/1e3))+' kB';
 function bbRiga(f){
   const v=bbOra(f),n=BB.lett[f.id]||0,per=v!=='si'&&BB.per[f.id],t=eLibro(f)?remT(f):f.name,au=eLibro(f)&&remA(f)||'';
@@ -3887,6 +4025,62 @@ $('#toB').onclick=async e=>{
     else{await dPost({a:'avvisovisto',id});D.avvisi=D.avvisi.filter(x=>x.id!==id);}
     saveD();c.remove();if(!document.querySelector('#toB [data-to]')) closeSheets();
   }catch(x){toast('Non riuscito: '+x.message);b.disabled=false;}
+};
+/* ---------- un EPUB scritto male: cosa non va, e lo si manda a Claude ---------- */
+async function esaminaLibro(ep){
+  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];let nb=0,rotte=0,divise=0,pagine=0,scambi=0,brutti=0,tot=0,img=0,pre=null;
+  for(let c=0;c<ep.spine.length;c++){
+    const d=await ep.zip.get(ep.spine[c]);if(!d) continue;const html=dec.decode(d);img+=(html.match(/<(?:img|image)\b/gi)||[]).length;pre=null;
+    for(const b of await chapterBlocks(html,ep.spine[c],nullo,[])){
+      if(!b.text) continue;const t=b.text;tot+=t.length;
+      if(/^\d{1,4}$/.test(t)){pagine++;continue;}
+      if(/^h[1-6]$/.test(b.type)){pre=null;continue;}
+      nb++;
+      if(pre&&pre.length>25&&/[a-zà-ù,-]$/.test(pre)&&/^[a-zà-ù]/.test(t)) rotte++;
+      divise+=(t.match(/[a-zà-ù]-\s+[a-zà-ù]|[a-zà-ù]-$/g)||[]).length;
+      scambi+=(t.match(/\bl(?:n|r|m|s)(?=[a-z]{3})|\bI[’'](?=[a-zà-ù])|\bll\b|(?:^|[.!?] )lo (?:sono|ho|non|credo|voglio)\b/g)||[]).length;
+      if(sembraRotto(t)) brutti++;
+      pre=t;
+    }
+    if(c%6===5) await new Promise(f=>setTimeout(f,10));
+  }
+  if(tot<ep.spine.length*200&&img>=ep.spine.length*.6) g.push('le pagine sono fotografie: il testo va riconosciuto');
+  if(indicePovero(ep.toc,ep.spine.length)) g.push('l’indice è da rifare ('+(ep.toc.length===1?'ha una voce sola':'ha '+ep.toc.length+' voci')+')');
+  else if(indiceTagliato(ep.toc)) g.push('l’indice potrebbe essere incompleto (si ferma a 50 voci)');
+  if(nb&&rotte>Math.max(12,nb*.06)) g.push('le frasi sono spezzate a metà in tanti paragrafi (circa '+rotte+' volte)');
+  if(divise>12) g.push('parole divise dal trattino («bibliote- ca», circa '+divise+' volte)');
+  if(pagine>15) g.push('numeri di pagina in mezzo al testo ('+pagine+')');
+  if(scambi>6) g.push('lettere scambiate, come «lnferno» o «I’anima» (circa '+scambi+' volte)');
+  if(brutti>2) g.push('lettere accentate rovinate');
+  return g;
+}
+let coF=null,coM='';
+const coMsg=(tit,g)=>'Ti allego un EPUB scritto male: «'+tit+'». Me lo correggi?\n'+(g.length?'Biblessia ha trovato:\n'+g.map(x=>'- '+x).join('\n')+'\n':'')+'\nCosa fare:\n- riunisci le frasi e le parole spezzate, togli numeri di pagina e intestazioni ripetute;\n- metti i titoli dei capitoli come titoli veri e rifai l’indice completo;\n- collega le note al loro numero;\n- correggi solo gli errori di battitura evidenti, senza cambiare le parole dell’autore, e dimmi quali;\n- tieni copertina, immagini, corsivi, titolo e autore.\nAlla fine controlla che non manchi niente e ridammi un file .epub.';
+$('#cmCorr').onclick=async()=>{
+  const t=tgt;if(!t) return;closeSheets();coF=null;const tit=t.b?t.b.title:remT(t.f),b=$('#coVai');coM=coMsg(tit,[]);
+  $('#coTit').textContent=tit;$('#coDiag').innerHTML='<p class="muted"><span class="spin"></span> Guardo cosa non va…</p>';b.disabled=true;b.textContent='Preparo il libro…';openSheet('#sheetCorr');
+  try{
+    let blob,name;
+    if(t.b){blob=await rq(store('files').get(t.b.id));name=String(t.b.key||t.b.title).split('|')[0];}
+    if(!blob&&t.f){const j=await dCall({a:'file',id:t.f.id});blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();name=j.name||t.f.name;}
+    if(!blob) throw new Error('file non trovato');
+    if(!/\.epub$/i.test(name)) name+='.epub';
+    if(tgt!==t) return;
+    coF=new File([blob],name,{type:'application/epub+zip'});b.disabled=false;b.textContent='Manda a Claude';
+    const g=await esaminaLibro(await openAny('epub',blob));if(tgt!==t) return;
+    coM=coMsg(tit,g);$('#coDiag').innerHTML=g.length?'<p>Ho trovato:</p><ul style="margin:0 0 10px;padding-left:20px;line-height:1.5">'+g.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">Da solo non trovo errori evidenti. Se ne hai visto uno, scrivilo nel messaggio.</p>';
+  }catch(e){$('#coDiag').innerHTML='<p>Questo libro non si apre: '+esc(e.message)+'.</p>';if(/DRM/.test(e.message)){coF=null;b.disabled=true;b.textContent='Non si può correggere';}}
+};
+$('#coCopia').onclick=async()=>toast(await copyText(coM)?'Messaggio copiato':'Non riesco a copiare');
+$('#coVai').onclick=async()=>{
+  if(!coF) return;
+  copyText(coM);   // il messaggio è pronto da incollare
+  if(navigator.canShare&&navigator.canShare({files:[coF]})){
+    try{await navigator.share({files:[coF]});toast('Messaggio copiato: incollalo in Claude');}catch(e){if(e.name!=='AbortError') toast('Non riesco a condividere: '+e.message);}
+  }else{
+    const a=document.createElement('a');a.href=URL.createObjectURL(coF);a.download=coF.name;document.body.appendChild(a);a.click();a.remove();
+    window.open('https://claude.ai/new','_blank','noopener');toast('Ho scaricato il libro e copiato il messaggio: allega il libro e incolla');
+  }
 };
 /* ---------- libri che arrivano da altre app ---------- */
 async function arrivi(){
@@ -4010,18 +4204,38 @@ async function flushPush(keep){
   catch(e){ks.forEach(k=>{if(!pend[k]) pend[k]=items[k];});}
 }
 const dl=new Set();
+/* animazione mentre un libro scende: prima Google lo prepara (non si sa quanto manca), poi si vede la percentuale vera */
+function dlH(id){
+  if(!dlSt.has(id)) return '';const p=dlSt.get(id);
+  return `<div class="dlb${p<0?' att':''}" role="status"><div class="dll"><i></i><i></i><i></i></div><b>${p<0?'Arriva…':Math.round(p*100)+'%'}</b><u><s style="width:${p<0?35:Math.round(p*100)}%"></s></u></div>`;
+}
+function dlVedi(id,p){
+  if(p===null) dlSt.delete(id);else dlSt.set(id,p);
+  document.querySelectorAll('.card[data-rid="'+CSS.escape(id)+'"]').forEach(c=>{
+    c.classList.toggle('scar',p!==null);const o=c.querySelector('.dlb');
+    if(o&&p!==null&&p>=0&&!o.classList.contains('att')){const n=Math.round(p*100)+'%';o.querySelector('b').textContent=n;o.querySelector('s').style.width=n;return;}
+    if(o) o.remove();if(p!==null) c.querySelector('.cover').insertAdjacentHTML('beforeend',dlH(id));
+  });
+}
+async function dScarica(f){
+  const r=await fetch(D.url+'?'+new URLSearchParams({t:D.token||'',l:D.l||'',me:(U&&U.id)||'',a:'file',id:f.id}));
+  if(!r.body||!r.body.getReader||!f.size) return dParse(await r.text());
+  const rd=r.body.getReader(),pz=[],tot=f.size*4/3;let n=0,ult=0;
+  for(;;){const {done,value}=await rd.read();if(done) break;pz.push(value);n+=value.length;const p=Math.min(.99,n/tot);if(p-ult>.01||!ult){ult=p||.001;dlVedi(f.id,p);}}
+  return dParse(await new Blob(pz).text());
+}
 async function dDownload(f){
   if(!f||dl.has(f.id)) return;
   dl.add(f.id);
   try{
-    toast('Scarico: '+dTitle(f.name)+' (può richiedere un po\')');
-    const j=await dCall({a:'file',id:f.id});
+    dlVedi(f.id,-1);if(!document.querySelector('.card.scar')) toast('Scarico: '+remT(f)+'…');
+    const j=await dScarica(f);dlVedi(f.id,1);
     const blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();
     await importFiles([new File([blob],j.name,{type:'application/epub+zip'})]);
     const b=books.find(x=>x.key===j.name+'|'+j.size);
     if(b){b.backed=true;await rq(store('books','readwrite').put(b));prCarica();await applyRemoteProgress(PR);const c=RC[dTitle(f.name)];if(c&&c.covT&&c.u){b.cover=await (await fetch(c.u)).blob();b.gen=c.src==='disegno';b.covT=c.covT;await rq(store('books','readwrite').put(b));}openBook(b.id);}
-  }catch(err){toast('Errore: '+err.message);}
-  dl.delete(f.id);
+  }catch(err){toast('Non riesco a scaricarlo: '+err.message);}
+  dl.delete(f.id);dlVedi(f.id,null);
 }
 const backing=new Set();
 async function backupBook(meta){
@@ -4102,7 +4316,7 @@ async function openBook(id){
     mostraBarre();
     history.pushState({r:1},'');
     await goChapter(Math.min(P(meta).ch||0,cur.spine.length-1),P(meta).idx||0);
-    backupBook(meta);
+    backupBook(meta);sistemaIndice(cur,ep);
     if(!localStorage.getItem('lettoreEpub.tourR')) setTimeout(()=>tour(TOUR_R,'lettoreEpub.tourR'),500);
   }catch(err){console.error(err);toast('Impossibile aprire il libro: '+err.message);}
 }
@@ -4149,6 +4363,24 @@ $('#btnBack').onclick=()=>{if(history.state&&history.state.r) history.back(); el
 
 /* "Tocca per cercare" di Chrome non parte sui testi con tabindex; la pressione lunga per selezionare resta */
 function tabGoog(){for(const e of document.querySelectorAll('#page .b')){if(S.goog) e.removeAttribute('tabindex');else e.setAttribute('tabindex','-1');}}
+function trovaFrag(blocks,frag){
+  if(frag[0]!=='§') return blocks.findIndex(b=>b.ids&&b.ids.includes(frag));
+  let n=+frag.slice(1);return blocks.findIndex(b=>b.type!=='img'&&b.type!=='hr'&&b.text&&!n--);
+}
+/* indice con la sola voce «Avvio»: si rifà una volta, mentre si legge, e si ricorda */
+async function sistemaIndice(me,ep){
+  try{
+    ep.toc.forEach(t=>{t.label=raddrizza(t.label);});
+    const m=me.meta;if((m.fmt||'epub')!=='epub'&&!/^(html|mobi|txt)$/.test(m.fmt||'')) return;
+    const povero=indicePovero(ep.toc,ep.spine.length),taglio=indiceTagliato(ep.toc);if(!povero&&!taglio) return;
+    if(!(m.idx&&m.idx.v===IDX_V)){
+      const x=await rifaiIndice(ep.zip,ep.spine,()=>new Promise(f=>setTimeout(f,15)));
+      m.idx={v:IDX_V,l:x.l.length>ep.toc.length*(taglio?1.2:1)?x.l.map(e=>({label:e.label,ch:e.ch,frag:e.frag,depth:e.depth})):null};
+      try{await rq(store('books','readwrite').put(m));}catch(e){}
+    }
+    if(cur===me&&m.idx.l){me.tocList=m.idx.l;updHead();}
+  }catch(e){console.error(e);}
+}
 async function goChapter(ch,idx=0,frag=null){
   if(!cur||ch<0||ch>=cur.spine.length) return;
   const me=cur;
@@ -4158,7 +4390,7 @@ async function goChapter(ch,idx=0,frag=null){
   const blocks=await chapterBlocks(html,me.spine[ch],me.zip,me.urls);
   if(cur!==me) return;
   me.blocks=blocks;
-  if(frag){const k=blocks.findIndex(b=>b.ids&&b.ids.includes(frag));if(k>=0) idx=k;}
+  if(frag){const k=trovaFrag(blocks,frag);if(k>=0) idx=k;}
   const parts=blocks.map((b,i)=>{
     if(b.type==='img') return `<div class="b img" data-i="${i}"><img src="${b.src}" alt=""></div>`;
     if(b.type==='hr') return `<div class="b hr" data-i="${i}"><hr></div>`;
@@ -4378,7 +4610,8 @@ function calcPct(){
   return Math.min(1,(cur.ch+f)/n);
 }
 function chapterLabel(){
-  let on=cur.tocList.findIndex(t=>t.ch===cur.ch);
+  let on=-1;   // l'ultima voce già passata, anche quando in un file ci sono più capitoli
+  cur.tocList.forEach((t,k)=>{if(t.ch!==cur.ch) return;const p=t.frag?trovaFrag(cur.blocks,t.frag):0;if(on<0||p<=cur.idx) on=k;});
   if(on<0) cur.tocList.forEach((t,k)=>{if(t.ch<cur.ch) on=k;});
   return {on,label:on>=0?cur.tocList[on].label:''};
 }
