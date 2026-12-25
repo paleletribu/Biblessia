@@ -295,7 +295,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 47</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 48</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -401,6 +401,11 @@ body.eink .seg button.on{outline:3px solid #000}
   <h2>Dove lo metto?</h2>
   <button class="lrow" data-dv="bib"><b id="dvBib"></b><small>Lo vedono tutti quelli che ne fanno parte.</small></button>
   <button class="lrow" data-dv="priv"><b>Solo per me</b><small>Sta sul tuo Drive e lo ritrovi sui tuoi dispositivi, ma nella biblioteca non appare a nessun altro.</small></button>
+</div>
+<div id="sheetPiu" class="sheet hidden">
+  <h2>Aggiungi un libro</h2>
+  <button class="lrow" id="piuFile"><b>Ce l’ho già</b><small>Scegli il file dal telefono. Resta solo tuo.</small></button>
+  <button class="lrow" id="piuChiedi"><b>Chiedi un libro</b><small id="piuBib"></small></button>
 </div>
 <div id="sheetDes" class="sheet hidden">
   <h2>Chiedi un libro</h2>
@@ -1899,7 +1904,13 @@ async function thumb(blob){
     return await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
   }catch(e){return null;}
 }
-$('#btnAdd').onclick=()=>{noWho();$('#file').click();};
+const chiediPuo=()=>dConfigured()&&!canEdit();   // chi legge in una biblioteca: aggiunge un file suo o chiede un libro
+$('#btnAdd').onclick=()=>{
+  if(chiediPuo()){$('#piuBib').textContent='Lo chiedi al bibliotecario di '+D.nome+'. La risposta arriva qui.';openSheet('#sheetPiu');return;}
+  noWho();$('#file').click();
+};
+$('#piuFile').onclick=()=>{closeSheets();noWho();$('#file').click();};
+$('#piuChiedi').onclick=()=>{closeSheets();openDes();};
 async function importFiles(fs){
   let added=0,dup=0,n=0;const fresh=[];
   for(const f of fs){
@@ -5051,7 +5062,7 @@ const TOUR_L=[
   {sel:'#btnMenu',t:'Menu: qui trovi in lettura, preferiti, citazioni, sottolineature, l’importazione di una cartella e la lettura di un testo copiato. Tra le sezioni passi anche scorrendo il dito a destra e a sinistra.'},
   {sel:'#btnAdd',t:'Tocca qui per aggiungere i tuoi ebook (EPUB, PDF, MOBI, FB2, TXT, HTML) dal telefono. Puoi sceglierne più di uno insieme. Poi tocca la copertina per aprire un libro (i tre puntini aprono le altre azioni, come tradurlo o eliminarlo).'},
   {sel:'#btnDrive',t:'Biblioteche: passa da una all’altra, chiedi di entrare in una biblioteca condivisa o creane una tua. I libri si scaricano solo quando li apri.'},
-  {sel:'#btnMenu',se:()=>dConfigured()&&!canEdit(),t:'Non trovi un libro? Tocca il Menu e poi «Chiedi un libro»: scrivi il titolo e la richiesta arriva al bibliotecario. Lì vedi anche la sua risposta.'},
+  {sel:'#btnAdd',se:()=>chiediPuo(),t:'Non trovi un libro? Tocca + e poi «Chiedi un libro»: scrivi il titolo e la richiesta arriva al bibliotecario. Lì vedi anche la sua risposta.'},
   {sel:'#btnFolder',t:'Oppure importa tutti gli EPUB di una cartella in un colpo solo, ad esempio quella dove tieni i libri che leggi con ReadEra.'},
   {sel:'#btnClip',t:'Hai copiato un testo (un articolo, un messaggio, una pagina web)? Toccalo qui per farlo leggere ad alta voce, anche senza che sia un libro.'},
   {sel:'#btnHelp',t:'Da qui puoi rivedere questo tutorial quando vuoi.'}
