@@ -1,8 +1,9 @@
 {
- "mk": 56,
+ "mk": 57,
  "novita": [
+  "Per il bibliotecario: nei tre puntini di un libro, «Correggi il libro». Prima ci prova Biblessia; se non basta, lo invii a Claude",
+  "Quando tocchi stella, orologio o spunta, le copertine degli altri libri restano ferme",
   "Se un libro ha l’indice con la sola voce «Avvio», Biblessia lo ricostruisce da sola",
-  "Per il bibliotecario: nei tre puntini di un libro, «Fallo correggere a Claude»",
   "Per il creatore: su ogni libro vedi se è «Per tutti» o «Solo mio»",
   "Mentre un libro si scarica vedi l’animazione e quanto manca",
   "Per il creatore: inviti per più persone, che si chiudono dopo un numero di persone o a una data e un’ora",
