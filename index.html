@@ -314,7 +314,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 66</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 67</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -455,9 +455,9 @@ body.eink .seg button.on{outline:3px solid #000}
 </div>
 <div id="sheetNome" class="sheet hidden">
   <h2 id="noTit"></h2>
-  <p>Ogni nome è di chi l’ha registrato.</p>
-  <button class="lrow" data-no="altro"><b>Scrivo un altro nome</b><small>Per esempio aggiungi il cognome. Entri subito.</small></button>
-  <button class="lrow" data-no="io"><b>Sono io, voglio rientrare</b><small>Lo chiedo al bibliotecario. Quando dice di sì ritrovi i tuoi libri.</small></button>
+  <p>Qualcuno si è già registrato con questo nome.</p>
+  <button class="lrow" data-no="altro"><b>Sono nuovo: scelgo un altro nome</b><small>Per esempio aggiungi il cognome.</small></button>
+  <button class="lrow" data-no="io"><b>Sono già registrato: chiedo di rientrare</b><small>La richiesta arriva al bibliotecario. Devi aspettare la sua autorizzazione.</small></button>
 </div>
 <div id="sheetChi" class="sheet hidden">
   <h2>Chi lo vede?</h2><p id="chiTit" style="margin:0 0 4px;font-weight:600"></p><p class="muted" id="chiPer"></p>
@@ -3687,7 +3687,7 @@ $('#fSend').onclick=async()=>{
   try{
     const q=await entraAperta({url,l:x.l,nome:x.nome,desc:x.desc,msg:$('#fMsg').value.trim()},n);
     if(!q){openSheet('#sheetFind');$('#fChi').focus();}
-    else if(q==='attesa'){$('#fMsg').value='';closeSheets();toast('Richiesta inviata a '+x.nome);if(!$('#start').classList.contains('hidden')){await attiva('mia');if(!U) await addUser(n);}}
+    else if(q==='attesa'){$('#fMsg').value='';closeSheets();if(rientro) await attesaChiara(x.nome);else toast('Richiesta inviata a '+x.nome);if(!$('#start').classList.contains('hidden')){await attiva('mia');if(!U) await addUser(n);}}
   }catch(e){toast('Non riuscito: '+e.message);}
   $('#fSend').disabled=false;
 };
@@ -4178,7 +4178,7 @@ async function invia(subito,quanto,passi){
 let inv=null;
 /* dopo la richiesta: si spiega che bisogna aspettare, e si va avanti quando ha letto */
 function attesaChiara(nome){
-  $('#fsB').innerHTML='<h2>Richiesta inviata</h2><p style="font-size:17px;line-height:1.5">Per entrare in '+esc(nome||'biblioteca')+' aspetta la risposta del bibliotecario.<br>Quando ti ha accettato, riapri Biblessia: trovi i libri.</p><button class="btn" id="fsOk">Ho capito</button>';
+  $('#fsB').innerHTML='<h2>Richiesta inviata</h2><p style="font-size:17px;line-height:1.5">'+(rientro?'Hai chiesto di rientrare in '+esc(nome||'biblioteca')+'. Aspetta l’autorizzazione del bibliotecario.<br>Quando ti ha autorizzato, riapri Biblessia: ritrovi i tuoi libri.':'Per entrare in '+esc(nome||'biblioteca')+' aspetta la risposta del bibliotecario.<br>Quando ti ha accettato, riapri Biblessia: trovi i libri.')+'</p><button class="btn" id="fsOk">Ho capito</button>';rientro=false;
   $('#fsOk').onclick=closeSheets;openSheet('#sheetFesta');
   return new Promise(ok=>{const t=setInterval(()=>{if($('#sheetFesta').classList.contains('hidden')){clearInterval(t);ok();}},150);});
 }
@@ -4811,13 +4811,13 @@ const chiavePer=(url,l,n)=>leChiavi()[kChiave(url,l,n)]||nuovaChiave();
 function ricordaChiave(d){if(!d||d.capo||!d.token||!d.n) return;try{const c=leChiavi();c[kChiave(d.url,d.l,d.n)]=d.token;localStorage.setItem('biblessia.chiavi',JSON.stringify(c));}catch(e){}}
 const telefono=()=>{try{return window.BibApp&&BibApp.telefono&&BibApp.telefono()||'';}catch(e){return '';}};
 /* il nome è già registrato: un altro nome, oppure il permesso di rientrare */
-let nomeRis=null;
+let nomeRis=null,rientro=false;
 function nomePreso(n){$('#noTit').textContent='Il nome «'+n+'» c’è già';document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetNome');return new Promise(ok=>{nomeRis=ok;const t=setInterval(()=>{if($('#sheetNome').classList.contains('hidden')){clearInterval(t);if(nomeRis===ok){nomeRis=null;ok('');}}},150);});}
 $('#sheetNome').onclick=e=>{const b=e.target.closest('[data-no]');if(!b) return;const f=nomeRis;nomeRis=null;closeSheets();if(f) f(b.dataset.no);};
-async function entraAperta(x,n){   // vero = entrato; 'attesa' = richiesta partita; falso = scrive un altro nome
+async function entraAperta(x,n){rientro=false;   // vero = entrato; 'attesa' = richiesta partita; falso = scrive un altro nome
   const url=x.url||ELENCO_URL,lib={k:nuovoK(),url,l:x.l||'',token:chiavePer(url,x.l,n),nome:x.nome,desc:x.desc||'',n,list:[],v:8,last:0},d=telefono();
   let j=await dPost({a:'chiedi',n,msg:x.msg||'',d},false,lib);
-  if(j.stato==='esiste'){if(await nomePreso(n)!=='io') return false;j=await dPost({a:'chiedi',n,msg:x.msg||'',d,rientro:1},false,lib);}
+  if(j.stato==='esiste'){if(await nomePreso(n)!=='io') return false;rientro=true;j=await dPost({a:'chiedi',n,msg:x.msg||'',d,rientro:1},false,lib);}
   if(j.stato==='no') throw new Error('la richiesta non è stata accettata');
   const via=LIBS.filter(y=>y.url===url&&y.l===(j.l||lib.l));
   if(j.stato!=='ok'){Object.assign(lib,{stato:ATTESA,apri:x.apri||''});LIBS=LIBS.filter(y=>!via.includes(y));LIBS.push(lib);saveD();ricordaChiave(lib);return 'attesa';}
