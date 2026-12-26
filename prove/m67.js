@@ -12,7 +12,7 @@ const j0=c.post(JSON.stringify({t:KEY,l:'b1',a:'porta',si:true}));ok(j0.ap===1&&
 /* app appena scaricata, senza invito */
 const a=await apre('',true);await a.waitForTimeout(900);await a.screenshot({path:OUT+'o1.png'});ok(await a.isVisible('#stAp')&&/Entra in Pbiblio/.test(await a.innerText('#stAp')),'app nuova: nome ed entra');await a.fill('#stNome','Orsola');await a.click('#stVai');await a.waitForTimeout(3000);ok(await dentro(a)&&!a.dia.length&&G().persone.some(x=>x.n==='Orsola')&&!G().attese.length,'dentro, senza permesso');
 /* la stessa persona su un altro telefono */
-const d=await apre('',true);await d.waitForTimeout(900);await d.fill('#stNome','orsola');await d.click('#stVai');await d.waitForTimeout(3000);ok(await dentro(d)&&/Sei tu/.test(d.dia.join())&&G().persone.filter(x=>/orsola/i.test(x.n)).length===1&&G().persone.find(x=>x.n==='Orsola').d===2,'stesso nome: «sei tu?», e nell’elenco resta una persona sola');
+const d=await apre('',true);await d.waitForTimeout(900);await d.fill('#stNome','orsola');await d.click('#stVai');await d.waitForTimeout(3000);ok(await dentro(d)&&!d.dia.length&&G().persone.filter(x=>/orsola/i.test(x.n)).length===1&&G().persone.find(x=>x.n==='Orsola').d===2,'stesso nome: entra senza domande, e nell’elenco resta una persona sola');
 /* il nome del proprietario no */
 const f=await apre('',true);await f.waitForTimeout(900);await f.fill('#stNome','Fra Paolo');await f.click('#stVai');await f.waitForTimeout(900);ok(!await dentro(f)&&/di chi gestisce/.test(await f.innerText('#toast')),'nessuno entra col nome del proprietario');
 /* invito vecchio, già usato o col permesso: entra lo stesso */

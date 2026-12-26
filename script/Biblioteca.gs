@@ -8,8 +8,9 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 17;
+const VERSIONE = 18;
 const FILE_PROGRESSO = '_progresso-lettore.json';
+const FILE_CHAT = '_chat-biblessia.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
 
@@ -141,7 +142,7 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     if (io.capo && p.me) segnaCapo(bib, p.me);
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files) };
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: bib.noch ? null : (leggi('m:' + bib.id) || { v: 0 }) };
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
     return r;
   }
@@ -152,6 +153,9 @@ function gestisci(p) {
     const f = libro(p.id, bib, io), bytes = f.getBlob().getBytes();
     return { name: f.getName(), size: bytes.length, data: Utilities.base64Encode(bytes) };
   }
+  if (a === 'chat') return chat(p, bib, io);
+  if (a === 'scrivi') return scriviChat(p, bib, io);
+  if (a === 'cancella') return cancellaChat(p, bib, io);
   if (a === 'tempo') return contaTempo(p, bib);
   if (a === 'desidera') return desidera(p, bib, io);
   if (a === 'desideri') return { lista: desideri(bib, io) };
@@ -190,7 +194,7 @@ function gestisci(p) {
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
-      nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE, ap: bib.ap ? 1 : 0,
+      nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE, ap: bib.ap ? 1 : 0, ch: bib.noch ? 0 : 1,
       bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg,
       can: io.capo ? canaliCapo() : canaliDi(us[io.k] || {}), em: io.capo ? '' : (us[io.k] || {}).em || ''
     };
@@ -228,6 +232,12 @@ function gestisci(p) {
     });
     return r;
   }
+  if (a === 'chatsi') return conBlocco(function () {
+    const b = biblioteche();
+    b.forEach(function (x) { if (x.id === bib.id) { if (p.si) delete x.noch; else x.noch = 1; } });
+    scrivi('bib', b);
+    return { ok: true, si: !!p.si };
+  });
   if (a === 'cartelle') return cartelle(p, bib);
   if (a === 'cosa') { const sc = scelte(bib), fl = tuttiFile(bib, sc); return { files: fl, lett: quantiLeggono(bib, fl), per: lasciati(bib), doc: sc.doc, mostra: sc.mostra, nasc: sc.nasc, priv: sc.priv, cartelle: nomiCartelle(sc, bib) }; }
   if (a === 'scegli') return conBlocco(function () { return conAvvisi(bib, true, function () { return scegli(p, bib); }); });
@@ -366,6 +376,56 @@ function inAttesa(bib) {
   }
   return r;
 }
+// ---------- chat della biblioteca: una sola, la leggono tutti quelli che sono dentro ----------
+function fileChat(bib) {
+  const it = DriveApp.getFolderById(bib.cartella).getFilesByName(FILE_CHAT);
+  return it.hasNext() ? it.next() : null;
+}
+function leggiChat(f) { return f ? JSON.parse(f.getBlob().getDataAsString()) : []; }
+function salvaChat(bib, f, l, ultimo) {
+  const s = JSON.stringify(l), m = leggi('m:' + bib.id) || { v: 0 };
+  if (f) f.setContent(s); else DriveApp.getFolderById(bib.cartella).createFile(FILE_CHAT, s, 'application/json');
+  m.v++;
+  if (ultimo) { m.ts = ultimo.ts; m.u = ultimo.u; }
+  scrivi('m:' + bib.id, m);
+  return m.v;
+}
+function chat(p, bib, io) {
+  if (bib.noch) return { spenta: 1 };
+  const m = leggi('m:' + bib.id) || { v: 0 };
+  if (Number(p.v) === m.v) return { v: m.v, uguale: 1 };          // niente di nuovo: non si apre nemmeno il file
+  return { v: m.v, l: leggiChat(fileChat(bib)).map(function (x) {
+    return { i: x.i, n: x.n, t: x.t, ts: x.ts, b: x.b || 0, io: x.k === (io.k || 'capo') ? 1 : 0 };
+  }) };
+}
+function scriviChat(p, bib, io) {
+  if (bib.noch) return { error: 'la chat è spenta' };
+  const t = String(p.testo || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1000);
+  if (!t) return { error: 'scrivi qualcosa' };
+  const k = io.k || 'capo';
+  freno('chat-' + k.slice(0, 12), 30);
+  const x = { i: Utilities.getUuid().slice(0, 12), k: k, u: io.capo ? 'capo' : io.uid, n: io.capo ? nomeLettore(p.n) || bib.nome : io.n, t: t, ts: Date.now() };
+  if (io.ruolo === 'bibliotecario') x.b = 1;
+  const v = conBlocco(function () {
+    const f = fileChat(bib), l = leggiChat(f);
+    l.push(x);
+    return salvaChat(bib, f, l.slice(-300), x);
+  });
+  if (!io.capo) {                                                   // un avviso ogni 10 minuti, non uno per messaggio
+    const c = CacheService.getScriptCache(), q = 'chatav-' + bib.id;
+    if (!c.get(q)) { c.put(q, '1', 600); avvisaCapo(x.n + ' ha scritto nella chat di ' + bib.nome + ':\n"' + t.slice(0, 300) + '"'); }
+  }
+  return { ok: true, v: v };
+}
+function cancellaChat(p, bib, io) {
+  return conBlocco(function () {
+    const f = fileChat(bib), l = leggiChat(f), k = io.k || 'capo';
+    const r = l.filter(function (x) { return !(x.i === p.i && (io.ruolo === 'bibliotecario' || x.k === k)); });
+    if (r.length === l.length) return { error: 'questo messaggio non lo puoi cancellare' };
+    return { ok: true, v: salvaChat(bib, f, r) };
+  });
+}
+
 /* la stessa persona su più dispositivi: stesso nome, chiavi diverse */
 function primo(us, k) { for (const x in us) if (us[x].uid === us[k].uid) return x === k; return true; }
 function gemelli(bib, k) {
