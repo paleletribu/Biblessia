@@ -171,6 +171,7 @@ details.pers{padding:0}details.pers>summary{display:flex;align-items:center;just
 sup.nt{color:var(--acc);font-weight:700;font-family:system-ui;font-size:.72em;padding:.7em .5em .5em;margin:-.7em -.25em -.5em -.1em;cursor:pointer}#ntT p{font:calc(var(--fs)*.95)/1.55 var(--font);margin:0 0 .6em}
 .card .cover{position:relative}.dlb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.62);color:#fff;font:700 15px system-ui;z-index:2}.card.scar .cvb{display:none}
 .dll{position:relative;width:44px;height:30px;perspective:120px}.dll:before,.dll:after{content:'';position:absolute;top:0;width:21px;height:30px;background:rgba(255,255,255,.28);border:2px solid #fff;box-sizing:border-box}.dll:before{left:0;border-radius:4px 0 0 4px;border-right-width:1px}.dll:after{right:0;border-radius:0 4px 4px 0;border-left-width:1px}
+.copa{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.copa input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}.copa b,.copa mark{font-family:Georgia,'Noto Serif','Times New Roman',serif;font-size:1.08em}.copa span{min-width:0;overflow-wrap:anywhere}.copa small{color:var(--mut)}.copa span>small:last-child{display:block;margin-top:3px;line-height:1.4}.copa mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
 .dll i{position:absolute;z-index:1;top:3px;left:22px;width:18px;height:24px;background:#fff;border-radius:0 3px 3px 0;transform-origin:left center;animation:sfoglia 1.8s ease-in-out infinite;opacity:0}.dll i:nth-child(2){animation-delay:.6s}.dll i:nth-child(3){animation-delay:1.2s}
 @keyframes sfoglia{0%{transform:rotateY(0);opacity:0}12%{opacity:.95}70%{transform:rotateY(-178deg);opacity:.95}85%,100%{transform:rotateY(-180deg);opacity:0}}
 .dlb u{display:block;width:70%;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}.dlb s{display:block;height:100%;border-radius:3px;background:#fff;transition:width .3s}.dlb.att s{animation:vaevieni 1.3s ease-in-out infinite alternate}@keyframes vaevieni{from{transform:translateX(0)}to{transform:translateX(186%)}}
@@ -307,7 +308,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 58</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 59</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -452,6 +453,7 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="sheetCorr" class="sheet hidden">
   <h2>Correggi il libro</h2><p id="coTit" style="margin:0 0 6px;font-weight:600"></p>
   <div id="coDiag"></div>
+  <div class="gcard hidden" id="coPar"></div>
   <div class="gcard" id="coUno"><b>Correggi con Biblessia</b><p>Sistema da sola quello che può. Il libro che hai adesso resta com’è: ti faccio una copia da provare.</p><div class="gbt"><button class="btn" id="coBib" disabled>Preparo il libro…</button></div></div>
   <div class="gcard hidden" id="coOk"><b>L’hai provato?</b><p>Se va bene, mettilo nella biblioteca. Poi butta il vecchio nel cestino.</p><div class="gbt"><button class="btn" id="coMetti">Va bene: mettilo nella biblioteca</button></div></div>
   <div class="gcard hidden" id="coDue"><b id="coDueT">Non basta? Invialo a Claude</b><p>Copio già il messaggio con quello che ho trovato. Scegli <b>Claude</b>, incolla il messaggio e invia. Quando te lo ridà, aggiungilo con <b>+</b>.</p><div class="gbt"><button class="btn2" id="coVai" disabled>Invia a Claude</button><button class="btn2" id="coCopia">Copia solo il messaggio</button></div></div>
@@ -4233,12 +4235,87 @@ async function correggiEpub(blob){
   if(navS?ril<prima*.98:ril!==prima) throw new Error('il controllo non torna, non ho cambiato niente');
   return {fatto,blob:nuovo,resta:await resta(e2)};
 }
-let coF=null,coM='',coT=null,coN=null;
-const coMsg=(tit,g,f)=>'Ti allego un EPUB scritto male: «'+tit+'». Me lo correggi?\n'+(f&&f.length?'Biblessia ha già sistemato:\n'+f.map(x=>'- '+x).join('\n')+'\n':'')+(g.length?'Biblessia ha trovato:\n'+g.map(x=>'- '+x).join('\n')+'\n':'')+'\nCosa fare:\n- riunisci le frasi e le parole spezzate, togli numeri di pagina e intestazioni ripetute;\n- metti i titoli dei capitoli come titoli veri e rifai l’indice completo;\n- collega le note al loro numero;\n- correggi solo gli errori di battitura evidenti, senza cambiare le parole dell’autore, e dimmi quali;\n- tieni copertina, immagini, corsivi, titolo e autore.\nAlla fine controlla che non manchi niente e ridammi un file .epub.';
+/* ---------- parole sbagliate: dizionario italiano (0,4 MB, si scarica solo quando serve) e scambi tipici delle scansioni ---------- */
+let DIZ=null;
+async function dizionario(){
+  if(DIZ) return DIZ;
+  const q=await fetch('dizionario/it.gz');if(!q.ok) throw new Error('dizionario non scaricato');
+  const t=await new Response(q.body.pipeThrough(new DecompressionStream('gzip'))).text(),k=t.indexOf('\n\n'),R=new Map(),W=new Map(),memo=new Map();
+  for(const l of t.slice(0,k).split('\n')){if(l[0]==='#') continue;const [f,via,agg,c]=l.split(' '),a=agg==='0'?'':agg.split('/')[0],u=a.slice(-1);if(!R.has(u)) R.set(u,[]);R.get(u).push({f,via:via==='0'?'':via,a,c:c==='.'?null:new RegExp(c+'$')});}
+  for(const l of t.slice(k+2).split('\n')){const i=l.indexOf('/');if(i<0){if(!W.has(l)) W.set(l,'');}else W.set(l.slice(0,i),(W.get(l.slice(0,i))||'')+l.slice(i+1));}
+  const una=(w,pf)=>{
+    const g0=W.get(w);if(g0!==undefined&&(!pf||g0.includes(pf))) return true;
+    for(const u of [w.slice(-1),'']) for(const x of R.get(u)||[]) if(w.length>x.a.length&&w.endsWith(x.a)){const b=w.slice(0,w.length-x.a.length)+x.via,g=W.get(b);if(g&&g.includes(x.f)&&(!pf||g.includes(pf))&&(!x.c||x.c.test(b))) return true;}
+    if(!pf) for(const [p,f] of [['ri','J'],['stra','d'],['pre','e']]) if(w.length>p.length+2&&w.startsWith(p)&&una(w.slice(p.length),f)) return true;
+    return false;
+  };
+  DIZ=w=>{let v=memo.get(w);if(v===undefined){v=una(w)||una(w[0].toUpperCase()+w.slice(1));memo.set(w,v);}return v;};
+  DIZ.nome=w=>!una(w);   // esiste solo con la maiuscola: Irlanda
+  return DIZ;
+}
+const SCAMBI=[['fj','ù'],['fj','ú'],['rn','m'],['m','rn'],['ii','n'],['n','ii'],['li','h'],['h','li'],['cl','d'],['d','cl'],['l','i'],['i','l'],['0','o'],['1','l'],['1','i'],['5','s'],['c','e'],['e','c'],['f','t'],['t','f'],['f','s'],['u','n'],['n','u'],['b','h'],['h','b'],['6','ò'],['nm','m']];
+const ACC={a:'à',e:'è',i:'ì',o:'ò',u:'ù'},PAR=/[\p{L}\d]+/gu;
+/* giro su tutte le parole del testo; salta quelle con l'apostrofo, il trattino o divise tra due pezzi */
+function giraParole(corpo,fn){
+  const l=nodiTesto(corpo),bl=n=>n.parentElement&&n.parentElement.closest(BLKSEL+',div');
+  l.forEach((n,i)=>{const t=n.nodeValue;for(const m of t.matchAll(PAR)){
+    const w=m[0],a=m.index,z=a+w.length;
+    if(/['’\-\u00AD]/.test(t[z]||'')||/[\-\u00AD]/.test(t[a-1]||'')) {fn(n,a,w,false);continue;}
+    if(!a&&l[i-1]&&/[\p{L}\d\-\u00AD]$/u.test(l[i-1].nodeValue)&&bl(l[i-1])===bl(n)){fn(n,a,w,false);continue;}
+    if(z===t.length&&l[i+1]&&/^[\p{L}\d\-'’\u00AD]/u.test(l[i+1].nodeValue)&&bl(l[i+1])===bl(n)){fn(n,a,w,false);continue;}
+    fn(n,a,w,true);
+  }});
+}
+async function capitoliDi(ep){const o=[],dec=new TextDecoder('utf-8');for(const p of new Set(ep.spine)){const d=await ep.zip.get(p);if(!d) continue;const x=parseMarkup(dec.decode(d).replace(/^\uFEFF/,'')),b=x.getElementsByTagName('body')[0];if(b) o.push({p,d:x,b});}return o;}
+/* restituisce {l:[{da,a,n,prima,dopo}]}: solo parole che non esistono e con una sola correzione possibile, già usata nel libro */
+async function cercaParole(blob){
+  const cap=await capitoliDi(await parseEpub(await blob.arrayBuffer()));
+  let camp='';for(const x of cap){camp+=' '+x.b.textContent.slice(0,1500);if(camp.length>6000) break;}
+  if(!/^it/i.test(guessLang(camp.replace(/\s+/g,' '))||'')) return {l:[]};
+  const sa=await dizionario(),N=new Map(),occ=new Map(),pausa=()=>new Promise(f=>setTimeout(f,10));let q=0;
+  const seq=[];
+  for(const x of cap){giraParole(x.b,(n,a,w,ok)=>{const k=w.toLowerCase();N.set(k,(N.get(k)||0)+1);seq.push({n,a,w,k,ok});});seq.push(null);if(++q%8===0) await pausa();}
+  const ignota=k=>k.length>3&&/\p{L}/u.test(k)&&!/^\d+$/.test(k)&&!sa(k);
+  for(let i=0;i<seq.length;i++){
+    const y=seq[i];if(i%20000===19999) await pausa();if(!y||!ignota(y.k)) continue;
+    let o=occ.get(y.k);if(!o) occ.set(y.k,o={y:null,nomi:0,n:0,male:0,str:0});o.n++;
+    if(!y.ok){o.male++;continue;}
+    if(/^\p{Lu}[^\p{Lu}]*$/u.test(y.w)) o.nomi++;
+    let e=0;for(let j=Math.max(0,i-5);j<=i+5&&j<seq.length;j++) if(j!==i&&seq[j]&&seq[j].k!==y.k&&ignota(seq[j].k)) e++;
+    if(e>1) o.str++;   // in mezzo ad altre parole sconosciute: è un'altra lingua
+    if(!o.y) o.y=y;
+  }
+  const l=[];
+  for(const [k,o] of occ){
+    if(!o.y||o.n>4||o.male||o.str||o.nomi===o.n||(k.match(/\d/g)||[]).length>k.length/3) continue;
+    const c=new Set(),prova=v=>{if(v!==k&&N.has(v)&&N.get(v)>=o.n&&sa(v)) c.add(v);};
+    for(const [a,b] of SCAMBI) for(let i=k.indexOf(a);i>=0;i=k.indexOf(a,i+1)) prova(k.slice(0,i)+b+k.slice(i+a.length));
+    if(ACC[k.slice(-1)]) prova(k.slice(0,-1)+ACC[k.slice(-1)]);
+    if(c.size!==1) continue;
+    const {n,a,w}=o.y,t=n.nodeValue,pr=t.slice(0,a).replace(/\s+/g,' ').slice(-38),dp=t.slice(a+w.length).replace(/\s+/g,' ').slice(0,38);
+    const v=[...c][0];l.push({da:k,a:sa.nome(v)?v[0].toUpperCase()+v.slice(1):v,n:o.n,w,prima:pr,dopo:dp});
+  }
+  return {l};
+}
+const comeEra=(w,v)=>(w.match(/\p{Lu}/gu)||[]).length>w.length/2?v.toUpperCase():/^\p{Lu}/u.test(w)?v[0].toUpperCase()+v.slice(1):v;
+async function correggiParole(blob,l){
+  const m=new Map(l.map(x=>[x.da,x.a])),ep=await parseEpub(await blob.arrayBuffer()),cambi=new Map();let n=0;
+  for(const x of await capitoliDi(ep)){
+    const q=[];giraParole(x.b,(nd,a,w,ok)=>{if(ok&&m.has(w.toLowerCase())) q.push([nd,a,w]);});if(!q.length) continue;
+    for(const [nd,a,w] of q.reverse()){const t=nd.nodeValue;nd.nodeValue=t.slice(0,a)+comeEra(w,m.get(w.toLowerCase()))+t.slice(a+w.length);n++;}
+    cambi.set(x.p,scriviDoc(x.d));
+  }
+  if(!n) return {blob,n};
+  const nuovo=await scriviZip(ep.zip,cambi),conta=async e=>(await capitoliDi(e)).reduce((s,x)=>s+(x.b.textContent.match(/\S+/g)||[]).length,0);
+  if(await conta(ep)!==await conta(await parseEpub(await nuovo.arrayBuffer()))) throw new Error('il controllo non torna, non ho cambiato niente');
+  return {blob:nuovo,n};
+}
+let coF=null,coM='',coT=null,coN=null,coP=[],coG=[];const TROPPE=40;
+const coMsg=(tit,g,f,pa)=>'Ti allego un EPUB scritto male: «'+tit+'». Me lo correggi?\n'+(f&&f.length?'Biblessia ha già sistemato:\n'+f.map(x=>'- '+x).join('\n')+'\n':'')+(g.length?'Biblessia ha trovato:\n'+g.map(x=>'- '+x).join('\n')+'\n':'')+(pa&&pa.length?'Parole sospette, da controllare nel libro ('+pa.length+'):\n'+pa.slice(0,150).map(x=>x.w+' → '+comeEra(x.w,x.a)).join(', ')+'\n':'')+'\nCosa fare:\n- riunisci le frasi e le parole spezzate, togli numeri di pagina e intestazioni ripetute;\n- metti i titoli dei capitoli come titoli veri e rifai l’indice completo;\n- collega le note al loro numero;\n- correggi solo gli errori di battitura evidenti, senza cambiare le parole dell’autore, e dimmi quali;\n- tieni copertina, immagini, corsivi, titolo e autore.\nAlla fine controlla che non manchi niente e ridammi un file .epub.';
 const coLista=(t,l)=>'<p>'+t+'</p><ul style="margin:0 0 10px;padding-left:20px;line-height:1.5">'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
 const coMostra=(uno,ok,due)=>{$('#coUno').classList.toggle('hidden',!uno);$('#coOk').classList.toggle('hidden',!ok);$('#coDue').classList.toggle('hidden',!due);};
 $('#cmCorr').onclick=async()=>{
-  const t=tgt;if(!t) return;closeSheets();coF=null;coN=null;coT=t;const prova=t.b&&t.b.corr,tit=(t.b?t.b.title:remT(t.f)).replace(/ \(corretto\)$/,''),b=$('#coBib');coM=coMsg(tit,[],prova&&prova.fatto);
+  const t=tgt;if(!t) return;closeSheets();coF=null;coN=null;coP=[];coT=t;$('#coPar').classList.add('hidden');const prova=t.b&&t.b.corr,tit=(t.b?t.b.title:remT(t.f)).replace(/ \(corretto\)$/,''),b=$('#coBib');coM=coMsg(tit,[],prova&&prova.fatto);
   $('#coTit').textContent=tit;$('#coDiag').innerHTML='<p class="muted"><span class="spin"></span> Guardo cosa non va…</p>';b.disabled=true;b.textContent='Preparo il libro…';$('#coVai').disabled=true;$('#coDueT').textContent='Non basta? Invialo a Claude';coMostra(!prova,!!prova,!!prova);openSheet('#sheetCorr');
   try{
     let blob,name;
@@ -4251,29 +4328,46 @@ $('#cmCorr').onclick=async()=>{
     const g=await esaminaLibro(await openAny('epub',blob));if(coT!==t) return;
     coM=coMsg(tit,g.idx?[g.idx].concat(g):g,prova&&prova.fatto);
     const nota=g.nota?'<p class="muted">'+esc(g.nota)+'</p>':'';
-    $('#coDiag').innerHTML=(prova?coLista('Ho già sistemato:',prova.fatto):'')+(g.length?coLista(prova?'Resta da sistemare:':'Ho trovato:',g):prova?'':'<p>'+(nota?'Nel testo non trovo errori evidenti.':'Da sola non trovo errori evidenti. Se ne hai visto uno, invialo a Claude e scrivilo nel messaggio.')+'</p>')+nota;
-    b.disabled=false;b.textContent='Correggi con Biblessia';if(!prova&&!g.length&&!nota) coMostra(false,false,true);
+    $('#coDiag').innerHTML=(prova?coLista('Ho già sistemato:',prova.fatto):'')+(g.length?coLista(prova?'Resta da sistemare:':'Ho trovato:',g):prova?'':'<p>'+(nota?'Nel testo non trovo errori evidenti.':'Non vedo errori evidenti. Posso cercare se ci sono parole sbagliate.')+'</p>')+nota;
+    b.disabled=false;b.textContent='Correggi con Biblessia';if(!prova&&!g.length&&!nota) coMostra(true,false,true);
   }catch(e){if(coT!==t) return;$('#coDiag').innerHTML='<p>Questo libro non si apre: '+esc(e.message)+'.</p>';coMostra(false,false,!/DRM/.test(e.message)&&!!coF);}
 };
+function coParole(tutte){
+  const c=$('#coPar'),n=coP.length;c.classList.toggle('hidden',!n);if(!n) return;
+  if(n>TROPPE&&!tutte){
+    c.innerHTML='<b>'+n+' parole sospette</b><p>Sono tante: conviene inviare il libro a Claude. La lista è già nel messaggio.</p><div class="gbt"><button class="btn2" id="coTutte">Le guardo io</button></div>';
+    coP.forEach(x=>{x.si=false;});$('#coTutte').onclick=()=>{coP.forEach(x=>{x.si=true;});coParole(true);};return;
+  }
+  c.innerHTML='<b>'+(n===1?'Una parola sospetta':n+' parole sospette')+'</b><p>Togli la spunta a quelle che vanno lasciate come sono.</p>'+coP.map((x,i)=>`<label class="copa"><input type="checkbox" data-cp="${i}"${x.si?' checked':''}><span><b>${esc(x.w)} → ${esc(comeEra(x.w,x.a))}</b>${x.n>1?' <small>('+x.n+' volte)</small>':''}<small>…${esc(x.prima)}<mark>${esc(x.w)}</mark>${esc(x.dopo)}…</small></span></label>`).join('');
+}
+$('#coPar').onchange=e=>{const i=e.target.dataset.cp;if(i!==undefined){coP[+i].si=e.target.checked;coTasto();}};
+const coTasto=()=>{const n=coP.filter(x=>x.si).length,b=$('#coBib');b.textContent=n?(n===1?'Correggi la parola':'Correggi le '+n+' parole')+' e prova il libro':'Prova il libro corretto';b.disabled=!n&&!coN.fatto.length;};
+$('#coPar').addEventListener('click',e=>{if(e.target.id==='coTutte') coTasto();});
 $('#coBib').onclick=async()=>{
   const t=coT,b=$('#coBib'),tit=$('#coTit').textContent;if(!coF) return;
   if(coN){   // la copia corretta, solo su questo telefono finché non va bene
     b.disabled=true;
     try{
-      const f=new File([coN.blob],coF.name,{type:'application/epub+zip'}),k=f.name+'|'+f.size,vf=t.f||(t.b&&dFileOf(t.b));
-      if(!books.some(x=>x.key===k)){impProva={corr:{fatto:coN.fatto,priv:vf?!!vf.p:!!(t.b&&t.b.priv)}};try{await importFiles([f]);}finally{impProva=null;}}
+      const sc=coP.filter(x=>x.si);let bl=coN.blob,fatto=coN.fatto;
+      if(sc.length){const r=await correggiParole(bl,sc);bl=r.blob;fatto=fatto.concat('parole corrette: '+sc.slice(0,60).map(x=>x.w+' → '+comeEra(x.w,x.a)).join(', '));}
+      const f=new File([bl],coF.name,{type:'application/epub+zip'}),k=f.name+'|'+f.size,vf=t.f||(t.b&&dFileOf(t.b));
+      if(D.list.some(x=>dKey(x)===k)) throw new Error('la copia corretta è già nella biblioteca');
+      if(!books.some(x=>x.key===k)){impProva={corr:{fatto,priv:vf?!!vf.p:!!(t.b&&t.b.priv)}};try{await importFiles([f]);}finally{impProva=null;}}
       const m=books.find(x=>x.key===k);if(!m) throw new Error('copia non riuscita');
       if(m.corr&&!/ \(corretto\)$/.test(m.title)){m.title=tit+' (corretto)';if(t.b&&t.b.cover&&!t.b.gen){m.cover=t.b.cover;m.gen=false;}await rq(store('books','readwrite').put(m));}
       closeSheets();renderLib();openBook(m.id);
     }catch(e){toast('Non riuscito: '+e.message);b.disabled=false;}
     return;
   }
-  b.disabled=true;b.innerHTML='<span class="spin" style="display:inline-block;vertical-align:-3px"></span> Correggo…';
+  b.disabled=true;const gira=x=>{b.innerHTML='<span class="spin" style="display:inline-block;vertical-align:-3px"></span> '+x;};gira('Correggo…');
   try{
-    const r=await correggiEpub(coF);if(coT!==t) return;coM=coMsg(tit,r.resta,r.fatto);
-    if(!r.blob){$('#coDiag').innerHTML=(r.resta.length?coLista('Ho trovato:',r.resta):'')+'<p>Questi errori da sola non li so sistemare.</p>';$('#coDueT').textContent='Invialo a Claude';coMostra(false,false,true);return;}
-    coN=r;$('#coDiag').innerHTML=coLista('Ho sistemato:',r.fatto)+(r.resta.length?coLista('Resta da sistemare:',r.resta):'');
-    b.disabled=false;b.textContent='Prova il libro corretto';coMostra(true,false,true);
+    const r=await correggiEpub(coF);if(coT!==t) return;gira('Cerco parole sbagliate…');
+    let sbagl='';try{coP=(await cercaParole(r.blob||coF)).l.map(x=>Object.assign(x,{si:true}));}catch(e){console.error(e);coP=[];sbagl='<p class="muted">Non ho potuto controllare le parole: '+esc(e.message)+'.</p>';}
+    if(coT!==t) return;coM=coMsg(tit,r.resta,r.fatto,coP);
+    if(!r.blob&&!coP.length){$('#coDiag').innerHTML=(r.resta.length?coLista('Ho trovato:',r.resta)+'<p>Questi errori da sola non li so sistemare.</p>':'<p>Non ho trovato niente da correggere. Se hai visto un errore, invialo a Claude e scrivilo nel messaggio.</p>')+sbagl;$('#coDueT').textContent='Invialo a Claude';coMostra(false,false,true);return;}
+    coN={blob:r.blob||coF,fatto:r.fatto};$('#coDiag').innerHTML=(r.fatto.length?coLista('Ho sistemato:',r.fatto):'')+(r.resta.length?coLista('Resta da sistemare:',r.resta):'')+sbagl;
+    coParole();coTasto();coMostra(r.fatto.length>0||coP.length<=TROPPE,false,true);
+    if(coP.length>TROPPE){const u=$('#coTutte');u&&u.addEventListener('click',()=>coMostra(true,false,true));}
   }catch(e){if(coT!==t) return;console.error(e);$('#coDiag').innerHTML='<p>Non sono riuscita a correggerlo: '+esc(e.message)+'.</p>';coMostra(false,false,true);}
 };
 $('#coMetti').onclick=async()=>{

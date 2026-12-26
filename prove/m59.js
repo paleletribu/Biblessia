@@ -30,8 +30,8 @@ await p.click('[data-del]');await W(300);await p.click('#cmCorr');await W(1500);
 await p.evaluate(()=>{window.SH=null;navigator.canShare=()=>true;navigator.share=async o=>{window.SH=o.files[0].size};copyText=async t=>{window.CP=t;return true;};});await p.click('#coVai');await W(400);const r=await p.evaluate(()=>[SH,CP,+books[0].key.split('|').pop()]);ok(r[0]===r[2]&&/ha già sistemato/.test(r[1]),'a Claude va la copia già corretta, col messaggio');
 await p.click('#coMetti');await W(2500);ok(nf()===2&&await p.evaluate(()=>!books[0].corr&&books[0].title==='Storie del convento'&&!!dFileOf(books[0])),'messo in biblioteca');
 /* un libro «Solo mio» resta «Solo mio» */
-{const l=c.get({t:KEY,l:'b1'}).files;const d=l.find(f=>f.size===fs.statSync('/tmp/male59.epub').size);c.post(JSON.stringify({t:KEY,l:'b1',a:'privato',id:d.id,si:true}));}
+{const l=c.get({t:KEY,l:'b1'}).files;const nu=l.find(f=>f.size!==fs.statSync('/tmp/male59.epub').size);const rr=c.post(JSON.stringify({t:KEY,l:'b1',a:'trash',id:nu.id}));console.log(JSON.stringify(rr).slice(0,80));const d=l.find(f=>f.size===fs.statSync('/tmp/male59.epub').size);c.post(JSON.stringify({t:KEY,l:'b1',a:'privato',id:d.id,si:true}));}
 await p.evaluate(async()=>{await delBook(books[0].id,true);await dSync(true);});await W(1500);
-const priv=await p.evaluate(()=>D.list.findIndex(f=>f.p));await p.evaluate(i=>openRemMenu(i),priv);await W(300);await p.click('#cmCorr');await W(1500);await p.click('#coBib');await W(1500);await p.click('#coBib');await W(3000);ok(await p.evaluate(()=>books[0]&&books[0].corr&&books[0].corr.priv===true),'un libro «Solo mio» corretto resta «Solo mio»');
+const priv=await p.evaluate(()=>D.list.findIndex(f=>f.p));await p.evaluate(i=>openRemMenu(i),priv);await W(300);await p.click('#cmCorr');await W(1500);await p.click('#coBib');await W(4000);await p.click('#coBib');await W(4000);ok(await p.evaluate(()=>books[0]&&books[0].corr&&books[0].corr.priv===true),'un libro «Solo mio» corretto resta «Solo mio»');
 await p.evaluate(()=>closeReader());await W(700);
 console.log('ERRORI',JSON.stringify(e));await b.close();})();
