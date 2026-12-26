@@ -307,7 +307,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 57</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 58</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -910,7 +910,7 @@ async function chapterBlocks(html,path,zip,urls){
   return out.filter(b=>b.type!=='img'||b.src);
 }
 /* ---------- indice rifatto: molti EPUB (spesso convertiti da Kindle o da PDF) hanno solo la voce «Avvio» ---------- */
-const IDX_V=1;
+const IDX_V=2;
 const IDX_PAR=/^(?:capitolo|cap\.|parte|libro|sezione|lettera|canto|atto|scena|lezione|tappa|giorno|racconto|quaderno|prologo|epilogo|premessa|prefazione|postfazione|introduzione|conclusion[ei]|appendice|ringraziamenti|nota (?:dell|all|del|introduttiv|biografic)|note|bibliografia|cronologia|chapter|part|preface|introduction|foreword|epilogue|prologue|appendix|cap[ií]tulo)(?=[\s.:,–—-]|$)/i;
 const IDX_ORD=/^(?:[IVXLC]{1,7}|\d{1,3})[°ª^.]?\s+(?:questione|parte|capitolo|lettera|giorno|ora|libro|quaderno|incontro|catechesi|meditazione|lezione|stazione)(?=[\s.:,–—-]|$)/i;
 const IDX_NUM=/^(?:\d{1,3}|[IVXLC]{1,7})[.)]?$/;
@@ -980,6 +980,9 @@ async function rifaiIndice(zip,spine,pausa){
       if(k-i>=4&&out.length-(k-i)>=4) out.splice(i,k-i);
       i=Math.max(i+1,k-(k-i>=4?k-i:0)+1);
     }
+    /* pagina «Indice» all'inizio: le sue righe tornano più avanti come titoli veri, si tengono solo quelli */
+    {const ug=t=>t.toLowerCase().replace(/[^\p{L}\d]+/gu,' ').trim(),q=out.findIndex(e=>/(?:^|· )(?:indice|sommario)\b[^·]{0,20}$/i.test(e.label));
+      if(q>=0&&out[q+1]&&out[q].p<tot*.1){const x=ug(out[q+1].label);let k=q+2;while(k<out.length&&ug(out[k].label)!==x) k++;if(k<out.length&&out[k].p-out[q].p<tot*.12) out.splice(q+1,k-q-1);}}
     for(const e of out){
       e.label=e.label.replace(/^\d{1,3} · (?=[IVXLC]{1,7}(?: ·|$))/,'');
       if(IDX_NUM.test(e.label)||e.label.length<2){const n=B.slice(e.i1+1,e.i1+4).find(b=>b.c===e.ch&&b.t.length>12&&/\p{L}{3}/u.test(b.t));if(n) e.label+=' · '+(n.t.length>40?n.t.slice(0,40).replace(/\s+\S*$/,'')+'…':n.t);}
@@ -4102,7 +4105,11 @@ async function esaminaLibro(ep){
   }
   if(tot<ep.spine.length*200&&img>=ep.spine.length*.6) g.push('le pagine sono fotografie: il testo va riconosciuto');
   const vuote=(await pagineVuote(ep)).size;if(vuote) g.push('pagine quasi vuote, una per ogni titolo ('+vuote+')');
-  if(indicePovero(ep.toc,ep.spine.length)) g.push('l’indice è da rifare ('+(ep.toc.length===1?'ha una voce sola':'ha '+ep.toc.length+' voci')+')');
+  if(indicePovero(ep.toc,ep.spine.length)){
+    const h=ep.toc.length===1?'ha una voce sola':'ha '+ep.toc.length+' voci',n=(await rifaiIndice(ep.zip,ep.spine,()=>new Promise(f=>setTimeout(f,10)))).l.length;
+    if(n>ep.toc.length){g.idx='l’indice scritto nel file '+h;g.nota='L’indice scritto nel file '+h+', ma qui lo vedi già completo: Biblessia lo ha rifatto da sola ('+n+' voci). Correggilo se vuoi averlo completo anche nelle altre app.';}
+    else g.push('l’indice è da rifare ('+h+')');
+  }
   else if(indiceTagliato(ep.toc)) g.push('l’indice potrebbe essere incompleto (si ferma a 50 voci)');
   if(nb&&rot.length>Math.max(12,nb*.06)&&sonoFrasi(rot)) g.push('le frasi sono spezzate a metà in tanti paragrafi (circa '+rot.length+' volte)');
   if(divise>12) g.push('parole divise dal trattino («bibliote- ca», circa '+divise+' volte)');
@@ -4242,9 +4249,10 @@ $('#cmCorr').onclick=async()=>{
     if(coT!==t) return;
     coF=new File([blob],name,{type:'application/epub+zip'});$('#coVai').disabled=false;
     const g=await esaminaLibro(await openAny('epub',blob));if(coT!==t) return;
-    coM=coMsg(tit,g,prova&&prova.fatto);
-    $('#coDiag').innerHTML=(prova?coLista('Ho già sistemato:',prova.fatto):'')+(g.length?coLista(prova?'Resta da sistemare:':'Ho trovato:',g):prova?'':'<p class="muted">Da sola non trovo errori evidenti. Se ne hai visto uno, invialo a Claude e scrivilo nel messaggio.</p>');
-    b.disabled=false;b.textContent='Correggi con Biblessia';if(!prova&&!g.length) coMostra(false,false,true);
+    coM=coMsg(tit,g.idx?[g.idx].concat(g):g,prova&&prova.fatto);
+    const nota=g.nota?'<p class="muted">'+esc(g.nota)+'</p>':'';
+    $('#coDiag').innerHTML=(prova?coLista('Ho già sistemato:',prova.fatto):'')+(g.length?coLista(prova?'Resta da sistemare:':'Ho trovato:',g):prova?'':'<p>'+(nota?'Nel testo non trovo errori evidenti.':'Da sola non trovo errori evidenti. Se ne hai visto uno, invialo a Claude e scrivilo nel messaggio.')+'</p>')+nota;
+    b.disabled=false;b.textContent='Correggi con Biblessia';if(!prova&&!g.length&&!nota) coMostra(false,false,true);
   }catch(e){if(coT!==t) return;$('#coDiag').innerHTML='<p>Questo libro non si apre: '+esc(e.message)+'.</p>';coMostra(false,false,!/DRM/.test(e.message)&&!!coF);}
 };
 $('#coBib').onclick=async()=>{
