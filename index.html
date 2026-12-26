@@ -308,7 +308,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 59</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 60</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -4951,7 +4951,7 @@ async function save(){
 function flushSave(){clearTimeout(saveT);return save().then(()=>flushPush(true));}
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden') flushSave();
-  else if(!cur&&dConfigured()&&Date.now()-(D.last||0)>300000) dSync(true);
+  else if(!cur&&dConfigured()&&Date.now()-(D.last||0)>(D.ruolo==='bibliotecario'?15000:300000)) dSync(true);   // chi gestisce arriva spesso da un avviso di Telegram: la richiesta si deve vedere subito
 });
 
 async function mostraNota(sup){
