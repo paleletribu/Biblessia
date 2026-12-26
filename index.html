@@ -174,6 +174,7 @@ sup.nt{color:var(--acc);font-weight:700;font-family:system-ui;font-size:.72em;pa
 .lann{display:block;margin:-2px 0 14px auto;height:auto;min-height:40px;padding:8px 14px;font-size:14px}
 a.btn,a.btn2{display:inline-flex;align-items:center}a.btn.hidden,a.btn2.hidden{display:none}#incTxt{font:16px/1.4 system-ui;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);box-sizing:border-box}
 .pall{display:inline-block;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#d93025;color:#fff;font:700 13px/22px system-ui;text-align:center;vertical-align:1px}.btn .pall{background:#fff;color:#b3261e}
+#start.ap .lrow{display:none}#start.ap #stApT{display:block}
 .copa{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.copa input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}.copa b,.copa mark{font-family:Georgia,'Noto Serif','Times New Roman',serif;font-size:1.08em}.copa span{min-width:0;overflow-wrap:anywhere}.copa small{color:var(--mut)}.copa span>small:last-child{display:block;margin-top:3px;line-height:1.4}.copa mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
 .dll i{position:absolute;z-index:1;top:3px;left:22px;width:18px;height:24px;background:#fff;border-radius:0 3px 3px 0;transform-origin:left center;animation:sfoglia 1.8s ease-in-out infinite;opacity:0}.dll i:nth-child(2){animation-delay:.6s}.dll i:nth-child(3){animation-delay:1.2s}
 @keyframes sfoglia{0%{transform:rotateY(0);opacity:0}12%{opacity:.95}70%{transform:rotateY(-178deg);opacity:.95}85%,100%{transform:rotateY(-180deg);opacity:0}}
@@ -311,7 +312,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 63</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 64</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -344,6 +345,12 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="start" class="hidden"><div>
   <h2>Biblessia</h2>
   <p class="muted" style="font-size:16px">I tuoi ebook da leggere o ascoltare. Dove vuoi cominciare?</p>
+  <div class="gcard hidden" id="stAp">
+    <b id="stApT" style="font-size:18px"></b>
+    <input id="stNome" maxlength="40" placeholder="Il tuo nome" autocomplete="name" style="width:100%;margin:12px 0;box-sizing:border-box">
+    <button class="btn" id="stVai" style="width:100%;justify-content:center;text-align:center">Entra</button>
+  </div>
+  <button class="btn2 hidden" id="stAltro" style="margin-top:14px">Altre possibilità</button>
   <button class="lrow" id="stCod" style="border-color:var(--acc)"><b>Ho un invito</b><small>Incolla il messaggio che hai ricevuto ed entra. Vale anche per il codice di un altro tuo dispositivo.</small></button>
   <button class="lrow" id="stMia"><b>Biblioteca personale</b><small>I libri restano solo su questo dispositivo. È pronta subito.</small></button>
   <button class="lrow" id="stEntra"><b>Entra in una biblioteca</b><small>Scegli dall’elenco e chiedi al bibliotecario di entrare.</small></button>
@@ -448,7 +455,7 @@ body.eink .seg button.on{outline:3px solid #000}
 </div>
 <div id="sheetApk" class="sheet hidden">
   <h2>Installa l’app</h2>
-  <div class="gcard"><b>1. Scarica e installa</b><p>Apri il file scaricato e tocca Installa. Android ti chiede di permetterlo: è normale.</p><div class="gbt"><a class="btn2" href="Biblessia.apk" download style="text-decoration:none">Scarica l’app</a></div></div>
+  <div class="gcard"><b>1. Scarica e installa</b><p>Apri il file scaricato e tocca Installa. Android ti chiede di permetterlo: è normale.</p><div class="gbt"><a class="btn2" id="apkGiu" href="Biblessia.apk" download style="text-decoration:none">Scarica l’app</a></div></div>
   <div class="gcard"><b>2. Torna qui e continua</b><p id="apkDi"></p><div class="gbt"><a class="btn" id="apkVai" style="text-decoration:none">Continua nell’app</a></div></div>
   <p class="muted" id="apkCop">Se il pulsante non funziona: <button class="btn2" data-cacc>Copia il mio accesso</button> poi apri l’app, tocca “Ho un invito” e incolla.</p>
 </div>
@@ -546,6 +553,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <h3 id="fNome" style="font-size:19px"></h3>
     <p id="fDesc" class="muted"></p>
     <div class="row2"><label for="fChi">Il tuo nome: lo vedranno il bibliotecario e, accanto a citazioni e sottolineature condivise, gli altri lettori</label><input id="fChi" maxlength="40" autocomplete="name"></div>
+    <button class="lrow" id="fInv" style="border-color:var(--acc)"><b>Ho ricevuto un invito</b><small>Incollalo ed entri subito, senza aspettare il permesso.</small></button>
     <div class="row2"><label for="fMsg">Messaggio per il bibliotecario (facoltativo)</label><input id="fMsg" maxlength="300"></div>
     <p class="muted">I segni di lettura e le sottolineature personali vengono salvati sul Drive di chi gestisce la biblioteca. Gli altri lettori non li vedono, ma il proprietario del Drive potrebbe leggerli.</p>
     <div class="gbt"><button class="btn" id="fSend">Chiedi di entrare</button><button class="btn2" id="fBack">Indietro</button></div>
@@ -2194,7 +2202,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 16;
+const VERSIONE = 17;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
@@ -2292,11 +2300,16 @@ function gestisci(p) {
   if (a === 'statobib') return statoBib(p);
   if (a === 'annullabib') { const q = leggi('n:' + impronta(p.t)); if (q && q.st !== 'ok') P.deleteProperty('n:' + impronta(p.t)); return { ok: true }; }
   const bib = bibDi(p.l);
-  if (a === 'info') return { v: VERSIONE, l: bib.id, nome: bib.nome, desc: bib.desc };
+  if (a === 'info') return { v: VERSIONE, l: bib.id, nome: bib.nome, desc: bib.desc, ap: bib.ap ? 1 : 0 };
   if (a === 'chiedi') return chiedi(p, bib);
   if (a === 'invito') return vediInvito(p, bib);
   if (a === 'accetta') return accetta(p, bib);
-  if (a === 'annulla') { P.deleteProperty('r:' + bib.id + ':' + impronta(p.t)); return { ok: true }; }
+  if (a === 'annulla') {
+    const q = leggi('r:' + bib.id + ':' + impronta(p.t));
+    P.deleteProperty('r:' + bib.id + ':' + impronta(p.t));
+    if (q && q.st === 'attesa' && !p.muto) avvisa(bib, q.n + ' ha annullato la richiesta di entrare in ' + bib.nome + '.');
+    return { ok: true };
+  }
   const io = chi(p.t, bib);
   if (a === 'stato') {
     if (io) return { stato: 'ok', ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id };
@@ -2321,6 +2334,7 @@ function gestisci(p) {
       if (presi[id]) return;
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
+    if (io.capo && p.me) segnaCapo(bib, p.me);
     const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files) };
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
     return r;
@@ -2363,20 +2377,23 @@ function gestisci(p) {
     return {
       attese: inAttesa(bib),
       desideri: desideri(bib, io),
-      persone: Object.keys(us).map(function (k) { return { k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k, ts: us[k].ts || 0, pr: us[k].pr || [], sl: us[k].sl || [], st: st[us[k].uid] || null }; }),
+      persone: Object.keys(us).filter(function (k) { return primo(us, k); }).map(function (k) { return { d: Object.keys(us).filter(function (x) { return us[x].uid === us[k].uid; }).length, k: k, n: us[k].n, r: us[k].r, tg: !!us[k].tg, io: k === io.k, ts: us[k].ts || 0, pr: us[k].pr || [], sl: us[k].sl || [], st: st[us[k].uid] || null }; }),
       inviti: inviti(bib),
       tempo: io.capo ? leggi('t:' + bib.id) || { tot: 0, g: {} } : null,
       tenere: io.capo ? chiedonoDiTenere(bib) : [],
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
-      nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE,
+      nome: bib.nome, desc: bib.desc, capo: io.capo, centrale: CENTRALE, ap: bib.ap ? 1 : 0,
       bot: P.getProperty('tgNome') || '', tg: io.capo ? !!P.getProperty('tgCapo') : !!(us[io.k] || {}).tg,
       can: io.capo ? canaliCapo() : canaliDi(us[io.k] || {}), em: io.capo ? '' : (us[io.k] || {}).em || ''
     };
   }
   if (a === 'rispondi') return rispondiRichiesta(p, bib);
-  if (a === 'togli') { P.deleteProperty('u:' + bib.id + ':' + p.k); P.deleteProperty('v:' + bib.id + ':' + p.k); return { ok: true }; }
+  if (a === 'togli') return conBlocco(function () {
+    gemelli(bib, p.k).forEach(function (k) { P.deleteProperty('u:' + bib.id + ':' + k); P.deleteProperty('v:' + bib.id + ':' + k); });
+    return { ok: true };
+  });
   if (a === 'tgcodice') return tgCodice(bib, io);
   if (a === 'canali') return scegliCanali(p, bib, io);
   if (a === 'tgcontrolla') return tgControlla(p.c);
@@ -2391,6 +2408,20 @@ function gestisci(p) {
     scrivi('bib', b);
     return { ok: true, nome: nome, desc: pulito(p.desc, 160) };
   });
+  if (a === 'porta') {
+    const r = conBlocco(function () {      // aperta: si entra scrivendo solo il nome
+      const b = biblioteche();
+      b.forEach(function (x) { if (x.id === bib.id) { if (p.si) x.ap = 1; else delete x.ap; } });
+      scrivi('bib', b);
+      const dentro = [];
+      if (p.si) {
+        const rs = conPrefisso('r:' + bib.id + ':');
+        for (const k in rs) if (rs[k].st === 'attesa') { faiEntrare(bib, k, rs[k].n, true); P.deleteProperty('r:' + bib.id + ':' + k); dentro.push(rs[k].n); }
+      }
+      return { ok: true, ap: p.si ? 1 : 0, dentro: dentro };
+    });
+    return r;
+  }
   if (a === 'cartelle') return cartelle(p, bib);
   if (a === 'cosa') { const sc = scelte(bib), fl = tuttiFile(bib, sc); return { files: fl, lett: quantiLeggono(bib, fl), per: lasciati(bib), doc: sc.doc, mostra: sc.mostra, nasc: sc.nasc, priv: sc.priv, cartelle: nomiCartelle(sc, bib) }; }
   if (a === 'scegli') return conBlocco(function () { return conAvvisi(bib, true, function () { return scegli(p, bib); }); });
@@ -2401,7 +2432,7 @@ function gestisci(p) {
     const k = 'u:' + bib.id + ':' + p.k, u = leggi(k);
     if (!u) return { error: 'questa persona non c\'è più' };
     u.pr = (Array.isArray(p.pr) ? p.pr : []).slice(0, 12).map(function (x) { return { e: pulito(x.e, 8), t: pulito(x.t, 40), ts: Number(x.ts) || Date.now() }; }).filter(function (x) { return x.t; });
-    scrivi(k, u);
+    gemelli(bib, p.k).forEach(function (x) { const v = leggi('u:' + bib.id + ':' + x); v.pr = u.pr; scrivi('u:' + bib.id + ':' + x, v); });
     return { ok: true, pr: u.pr };
   });
   if (a === 'privato') return conBlocco(function () { return conAvvisi(bib, false, function () { return privato(p, bib, io); }); });
@@ -2429,7 +2460,7 @@ function gestisci(p) {
 
 // ---------- elenco pubblico ----------
 function elenco() {
-  const r = biblioteche().map(function (b) { return { nome: b.nome, desc: b.desc, l: b.id, url: '' }; });
+  const r = biblioteche().map(function (b) { return { nome: b.nome, desc: b.desc, l: b.id, url: '', ap: b.ap ? 1 : 0 }; });
   if (CENTRALE) {
     const e = conPrefisso('e:');
     for (const k in e) if (e[k].st === 'ok') r.push({ nome: e[k].nome, desc: e[k].desc, l: e[k].l, url: e[k].url });
@@ -2529,11 +2560,47 @@ function inAttesa(bib) {
   }
   return r;
 }
+/* la stessa persona su più dispositivi: stesso nome, chiavi diverse */
+function primo(us, k) { for (const x in us) if (us[x].uid === us[k].uid) return x === k; return true; }
+function gemelli(bib, k) {
+  const us = conPrefisso('u:' + bib.id + ':');
+  return us[k] ? Object.keys(us).filter(function (x) { return us[x].uid === us[k].uid; }) : [];
+}
+/* il nome del proprietario non lo può prendere nessuno */
+function segnaCapo(bib, me) {
+  const k = 'c:' + bib.id, u = String(me).slice(0, 60), l = leggi(k) || [];
+  if (l.indexOf(u) < 0) conBlocco(function () { scrivi(k, l.concat(u).slice(-6)); });
+}
+/* biblioteca aperta: con lo stesso nome si ritrovano le proprie letture (se la persona dice che è lei) */
+function faiEntrare(bib, k, n, sono) {
+  const uid = uidDi(n), us = conPrefisso('u:' + bib.id + ':'), uguali = Object.keys(us).filter(function (x) { return us[x].uid === uid; });
+  if ((leggi('c:' + bib.id) || []).indexOf(uid) >= 0 || uguali.some(function (x) { return us[x].r === 'bibliotecario'; })) return { stato: 'riservato' };
+  if (!sono) {
+    let gia = uguali.length > 0;
+    if (!gia) { const prog = leggiProgresso(bib); for (const x in prog) if (x.indexOf(uid + '||') === 0) { gia = true; break; } }
+    if (gia) return { stato: 'esiste' };
+  }
+  const v = uguali.length ? us[uguali[0]] : null, u = { uid: uid, n: v ? v.n : n, r: 'lettore', ts: Date.now() };
+  if (v && v.pr) u.pr = v.pr;
+  if (v && v.sl) u.sl = v.sl;
+  scrivi('u:' + bib.id + ':' + k, u);
+  return { stato: 'ok', nuovo: true, altro: !!v, ruolo: 'lettore', capo: false, uid: uid, n: u.n, nome: bib.nome, desc: bib.desc, l: bib.id };
+}
 function chiedi(p, bib) {
   if (String(p.t || '').length < 24) return { error: 'chiave mancante' };
   const n = nomeLettore(p.n), k = impronta(p.t);
   if (n.length < 2) return { error: 'scrivi il tuo nome' };
-  freno('chiedi', 30);
+  freno('chiedi', bib.ap ? 120 : 30);
+  if (bib.ap) {
+    const e = conBlocco(function () {
+      if (leggi('u:' + bib.id + ':' + k)) return { stato: 'ok' };
+      const j = faiEntrare(bib, k, n, !!p.sono);
+      if (j.stato === 'ok') P.deleteProperty('r:' + bib.id + ':' + k);
+      return j;
+    });
+    if (e.nuovo) avvisa(bib, e.n + (e.altro ? ' è entrato in ' + bib.nome + ' anche da un altro dispositivo.' : ' è entrato in ' + bib.nome + '.'));
+    return e;
+  }
   const r = conBlocco(function () {
     if (leggi('u:' + bib.id + ':' + k)) return { stato: 'ok' };
     const rs = conPrefisso('r:' + bib.id + ':'), us = conPrefisso('u:' + bib.id + ':'), uid = uidDi(n);
@@ -3345,6 +3412,7 @@ $('#lbFind').onclick=()=>{closeSheets();openFind();};
 $('#lbNew').onclick=()=>{closeSheets();openNew();};
 const daTesto=t=>{const m=/#(invito|entra)=([\w-]+)/.exec(t||'');return m?(m[1]==='invito'?apriInvito(m[2]):entraCodice(m[2])):entraCodice(t);};
 async function incolla(){try{const t=await navigator.clipboard.readText();if(!t||!t.trim()) return;$('#incTxt').value=t;if(/#(invito|entra)=[\w-]{20,}/.test(t)&&!$('#sheetInc').classList.contains('hidden')) $('#incSi').click();}catch(e){return false;}}
+$('#fInv').onclick=()=>$('#lbCode').click();
 $('#lbCode').onclick=()=>{$('#incTxt').value='';$('#incPrendi').classList.toggle('hidden',!!window.BibApp||!navigator.clipboard||!navigator.clipboard.readText);openSheet('#sheetInc');};
 $('#incPrendi').onclick=async()=>{if(await incolla()===false) toast('Tieni premuto nel riquadro e scegli «Incolla»');};
 $('#incSi').onclick=async()=>{const t=$('#incTxt').value.trim();if(!t){toast('Prima incolla il messaggio');return;}closeSheets();await daTesto(t);};
@@ -3360,6 +3428,14 @@ function apkPassi(){
   const h=mioAccesso(),n=dConfigured()?D.nome:'';
   $('#apkDi').textContent=n?'L’app si apre già dentro '+n+', con il tuo nome. Non devi chiedere di nuovo.':h?'L’app si apre già con il tuo invito.':'L’app si apre, pronta da usare.';
   $('#apkVai').href=versoApp(h);$('#apkCop').classList.toggle('hidden',!h);openSheet('#sheetApk');
+}
+$('#apkGiu').addEventListener('click',()=>{const h=mioAccesso();if(h) copyText(SITO+h);});   // l'app appena installata lo trova negli appunti ed entra da sola
+let appVisti='';
+function daAppunti(){
+  if(!window.BibApp||!BibApp.appunti||LIBS.length||$('#start').classList.contains('hidden')||!$('#sheetInvito').classList.contains('hidden')) return;
+  let t='';try{t=BibApp.appunti()||'';}catch(e){}
+  if(!/#(invito|entra)=[\w-]{20,}/.test(t)||t===appVisti) return;
+  appVisti=t;closeSheets();daTesto(t);
 }
 $('#dueApk').onclick=()=>{closeSheets();apkPassi();};
 document.addEventListener('click',async e=>{if(e.target.closest('[data-cacc]')) toast(await copyText(SITO+mioAccesso())?'Copiato. Ora apri l’app, tocca “Ho un invito” e incolla':'Non riesco a copiarlo');});
@@ -3399,16 +3475,16 @@ function renderFind(){
   const l=ELENCO.map((x,i)=>[x,i]).filter(([x])=>!q||normT(x.nome+' '+x.desc).includes(q));
   $('#fList').innerHTML=l.map(([x,i])=>{
     const m=LIBS.find(y=>y.url===(x.url||ELENCO_URL)&&y.l===x.l);
-    return `<button class="lrow" data-fi="${i}"><b>${esc(x.nome)}</b>${x.desc?`<small>${esc(x.desc)}</small>`:''}<small>${m?(m.stato===ATTESA?'Richiesta inviata':m.stato==='no'?'Richiesta non accettata':'Sei già dentro'):'Tocca per chiedere di entrare'}</small></button>`;
+    return `<button class="lrow" data-fi="${i}"><b>${esc(x.nome)}</b>${x.desc?`<small>${esc(x.desc)}</small>`:''}<small>${m?(m.stato===ATTESA?'Richiesta inviata':m.stato==='no'?'Richiesta non accettata':'Sei già dentro'):x.ap?'Aperta: scrivi il nome ed entri':'Tocca per chiedere di entrare'}</small></button>`;
   }).join('')||'Nessuna biblioteca trovata.';
 }
 $('#fCerca').oninput=renderFind;
 $('#fList').onclick=e=>{
   const b=e.target.closest('[data-fi]');if(!b) return;
   const x=ELENCO[+b.dataset.fi],m=LIBS.find(y=>y.url===(x.url||ELENCO_URL)&&y.l===x.l);
-  if(m&&m.stato===ATTESA){toast('Hai già chiesto: aspetta la risposta del bibliotecario');return;}
-  if(m&&m.stato!=='no'){attiva(m.k);return;}
-  scelta=x;$('#fNome').textContent=x.nome;$('#fDesc').textContent=x.desc||'';
+  if(m&&m.stato===ATTESA&&!x.ap){toast('Hai già chiesto: aspetta la risposta del bibliotecario');return;}
+  if(m&&m.stato!=='no'&&m.stato!==ATTESA){attiva(m.k);return;}
+  scelta=x;$('#fSend').textContent=x.ap?'Entra':'Chiedi di entrare';$('#fInv').classList.toggle('hidden',!!x.ap);$('#fMsg').parentElement.classList.toggle('hidden',!!x.ap);$('#fNome').textContent=x.nome;$('#fDesc').textContent=x.desc||'';
   if(!$('#fChi').value&&U) $('#fChi').value=U.name;
   $('#fList').classList.add('hidden');$('#fForm').classList.remove('hidden');
 };
@@ -3419,6 +3495,10 @@ $('#fSend').onclick=async()=>{
   const url=x.url||ELENCO_URL;if(!URL_OK.test(url)){toast('Indirizzo della biblioteca non valido');return;}
   const lib={k:nuovoK(),url,l:x.l,token:nuovaChiave(),nome:x.nome,desc:x.desc,n,list:[],v:8,last:0,stato:ATTESA};
   $('#fSend').disabled=true;
+  if(x.ap){
+    try{const q=await entraAperta(x,n);if(!q) $('#fChi').focus();else if(q==='attesa'){closeSheets();toast('Richiesta inviata a '+x.nome);}}catch(e){toast('Non riuscito: '+e.message);}
+    $('#fSend').disabled=false;return;
+  }
   try{
     const j=await dPost({a:'chiedi',n,msg:$('#fMsg').value.trim()},false,lib);
     if(j.stato==='no') throw new Error('la richiesta non è stata accettata');
@@ -3523,7 +3603,7 @@ async function openAdm(){
 }
 function renderAdm(){
   const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length+(g.chieste||[]).length;saveD();titoloBib();
-  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove, per gli inviti a più persone e per scegliere dove ricevere gli avvisi.','data-g'):''):'')+'<h3>Chi vuole entrare'+(g.attese.length?' '+pall(g.attese.length):'')+'</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove, per gli inviti a più persone per scegliere dove ricevere gli avvisi e per far entrare tutti scrivendo solo il nome.','data-g'):''):'')+(g.capo&&D.v>=17?`<h3>Come si entra</h3><button class="lrow canr" data-g="porta" role="switch" aria-checked="${!!g.ap}"><span><b>Basta il nome</b><small>${g.ap?'Aperta: chiunque ha l’app scrive il nome ed entra, senza chiederti il permesso.':'Adesso decidi tu chi entra, oppure mandi un invito.'}</small></span><i class="sw" aria-checked="${!!g.ap}"></i></button>`:'')+'<h3>Chi vuole entrare'+(g.attese.length?' '+pall(g.attese.length):'')+'</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
   if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova '+pall(g.chieste.length)+'</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto '+pall(g.tenere.length)+'</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
   if((g.desideri||[]).length) h+='<h3>Libri richiesti '+pall(g.desideri.length)+'</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
@@ -3563,6 +3643,10 @@ $('#gBody').onclick=async e=>{
     if(a==='si'||a==='bib'||a==='no'){
       if(a==='bib'&&!confirm('Un bibliotecario può aggiungere e cancellare i libri e far entrare altre persone. Accettare '+G.attese[i].n+' come bibliotecario?')){b.disabled=false;return;}
       await dPost({a:'rispondi',k:G.attese[i].k,si:a!=='no',ruolo:a==='bib'?'bibliotecario':'lettore'});
+    }
+    else if(a==='porta'){
+      if(!G.ap&&!confirm('Aprire '+G.nome+'?\n\nChiunque trova Biblessia scrive un nome, entra e può scaricare tutti i libri «Per tutti», anche chi non conosci. I libri «Solo miei» restano nascosti.\n\nPuoi richiuderla quando vuoi.')){b.disabled=false;return;}
+      const j=await dPost({a:'porta',si:!G.ap});toast(j.ap?'Aperta: basta il nome'+(j.dentro.length?'. Entrati adesso: '+j.dentro.join(', '):''):'Chiusa: decidi tu chi entra');
     }
     else if(a==='dsi'||a==='dno') await dPost({a:'desfatto',k:G.desideri[i].k,si:a==='dsi'});
     else if(a==='tsi'||a==='tno'){const x=G.tenere[i];await dPost({a:'tieni',k:x.k,id:x.id,si:a==='tsi'});toast('Risposta mandata a '+x.n);}
@@ -3917,17 +4001,28 @@ async function apriInvito(txt){
   try{
     const o=da64u(txt);if(o.f==='natale') donoNatale();o.u=o.u||ELENCO_URL;if(!URL_OK.test(o.u||'')) throw new Error('invito non valido');
     const gia=LIBS.find(x=>x.url===o.u&&x.l===(o.l||'')&&x.stato!=='no');
+    let vecchia=null;
     if(gia){
-      if(gia.stato===ATTESA){await controllaAttese();if(gia.stato===ATTESA) toast('Hai già chiesto di entrare: aspetta la risposta');return true;}
+      if(gia.stato===ATTESA){
+        await controllaAttese();
+        if(gia.stato===ATTESA){   // aveva chiesto il permesso, ma adesso ha un invito che fa entrare subito
+          try{if((await dCall({a:'info'},{url:o.u,l:o.l||''})).ap) vecchia=gia;}catch(e){}
+          if(!vecchia&&o.c) try{if((await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''})).ok) vecchia=gia;}catch(e){}
+          if(!vecchia){toast('Hai già chiesto di entrare: aspetta la risposta');return true;}
+        }
+      }
+    }
+    if(gia&&!vecchia){
       if(!o.k&&o.c) try{o.k=(await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''})).k;}catch(e){}
       daAprire=o.k||'';if(D===gia) dSync(true);else await attiva(gia.k);return true;
     }
-    inv=o;let da=o.da,bib=o.b;try{localStorage.setItem('biblessia.invito',txt);}catch(e){}
+    o.vecchia=vecchia;inv=o;let da=o.da,bib=o.b;try{localStorage.setItem('biblessia.invito',txt);}catch(e){}
     $('#iiApp').classList.toggle('hidden',!(/Android/.test(navigator.userAgent)&&!installata()));$('#iiApp').href=versoApp('#invito='+txt);
     if(o.c){const j=await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''});bib=o.b=j.nome;if(j.ok) da=j.da||da;else{o.c='';o.usato=1;}}   // già usato: si può comunque chiedere di entrare
-    $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':(o.usato?' Questo invito è già stato usato o è scaduto, ma puoi chiedere di entrare: scrivi il tuo nome e tocca il pulsante.':'')+' Il bibliotecario riceverà la tua richiesta'+(o.k?': quando ti accetta, il libro si apre.':'.'));
-    $('#iiSi').textContent=o.c?'Entra e leggi':'Chiedi di entrare';
-    if(U) $('#iiNome').value=U.name;
+    try{const q=await dCall({a:'info'},{url:o.u,l:o.l||''});if(q.ap){o.ap=1;o.usato=0;bib=o.b=q.nome;}}catch(e){}   // biblioteca aperta: basta il nome
+    $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c||o.ap?'':(o.usato?' Questo invito è già stato usato o è scaduto, ma puoi chiedere di entrare: scrivi il tuo nome e tocca il pulsante.':'')+' Il bibliotecario riceverà la tua richiesta'+(o.k?': quando ti accetta, il libro si apre.':'.'));
+    $('#iiSi').textContent=o.c||o.ap?'Entra e leggi':'Chiedi di entrare';
+    if(vecchia||U) $('#iiNome').value=vecchia&&vecchia.n||U.name;
     openSheet('#sheetInvito');return true;
   }catch(e){toast(/JSON|atob|decode/i.test(e.message)?'Il collegamento dell’invito non è completo':'Non riuscito: '+e.message);return false;}
 }
@@ -3937,18 +4032,23 @@ $('#iiSi').onclick=async()=>{
   const lib={k:nuovoK(),url:o.u,l:o.l||'',token:nuovaChiave(),nome:o.b,desc:o.d||'',n,list:[],v:8,last:0};
   $('#iiSi').disabled=true;
   try{
+    if(o.ap){
+      const q=await entraAperta({url:o.u,l:o.l||'',nome:o.b,desc:o.d||'',apri:o.k||'',msg:''},n);
+      if(!q) $('#iiNome').focus();else if(q==='attesa'){closeSheets();await attesaChiara(o.b);if(!$('#start').classList.contains('hidden')){await attiva('mia');if(!U) await addUser(n);}}
+      $('#iiSi').disabled=false;return;
+    }
     if(o.c){
-      let j;try{j=await dPost({a:'accetta',c:o.c,n},false,lib);}
-      catch(e){
-        if(/nome è già stato usato qui/.test(e.message)){   // chi rientra: con il suo nome ritrova le letture, ma conferma il bibliotecario
-          if(!confirm('«'+n+'» ha già letto in questa biblioteca. Sei tu?\n\nOK: lo chiedo al bibliotecario e ritrovi le tue letture.\nAnnulla: scrivi anche il cognome.')){$('#iiSi').disabled=false;$('#iiNome').focus();return;}
-          o.c='';$('#iiSi').disabled=false;return $('#iiSi').onclick();
-        }
+      let j,n1=n;
+      try{
+        for(let i=2;;i++) try{j=await dPost({a:'accetta',c:o.c,n:n1},false,lib);break;}
+          catch(e){if(i>9||!/aggiungi il cognome/.test(e.message)) throw e;n1=n+' '+i;}   // nome già preso: si entra lo stesso, con un numero
+      }catch(e){
         if(!/già stato usato o è scaduto/.test(e.message)) throw e;o.c='';o.usato=1;$('#iiSi').disabled=false;return $('#iiSi').onclick();}   // un altro è entrato prima
       Object.assign(lib,{l:j.l,nome:j.nome,desc:j.desc,ruolo:j.ruolo,uid:j.uid,n:j.n,stato:'ok'});
       LIBS=LIBS.filter(y=>!(y.url===lib.url&&y.l===lib.l));LIBS.push(lib);saveD();daAprire=j.k||o.k||'';
       try{localStorage.removeItem('biblessia.invito');}catch(e){}
-      closeSheets();await attiva(lib.k);toast('Benvenuto in '+j.nome);
+      closeSheets();if(o.vecchia) dPost({a:'annulla',muto:1},false,o.vecchia).catch(()=>{});
+      await attiva(lib.k);toast(n1===n?'Benvenuto in '+j.nome:'Benvenuto in '+j.nome+'. Il nome «'+n+'» c’era già: qui sei «'+n1+'»');
     }else{
       const j=await dPost({a:'chiedi',n,msg:o.t?'Vorrei leggere «'+String(o.t).slice(0,120)+'»':''},false,lib);
       if(j.stato==='no') throw new Error('la richiesta non è stata accettata');
@@ -4524,6 +4624,36 @@ let pronta=false;
 $('#stMia').onclick=()=>attiva('mia');
 $('#stCrea').onclick=()=>openNew();
 $('#stEntra').onclick=()=>openFind();
+/* biblioteca aperta: si scrive il nome e si è dentro */
+let APERTA=null;
+async function entraAperta(x,n,sono){   // vero = entrato; 'attesa' = la porta era chiusa e la richiesta è partita
+  const lib={k:nuovoK(),url:x.url||ELENCO_URL,l:x.l||'',token:nuovaChiave(),nome:x.nome,desc:x.desc||'',n,list:[],v:8,last:0};
+  for(;;){
+    const j=await dPost({a:'chiedi',n,msg:x.msg||'',sono:sono?1:0},false,lib);
+    if(j.stato==='riservato') throw new Error('questo nome è di chi gestisce la biblioteca: scrivi anche il cognome');
+    if(j.stato==='esiste'){if(confirm('In '+x.nome+' c’è già «'+n+'». Sei tu?\n\nOK: sì, ritrovi i tuoi libri dove li avevi lasciati.\nAnnulla: no, scrivo anche il cognome.')){sono=true;continue;}return false;}
+    if(j.stato==='no') throw new Error('la richiesta non è stata accettata');
+    const via=LIBS.filter(y=>y.url===lib.url&&y.l===(j.l||lib.l));
+    if(j.stato!=='ok'){Object.assign(lib,{stato:ATTESA,apri:x.apri||''});LIBS=LIBS.filter(y=>!via.includes(y));LIBS.push(lib);saveD();return 'attesa';}
+    Object.assign(lib,{l:j.l||lib.l,nome:j.nome||lib.nome,desc:j.desc||lib.desc,ruolo:j.ruolo||'lettore',uid:j.uid||uidOf(n),n:j.n||n,stato:'ok'});
+    LIBS=LIBS.filter(y=>!via.includes(y));LIBS.push(lib);saveD();via.filter(y=>y.stato===ATTESA).forEach(y=>dPost({a:'annulla',muto:1},false,y).catch(()=>{}));
+    daAprire=x.apri||'';try{localStorage.removeItem('biblessia.invito');}catch(e){}
+    closeSheets();await attiva(lib.k);toast('Benvenuto in '+lib.nome);return true;
+  }
+}
+async function cercaAperte(){
+  if($('#start').classList.contains('hidden')) return;
+  try{const l=((await centrale({a:'elenco'})).elenco||[]).filter(x=>x.ap);if(l.length!==1||LIBS.length) return;APERTA=l[0];}catch(e){return;}
+  $('#stApT').textContent='Entra in '+APERTA.nome;$('#stAp').classList.remove('hidden');$('#start p.muted').textContent='Scrivi il tuo nome e sei dentro.';$('#start').classList.add('ap');$('#stAltro').classList.remove('hidden');
+}
+$('#stAltro').onclick=()=>{$('#start').classList.remove('ap');$('#stAltro').classList.add('hidden');};
+$('#stVai').onclick=async()=>{
+  const n=$('#stNome').value.trim(),b=$('#stVai');if(n.length<2){toast('Scrivi il tuo nome');$('#stNome').focus();return;}
+  b.disabled=true;b.textContent='Entro…';
+  try{const q=await entraAperta(APERTA,n);if(!q) $('#stNome').focus();else if(q==='attesa'){await attesaChiara(APERTA.nome);await attiva('mia');if(!U) await addUser(n);}}catch(e){toast('Non riuscito: '+e.message);}
+  b.disabled=false;b.textContent='Entra';
+};
+$('#stNome').onkeydown=e=>{if(e.key==='Enter') $('#stVai').click();};
 $('#stCod').onclick=()=>$('#lbCode').onclick();
 async function applyRemoteProgress(map){
   let changed=false;
@@ -5963,11 +6093,12 @@ instVedi();
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
   pronta=true;
   if(entra){let g0='';try{g0=localStorage.getItem('biblessia.start');}catch(e){}if(!g0&&D===MIA&&!books.length) $('#start').classList.remove('hidden');else showWho();await entraCodice(entra[1]);return;}
+  setTimeout(daAppunti,700);document.addEventListener('visibilitychange',()=>{if(!document.hidden) setTimeout(daAppunti,500);});window.addEventListener('focus',()=>setTimeout(daAppunti,300));
   if(hash0==='#manca-app'){history.replaceState(history.state,'',location.pathname);setTimeout(()=>{apkPassi();toast('L’app non è ancora installata: prima scaricala');},600);}
   const invi=/#invito=([\w-]+)/.exec(hash0);
   if(invi&&await apriInvito(invi[1])){let g0='';try{g0=localStorage.getItem('biblessia.start');}catch(e){}if(!g0&&D===MIA&&!books.length) $('#start').classList.remove('hidden');else if(!U){nonAprire=true;showWho();}return;}
   let gia='';try{gia=localStorage.getItem('biblessia.start');}catch(e){}
-  if(!gia&&D===MIA&&!books.length){$('#start').classList.remove('hidden');controllaAttese();arrivi();return;}
+  if(!gia&&D===MIA&&!books.length){$('#start').classList.remove('hidden');cercaAperte();controllaAttese();arrivi();return;}
   showWho();
   if(dConfigured()) dSync(true);
   controllaAttese();
