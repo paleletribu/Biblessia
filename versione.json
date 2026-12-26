@@ -1,9 +1,10 @@
 {
- "mk": 65,
+ "mk": 66,
  "novita": [
-  "Chat della biblioteca: ci scrivono e la leggono tutti quelli che sono dentro",
+  "Ogni nome è di chi l’ha registrato: il telefono si ricorda di te, da un altro telefono serve il permesso per rientrare",
+  "Messaggi: chi gestisce la biblioteca e ogni lettore si possono scrivere, in privato",
   "Biblioteca aperta: chi la gestisce può far entrare tutti scrivendo solo il nome, senza permesso",
-  "Con un invito si entra sempre subito: anche se avevi già chiesto il permesso, se il nome c’è già o se installi l’app",
+  "Con un invito si entra sempre subito: anche se avevi già chiesto il permesso o se installi l’app",
   "Per il bibliotecario: «Invito pronto», un tocco e lo mandi a tutti con i passi già scritti",
   "Per il creatore: tocca «Per tutti», «Solo mio» o «Solo su questo telefono» sul libro per cambiare chi lo vede",
   "Per il bibliotecario: il pallino rosso ti segna dove serve una risposta, e con «!» quando c’è uno script nuovo da mettere",
