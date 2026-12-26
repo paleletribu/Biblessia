@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 19;
+const VERSIONE = 20;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
@@ -129,12 +129,13 @@ function gestisci(p) {
   if (a === '') {
     const files = [];
     const sc = scelte(bib);
-    const presi = {};
+    const presi = {}, arg = conPrefisso('a:' + bib.id + ':');
     tuttiFile(bib, sc).forEach(function (f) {
       if (!visibile(f, sc, io)) return;
       const x = { id: f.id, name: f.name, size: f.size };
       if (io.capo && sc.priv.indexOf(f.id) >= 0) x.p = 1;
       if (!io.capo && !visibile(f, sc, NESSUNO)) x.s = 1;      // tolto agli altri, lasciato a questa persona
+      if (arg[f.id]) x.arg = arg[f.id];                          // argomento scelto a mano; gli altri li divide l'app
       presi[f.id] = 1; files.push(x);
     });
     (io.sl || []).forEach(function (id) {
@@ -187,6 +188,11 @@ function gestisci(p) {
     if (p.via && io.capo) conBlocco(function () { scriviRichiami(bib, richiami(bib).concat(segno(c))); });
     return { ok: true };
   }
+  if (a === 'argomento') return conBlocco(function () {
+    const f = libro(p.id, bib, io), l = (Array.isArray(p.arg) ? p.arg : []).map(String).filter(function (x) { return /^[a-z]$/.test(x); }).slice(0, 2);
+    if (l.length) scrivi('a:' + bib.id + ':' + f.getId(), l); else P.deleteProperty('a:' + bib.id + ':' + f.getId());
+    return { ok: true };
+  });
   if (a === 'meta') return modificaMeta(p, bib, io);
   if (a === 'desfatto') return conBlocco(function () {
     const k = 'd:' + bib.id + ':' + p.k, d = leggi(k);
@@ -990,6 +996,8 @@ function modificaMeta(b, bib, io) {
   conBlocco(function () {   // il file nuovo eredita dal vecchio: nascosto, personale, mostrato, lasciato a qualcuno
     const s = scelte(bib), v = f.getId(), n = nuovo.getId(), cambia = function (l) { return l.map(function (x) { return x === v ? n : x; }); };
     if (s.nasc.concat(s.priv, s.mostra).indexOf(v) >= 0) { s.nasc = cambia(s.nasc); s.priv = cambia(s.priv); s.mostra = cambia(s.mostra); scegli(s, bib); }
+    const ar = leggi('a:' + bib.id + ':' + v);
+    if (ar) { scrivi('a:' + bib.id + ':' + n, ar); P.deleteProperty('a:' + bib.id + ':' + v); }
     const us = conPrefisso('u:' + bib.id + ':');
     for (const k in us) if ((us[k].sl || []).some(function (x) { return x.i === v; })) { us[k].sl.forEach(function (x) { if (x.i === v) x.i = n; }); scrivi('u:' + bib.id + ':' + k, us[k]); }
   });
