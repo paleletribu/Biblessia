@@ -244,6 +244,25 @@ public class Principale extends Activity {
             if (tts.speak(testo, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) fatto(id, false);
         }
         @JavascriptInterface public void ttsFerma() { if (ttsPronto) tts.stop(); }
+        /** Solo un invito o un accesso di Biblessia copiato dalla persona: ogni altro testo negli appunti resta fuori. */
+        @JavascriptInterface public String appunti() {
+            try {
+                android.content.ClipData c = ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).getPrimaryClip();
+                CharSequence t = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(Principale.this);
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("https://paleletribu\\.github\\.io/Biblessia/#(invito|entra)=[A-Za-z0-9_-]+").matcher(t == null ? "" : t);
+                return m.find() ? m.group() : "";
+            } catch (Exception e) { return ""; }
+        }
+        /** Un'impronta che resta uguale se l'app viene cancellata e reinstallata su questo telefono. Vale solo per Biblessia. */
+        @JavascriptInterface public String telefono() {
+            try {
+                String id = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID);
+                if (id == null || id.length() < 8) return "";
+                StringBuilder r = new StringBuilder();
+                for (byte x : java.security.MessageDigest.getInstance("SHA-256").digest(("biblessia|" + id).getBytes("UTF-8"))) r.append(String.format("%02x", x));
+                return r.toString();
+            } catch (Exception e) { return ""; }
+        }
         @JavascriptInterface public String arrivi() {
             JSONArray r = new JSONArray();
             synchronized (arrivi) {

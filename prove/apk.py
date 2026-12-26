@@ -10,7 +10,7 @@ def apri():
 print('APK pid',apri())
 def J(js):
     t=[x for x in json.load(urllib.request.urlopen('http://127.0.0.1:9333/json')) if x['type']=='page'][0]
-    w=create_connection(t['webSocketDebuggerUrl'],suppress_origin=True,timeout=90);w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'expression':js,'awaitPromise':True,'returnByValue':True}}))
+    w=create_connection(t['webSocketDebuggerUrl'],suppress_origin=True,timeout=90);w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'expression':js,'awaitPromise':True,'returnByValue':True,'userGesture':True}}))
     while True:
         r=json.loads(w.recv())
         if r.get('id')==1: w.close();return r['result'].get('result',{}).get('value',r)
@@ -32,6 +32,11 @@ def spento(voce):
 prova('schermo spento, voce del telefono',lambda:spento('auto'));prova('schermo spento, voce di Biblessia',lambda:spento('bib:riccardo:riccardo'))
 def indietro():
     sh('adb shell input keyevent 4');time.sleep(2);a=J("!cur");sh('adb exec-out screencap -p > lista.png');sh('adb shell input keyevent 4');time.sleep(2);return f'torna alla lista {a}, poi esce {P not in sh("adb shell dumpsys activity activities | grep -E topResumed")}'
+def appunti():
+    f="(t=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();return r+' ['+BibApp.appunti()+']'})"
+    return J(f+"('ciao segreto 123')")+' | '+J(f+"('Ti invito: https://paleletribu.github.io/Biblessia/#invito=abcDEF_123-x\\n\\n1. Tocca')")
+prova('appunti',appunti)
+prova('telefono',lambda:J("BibApp.telefono().length+' '+BibApp.telefono().slice(0,6)"))
 prova('indietro',indietro)
 def arrivo():
     sh('adb push prova.epub /sdcard/Download/Dono.epub');sh('adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/Dono.epub');time.sleep(3)
