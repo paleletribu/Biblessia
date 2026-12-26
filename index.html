@@ -320,7 +320,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 69</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 70</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -505,7 +505,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div id="coDiag"></div>
   <div class="gcard hidden" id="coPar"></div>
   <div class="gcard" id="coUno"><b>Correggi con Biblessia</b><p>Sistema da sola quello che può. Il libro che hai adesso resta com’è: ti faccio una copia da provare.</p><div class="gbt"><button class="btn" id="coBib" disabled>Preparo il libro…</button></div></div>
-  <div class="gcard hidden" id="coOk"><b>L’hai provato?</b><p>Se va bene, mettilo nella biblioteca. Poi butta il vecchio nel cestino.</p><div class="gbt"><button class="btn" id="coMetti">Va bene: mettilo nella biblioteca</button></div></div>
+  <div class="gcard hidden" id="coOk"><b>L’hai provato?</b><p>Se va bene, mettilo nella biblioteca. Poi ti chiedo se buttare il vecchio.</p><div class="gbt"><button class="btn" id="coMetti">Va bene: mettilo nella biblioteca</button></div></div>
   <div class="gcard hidden" id="coDue"><b id="coDueT">Non basta? Invialo a Claude</b><p>Copio già il messaggio con quello che ho trovato. Scegli <b>Claude</b>, incolla il messaggio e invia. Quando te lo ridà, aggiungilo con <b>+</b>.</p><div class="gbt"><button class="btn2" id="coVai" disabled>Invia a Claude</button><button class="btn2" id="coCopia">Copia solo il messaggio</button></div></div>
 </div>
 <div id="sheetNota" class="sheet hidden"><h2 id="ntN"></h2><div id="ntT"></div></div>
@@ -3943,18 +3943,84 @@ function nuoS(){if(nuoK!==D.k||!nuoM){nuoK=D.k;try{nuoM=JSON.parse(localStorage.
 function nuoSegna(k,v){nuoS()[k]=v;try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));}catch(e){}}
 const nuoLibri=()=>dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub'):[];
 const nuoDa=()=>nuoLibri().filter(f=>!nuoS()[dKey(f)]);
-const nuoRotti=()=>nuoLibri().filter(f=>Array.isArray(nuoS()[dKey(f)]));
+/* quello che Biblessia non sa sistemare da sola va a parte: {no:[…]} oppure un motivo senza rimedio */
+const DURO=/^(è protetto|non si apre|le pagine sono fotografie)/;
+const nuoStato=f=>{const v=nuoS()[dKey(f)];return !v?'da':v===1?'ok':v.no||(Array.isArray(v)&&v.every(x=>DURO.test(x)))?'duro':'rotto';};
+const nuoErr=f=>{const v=nuoS()[dKey(f)];return Array.isArray(v)?v:v&&v.no||[];};
+const nuoRotti=()=>nuoLibri().filter(f=>nuoStato(f)==='rotto'),nuoDuri=()=>nuoLibri().filter(f=>nuoStato(f)==='duro');
+const nuoProva=f=>books.find(b=>b.corr&&b.corr.da===dKey(f));   // la copia corretta che si sta provando
 function openNuo(){document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));nuoDis();openSheet('#sheetNuo');$('#sheetNuo').scrollTop=0;}
 function nuoDis(){
-  const da=nuoDa(),ro=nuoRotti(),ok=nuoLibri().length-da.length-ro.length,tt=f=>`<b>${esc(remT(f))}</b>${remA(f)?`<small class="muted" style="display:block">${esc(remA(f))}</small>`:''}`;
-  $('#nuL').innerHTML=(da.length?`<div class="gbt"><button class="btn" data-nu="via">${da.length===1?'Controlla 1 libro':'Controlla '+da.length+' libri'}</button></div><p class="muted">Tieni aperta questa finestra. Puoi fermarti quando vuoi: riprende da dove eri.</p>`:'<p>Li hai controllati tutti.</p>')+'<div id="nuP"></div>'
-    +(ro.length?`<h3>Da correggere (${ro.length})</h3>`+ro.map(f=>`<div class="gcard" data-nk="${esc(f.id)}">${tt(f)}<ul style="margin:6px 0;padding-left:20px;line-height:1.45;font-size:14px">${nuoS()[dKey(f)].map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><div class="gbt"><button class="btn" data-nu="corr">Correggi</button><button class="btn2" data-nu="bene">Va bene così</button></div></div>`).join(''):'')
+  const da=nuoDa(),ro=nuoRotti(),du=nuoDuri(),ok=nuoLibri().length-da.length-ro.length-du.length,tt=f=>`<b>${esc(remT(f))}</b>${remA(f)?`<small class="muted" style="display:block">${esc(remA(f))}</small>`:''}`;
+  const er=f=>`<ul style="margin:6px 0;padding-left:20px;line-height:1.45;font-size:14px">${nuoErr(f).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`,bt=(a,t,p)=>`<button class="btn${p?'':'2'}" data-nu="${a}">${t}</button>`;
+  $('#nuL').innerHTML=(da.length?`<div class="gbt"><button class="btn" data-nu="via">${da.length===1?'Controlla 1 libro':'Controlla '+da.length+' libri'}</button></div><p class="muted">Tieni aperta questa finestra. Puoi fermarti quando vuoi: riprende da dove eri.</p>`:ro.length||du.length?'':'<p>Li hai controllati tutti.</p>')+'<div id="nuP"></div>'
+    +(ro.length?`<h3>Da correggere (${ro.length})</h3><div class="gbt" style="margin-bottom:10px">${bt('tutti',ro.length===1?'Correggilo':'Correggi tutti',1)}</div>`+ro.map(f=>`<div class="gcard" data-nk="${esc(f.id)}">${tt(f)}`+(nuoProva(f)?`<p><b>Già corretto.</b> La copia nuova è solo su questo dispositivo: finché non la metti nella biblioteca, resta qui.</p><div class="gbt">${bt('metti','Mettila al posto del vecchio',1)}${bt('leggi','Leggila')}</div>`:`${er(f)}<div class="gbt">${bt('corr','Correggi')}${bt('bene','Va bene così')}</div>`)+'</div>').join(''):'')
+    +(du.length?`<h3>Questi da sola non li so correggere (${du.length})</h3>`+du.map(f=>`<div class="gcard" data-nk="${esc(f.id)}">${tt(f)}${er(f)}<div class="gbt">${nuoErr(f).some(x=>/^è protetto/.test(x))?'':bt('corr','Invialo a Claude')}${bt('bene','Va bene così')}</div></div>`).join(''):'')
     +(da.length?`<details class="gcard"><summary>Ancora da controllare (${da.length})</summary>${da.map(f=>`<div class="dpr" data-nk="${esc(f.id)}"><div>${esc(remT(f))}<small>${esc(remA(f)||'')}</small></div><button class="btn2" data-nu="corr">Apri</button></div>`).join('')}</details>`:'')
     +(ok>0?`<p class="muted">${ok===1?'1 libro a posto':ok+' libri a posto'}</p><div class="gbt"><button class="btn2" data-nu="rifai">Ricontrolla tutti</button></div>`:'');
 }
+async function nuoBlob(f){
+  const b=books.find(x=>x.key===dKey(f)),blob=b&&await rq(store('files').get(b.id));if(blob) return blob;
+  let j;try{j=await dCall({a:'file',id:f.id});}catch(e){e.rete=true;throw e;}
+  return (await fetch('data:application/epub+zip;base64,'+j.data)).blob();
+}
+/* il segno di lettura nel libro corretto: stesso capitolo, stessa altezza (i paragrafi possono essere di meno) */
+async function nuoPunto(e1,e2,q){
+  const p=e1.spine[q.ch];let ch=e2.spine.indexOf(p);if(ch<0) return {ch:Math.min(q.ch,e2.spine.length-1),idx:0};
+  const n=async e=>{const d=await e.zip.get(p);return d?(await chapterBlocks(new TextDecoder().decode(d),p,{get:async()=>null},[])).length:0;},a=await n(e1),b=await n(e2);
+  return {ch,idx:a&&b?Math.min(b-1,Math.round(q.idx*b/a)):0};
+}
+/* la copia corretta va al posto del vecchio: prima si salva quella nuova, poi il vecchio va nel cestino di Drive */
+async function nuoMetti(f,vecchio,nuovo,resta){
+  const d=D,old=dKey(f),name=nuovo.size===f.size?f.name.replace(/\.epub$/i,' (corretto).epub'):f.name,k=name+'|'+nuovo.size,rete=async o=>{try{return await dPost(o,false,d);}catch(e){e.rete=true;throw e;}};
+  const data=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=()=>no(fr.error);fr.readAsDataURL(nuovo);});
+  const j=await rete({a:'carica',name,data,priv:!!f.p});if(!j.id||j.id===f.id) throw new Error('la copia nuova non è arrivata su Drive');
+  if(f.arg&&(d.v||0)>=20) try{await dPost({a:'argomento',id:j.id,arg:f.arg},false,d);}catch(e){}
+  prCarica();const b=books.find(x=>x.key===old),miei=b&&((b.hls||[]).some(h=>!h.del)||(b.quotes||[]).some(h=>!h.del));
+  if(U&&mioInvio(U.id)){   // i miei segni passano al libro nuovo
+    const q=(b&&b.prog&&b.prog[U.id])||PR[U.id+'||'+old],g=PR['f@@'+U.id+'@@'+old];
+    if(q&&q.last&&q.ch!==undefined) try{const o=Object.assign({n:U.name,pct:q.pct,last:Date.now()},await nuoPunto(await parseEpub(await vecchio.arrayBuffer()),await parseEpub(await nuovo.arrayBuffer()),q));PR[U.id+'||'+k]=pend[U.id+'||'+k]=o;}catch(e){console.error(e);}
+    if(g) PR['f@@'+U.id+'@@'+k]=pend['f@@'+U.id+'@@'+k]=Object.assign({},g,{last:Date.now()});
+    prSalva();flushPush(false);
+  }
+  await rete({a:'trash',id:f.id});
+  if(b&&!miei){   // la copia che è qui diventa quella corretta; se ha sottolineature resta com'è
+    await rq(store('files','readwrite').put(new File([nuovo],name,{type:'application/epub+zip'}),b.id));
+    b.key=k;b.backed=true;delete b.idx;const o=U&&PR[U.id+'||'+k];b.prog=o?{[U.id]:{ch:o.ch,idx:o.idx,pct:o.pct,last:o.last}}:{};await rq(store('books','readwrite').put(b));
+  }else if(b){b.backed=false;b.nobackup=true;await rq(store('books','readwrite').put(b));}
+  if(D!==d) return;
+  const nf=Object.assign({},f,{id:j.id,name:j.name||name,size:nuovo.size});D.list=D.list.filter(x=>x.id!==f.id&&x.id!==j.id).concat(nf);if(D.visti) D.visti.push(j.id);saveD();
+  if(BB.k===D.k&&BB.files) BB.files=BB.files.filter(x=>x.id!==f.id);
+  delete nuoS()[old];nuoSegna(k,resta&&resta.length?{no:resta}:1);
+}
+/* tutti insieme: quello che non riesce resta com'era e va a parte */
+async function nuoTutti(){
+  if(nuoGira) return;const pr=new Set(((gMem()||{}).persone||[]).flatMap(x=>(x.sl||[]).map(y=>y.i))),l=nuoRotti().filter(f=>!pr.has(f.id));if(!l.length){toast('Questi li tiene qualcuno: correggili uno per uno');return;}
+  if(!confirm((l.length===1?'Correggo questo libro?':'Correggo '+l.length+' libri?')+'\n\nLa copia corretta va nella biblioteca al posto della vecchia. La vecchia va nel cestino del tuo Google Drive: la puoi recuperare per 30 giorni.\n\nChi sta leggendo la vecchia la tiene e può finirla.')) return;
+  nuoGira=true;const d=D;let i=0,ferma=false,fatti=0,no=0,rete=0;
+  const p=()=>{const o=$('#nuP');if(o) o.innerHTML=`<div class="gcard"><b><span class="spin"></span> Correggo ${i+1} di ${l.length}</b><p>${esc(remT(l[i]))}</p><div class="gbt"><button class="btn2" data-nu="ferma">Ferma</button></div></div>`;};
+  document.querySelectorAll('#nuL [data-nu]').forEach(x=>{x.disabled=true;});nuoFerma=()=>{ferma=true;const o=$('#nuP .btn2');if(o){o.disabled=true;o.textContent='Finisco questo e mi fermo…';}};
+  try{
+    for(;i<l.length&&!ferma&&D===d&&aperto('#sheetNuo');i++){
+      const f=l[i];p();await new Promise(ok=>setTimeout(ok,30));
+      try{
+        const v=await nuoBlob(f),m=nuoProva(f);let bl,re=[];
+        if(m) bl=await rq(store('files').get(m.id));
+        else{const x=await correggiEpub(v);bl=x.blob;re=[...(x.resta||[])];}
+        if(D!==d) break;
+        if(!bl){nuoSegna(dKey(f),{no:nuoErr(f)});no++;continue;}
+        await nuoMetti(f,v,bl,re);if(m) await nuoVia1(m);fatti++;if(re.length) no++;rete=0;
+      }catch(e){console.error(e);if(D!==d) break;if(e.rete){if(++rete>=2){toast('Mi fermo: '+e.message);break;}}else{nuoSegna(dKey(f),{no:nuoErr(f).concat(/controllo non torna/.test(e.message)?'ho provato, ma si perdeva del testo: l’ho lasciato com’era':'non ci sono riuscita: '+e.message)});no++;}}
+    }
+  }finally{
+    nuoGira=false;
+    if(D===d){renderLib();dSync(true);if(aperto('#sheetNuo')){nuoDis();$('#nuP').innerHTML=`<div class="gcard"><b>${fatti===1?'Corretto 1 libro':'Corretti '+fatti+' libri'}</b>${no?`<p>${no===1?'Uno ha':no+' hanno'} ancora qualcosa che da sola non so sistemare.</p>`:''}</div>`;$('#sheetNuo').scrollTop=0;}}
+  }
+}
+/* toglie la copia di prova */
+async function nuoVia1(m){await rq(store('books','readwrite').delete(m.id));await rq(store('files','readwrite').delete(m.id));books=books.filter(x=>x!==m);}
 async function nuoGuarda(f){
-  const b=books.find(x=>x.key===dKey(f));let blob=b&&await rq(store('files').get(b.id));
-  if(!blob){let j;try{j=await dCall({a:'file',id:f.id});}catch(e){e.rete=true;throw e;}blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();}
+  const blob=await nuoBlob(f);
   const g=await esaminaLibro(await openAny('epub',blob));return [...g];   // l'indice povero non conta: Biblessia lo rifà già da sola
 }
 async function nuoVia(){
@@ -3972,7 +4038,10 @@ async function nuoVia(){
 let nuoFerma=()=>{};
 $('#nuL').onclick=e=>{
   const b=e.target.closest('[data-nu]');if(!b) return;const a=b.dataset.nu,q=b.closest('[data-nk]'),f=q&&D.list.find(x=>x.id===q.dataset.nk);
-  if(a==='via') nuoVia();else if(a==='ferma') nuoFerma();
+  if(a==='via') nuoVia();else if(a==='ferma') nuoFerma();else if(a==='tutti') nuoTutti();
+  else if(f&&a==='leggi'){const m=nuoProva(f);if(m){closeSheets();openBook(m.id);}}
+  else if(f&&a==='metti'){const m=nuoProva(f);if(!m) return;b.disabled=true;b.innerHTML='<span class="spin" style="display:inline-block;vertical-align:-3px"></span> La metto…';
+    (async()=>{try{await nuoMetti(f,await nuoBlob(f),await rq(store('files').get(m.id)));await nuoVia1(m);renderLib();dSync(true);toast('Fatto. Il vecchio è nel cestino di Drive');}catch(x){toast('Non riuscito: '+x.message);}if(aperto('#sheetNuo')) nuoDis();})();}
   else if(a==='rifai'){for(const x of nuoLibri()) if(nuoS()[dKey(x)]===1) delete nuoM[dKey(x)];try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));}catch(x){}nuoDis();}
   else if(f&&a==='bene'){nuoSegna(dKey(f),1);const y=$('#sheetNuo').scrollTop;nuoDis();$('#sheetNuo').scrollTop=y;}
   else if(f&&a==='corr'){tgt={b:books.find(x=>x.key===dKey(f))||null,f};$('#cmCorr').onclick();}
@@ -4336,7 +4405,7 @@ $('#sheetChi').addEventListener('click',async e=>{
 });
 /* un libro che sta solo sul telefono va sul Drive, per tutti o solo per il proprietario */
 async function inBiblioteca(m,mio){
-  const era={nobackup:m.nobackup,priv:m.priv,backed:m.backed},corr=!!m.corr;
+  const era={nobackup:m.nobackup,priv:m.priv,backed:m.backed},corr=!!m.corr,da=corr&&m.corr.da;
   Object.assign(m,{nobackup:false,priv:mio,backed:false});
   const j=await backupBook(m);
   if(!m.backed){Object.assign(m,era);return false;}   // il motivo l'ha già detto il salvataggio
@@ -4344,7 +4413,17 @@ async function inBiblioteca(m,mio){
   if(corr){m.title=m.title.replace(/ \(corretto\)$/,'');delete m.corr;}
   await rq(store('books','readwrite').put(m));
   if(j&&j.existed) await dSync(true);
-  renderLib();toast((mio?'È nella biblioteca, lo vedi solo tu.':'È nella biblioteca, per tutti.')+(corr?' Ora puoi buttare il vecchio':''));
+  renderLib();toast((mio?'È nella biblioteca, lo vedi solo tu.':'È nella biblioteca, per tutti.')+(corr&&!da?' Ora puoi buttare il vecchio':''));
+  if(corr){
+    nuoSegna(m.key,1);if(da) nuoSegna(da,1);
+    const f=da&&D.list.find(x=>dKey(x)===da);
+    if(f&&f.arg&&(D.v||0)>=20){const n=D.list.find(x=>dKey(x)===m.key);if(n) try{await dPost({a:'argomento',id:n.id,arg:f.arg});n.arg=f.arg;}catch(e){}}
+    if(f&&confirm('Butto il vecchio «'+remT(f)+'»?\n\nVa nel cestino del tuo Google Drive, per 30 giorni lo puoi recuperare. Chi lo sta leggendo lo tiene e può finirlo.')) try{
+      await dPost({a:'trash',id:f.id});D.list=D.list.filter(x=>x!==f);if(BB.k===D.k&&BB.files) BB.files=BB.files.filter(x=>x.id!==f.id);saveD();
+      const v=books.find(x=>x.key===da);if(v&&!(v.hls||[]).some(h=>!h.del)&&!(v.quotes||[]).some(h=>!h.del)) await nuoVia1(v);else if(v){v.backed=false;v.nobackup=true;await rq(store('books','readwrite').put(v));}
+      renderLib();toast('Il vecchio è nel cestino di Drive');
+    }catch(e){toast('Il vecchio non l’ho buttato: '+e.message);}
+  }
   return true;
 }
 async function mettiPriv(t,si){
@@ -4994,8 +5073,7 @@ $('#coBib').onclick=async()=>{
 };
 $('#coMetti').onclick=async()=>{
   const m=coT&&coT.b;if(!m||!m.corr) return;const b=$('#coMetti');b.disabled=true;
-  const da=m.corr.da;
-  try{if(await inBiblioteca(m,!!m.corr.priv)){nuoSegna(m.key,1);if(da) nuoSegna(da,1);closeSheets();}
+  try{if(await inBiblioteca(m,!!m.corr.priv)) closeSheets();
   }finally{b.disabled=false;}
 };
 $('#coCopia').onclick=async()=>toast(await copyText(coM)?'Messaggio copiato':'Non riesco a copiare');
