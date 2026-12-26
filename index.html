@@ -232,6 +232,12 @@ body.paged .chnav{display:none}
 .sheet h3{font-size:15px;margin:20px 0 6px}
 .sheet .btn,.sheet .btn2{min-height:42px;height:auto;padding-top:8px;padding-bottom:8px;text-decoration:none}
 .muted{font-size:14px;color:var(--mut);line-height:1.45;margin:4px 0 8px}
+.hgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,200px),1fr));gap:8px}.hgr.hidden{display:none}#sheetCard,#sheetHub{max-width:900px;margin:0 auto}#cmDrv svg{fill:#dc2626}
+.htl{position:relative;display:flex;align-items:center;gap:10px;min-height:58px;text-align:left;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:12px;padding:8px 10px;font:600 15px/1.2 system-ui;cursor:pointer;min-width:0}
+.htl svg{width:22px;height:22px;fill:var(--acc);flex:none}.htl span{min-width:0;overflow-wrap:anywhere}.htl small{display:block;font:13px/1.25 system-ui;color:var(--mut);margin-top:2px}
+.htl .pall{position:absolute;top:-6px;right:-4px}.hfa{border-color:var(--acc);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet .hind{min-height:36px;padding:4px 12px;margin-bottom:10px}
+.dpr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.dpr img{width:38px;height:56px;object-fit:cover;border-radius:4px;flex:none}.dpr div{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:15px}.dpr small{display:block;font:13px/1.35 system-ui;color:var(--mut)}
 .warn{color:#c2571a;font-size:14px}
 body.scuro .warn{color:#ffb27a}
 .gcard{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--bg)}
@@ -314,7 +320,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 68</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 69</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -403,19 +409,10 @@ body.eink .seg button.on{outline:3px solid #000}
 </div>
 <div id="sheetCard" class="sheet hidden">
   <h2 id="cmTitle" style="font-size:17px"></h2>
-  <div class="row2"><button class="btn2" id="cmLeggo" style="width:100%"></button></div>
-  <div class="row2"><button class="btn2" id="cmFin" style="width:100%"></button></div>
-  <div class="row2"><button class="btn2" id="cmEdit" style="width:100%">Modifica titolo e autore</button></div>
-  <div class="row2"><button class="btn2" id="cmArg" style="width:100%"></button></div>
-  <div class="row2"><button class="btn2" id="cmCov" style="width:100%">Cambia copertina</button></div>
-  <div class="row2"><button class="btn2" id="cmTrad" style="width:100%">Traduci in italiano</button></div>
-  <div class="row2"><button class="btn2" id="cmShare" style="width:100%">Condividi il file</button></div>
-  <div class="row2"><button class="btn2" id="cmCorr" style="width:100%">Correggi il libro</button></div>
-  <div class="row2"><button class="btn2" id="cmPriv" style="width:100%"></button></div>
-  <div class="row2"><button class="btn2" id="cmInv" style="width:100%">Invita qualcuno a leggerlo</button></div>
-  <div class="row2"><button class="btn2" id="cmMove" style="width:100%"></button></div>
-  <div class="row2"><button class="btn2" id="cmDel" style="width:100%">Elimina dal telefono</button></div>
-  <div class="row2"><button class="btn2" id="cmDrv" style="width:100%;color:#e57373">Elimina da Drive</button></div>
+  <h3>Lettura</h3><div class="hgr"><button class="htl" id="cmLeggo"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="book"></svg><span></span></button><button class="htl" id="cmFin"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="check"></svg><span></span></button></div>
+  <h3>Condividi</h3><div class="hgr"><button class="htl" id="cmInv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="inv"></svg><span>Invita qualcuno a leggerlo</span></button><button class="htl" id="cmShare"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="share"></svg><span>Condividi il file</span></button><button class="htl" id="cmPriv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lock"></svg><span></span></button></div>
+  <h3>Sistema il libro</h3><div class="hgr"><button class="htl" id="cmEdit"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="pen"></svg><span>Modifica titolo e autore</span></button><button class="htl" id="cmArg"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tag"></svg><span></span></button><button class="htl" id="cmCov"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="img"></svg><span>Cambia copertina</span></button><button class="htl" id="cmCorr"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="fix"></svg><span>Correggi il libro</span></button><button class="htl" id="cmTrad"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lin"></svg><span>Traduci in italiano</span></button><button class="htl" id="cmMove"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="camb"></svg><span></span></button></div>
+  <h3>Elimina</h3><div class="hgr"><button class="htl" id="cmDel"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tele"></svg><span>Elimina dal telefono</span></button><button class="htl" id="cmDrv" style="color:#dc2626"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="cest"></svg><span></span></button></div>
 </div>
 <div id="sheetInv" class="sheet hidden">
   <h2>Invita a leggere</h2>
@@ -609,7 +606,10 @@ body.eink .seg button.on{outline:3px solid #000}
   </div>
 </div>
 <div id="sheetStat" class="sheet hidden"><h2>Statistiche</h2><div id="stBody"></div></div>
-<div id="sheetAdm" class="sheet hidden"><h2>Gestione della biblioteca</h2><div id="gBody"></div></div>
+<div id="sheetHub" class="sheet hidden"><h2 id="huT"></h2><p class="muted" id="huS"></p><div id="huL"></div></div>
+<div id="sheetNuo" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Correggi i libri nuovi</h2><p>Biblessia apre ogni libro e ti dice se c’è qualcosa da sistemare.</p><div id="nuL"></div></div>
+<div id="sheetDop" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Libri doppi</h2><div id="doL"></div></div>
+<div id="sheetAdm" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2 id="admT">Gestione della biblioteca</h2><div id="gBody"></div></div>
 <div id="sheetHl" class="sheet hidden">
   <h2 id="hWho"></h2>
   <p id="hText" style="font-size:17px;line-height:1.5;margin:4px 0 14px"></p>
@@ -1464,6 +1464,12 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 let books=[];
 async function loadLib(){
   books=(await rq(store('books').getAll())).filter(b=>(b.lib||'mia')===D.k);
+  /* titolo scritto male dentro il file, per esempio «/tmp/…/bed85.pdf»: vale il nome del file */
+  for(const b of books) if(b.kind!=='text'&&b.key&&junkT(b.title)){
+    const m=fnMeta(String(b.key).split('|')[0]),t=senzaAu(m.title,b.author);if(!t) continue;
+    b.title=t;if(junkA(b.author)&&m.author) b.author=m.author;if(b.gen&&!b.covT){b.cover=await makeCoverBlob(b.title,b.author);b.covTry=0;}
+    await rq(store('books','readwrite').put(b));
+  }
   renderLib();
   backfillLib();
 }
@@ -1506,7 +1512,7 @@ async function segnaFinito(t,v){
   renderLib();toast(v?'Spostato in Già letti':'Tolto da Già letti');
 }
 const dlSt=new Map();   // libri che stanno arrivando: id -> percentuale (-1: Google lo prepara)
-const IC={tag:'M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z',cest:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z',col:'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
+const IC={lin:'M12.87 15.07l-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17A15.7 15.7 0 0 1 9 11.35 15.6 15.6 0 0 1 6.69 8h-2a17.6 17.6 0 0 0 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z',fix:'M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z',dopp:'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z',img:'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',msg:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',avv:'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',pen:'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',agg:'M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',esci:'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',piu:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',chia:'M12.65 10A6 6 0 1 0 12.65 14H17v4h4v-4h2v-4H12.65zM7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4z',tele:'M17 1H7a2 2 0 0 0-2 2v18c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14z',cer:'M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',occ:'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',inv:'M15 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',stat:'M4 20h16v-2H4v2zM5 10h3v7H5v-7zm5.5-6h3v13h-3V4zM16 13h3v4h-3v-4z',camb:'M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z',tag:'M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z',cest:'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4z',col:'M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.42-4.03-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',bib:'M4 10v7h3v-7H4zm6 0v7h3v-7h-3zM2 22h19v-3H2v3zm14-12v7h3v-7h-3zm-4.5-9L2 6v2h19V6l-9.5-5z',lock:'M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6zm9 14H6V10h12v10zm-6-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',share:'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',star:'M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z',starF:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',clock:'M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',check:'M18 7l-1.4-1.4-6.3 6.3 1.4 1.4L18 7zm4.2-1.4L11.6 16.2 7.4 12l-1.4 1.4 5.6 5.6L23.6 7 22.2 5.6zM.4 13.4L6 19l1.4-1.4L1.8 12 .4 13.4z',dots:'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',book:'M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1z',cycle:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',person:'M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.7 0-8 1.3-8 4v2h16v-2c0-2.7-5.3-4-8-4z',layers:'M12 2L1 9l11 7 9-5.7V17h2V9L12 2zM5 13.2v4L12 22l7-4.8v-4L12 17.5 5 13.2z',dl:'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',doc:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z',quote:'M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z'};
 const VIEWS=[['reading','In lettura','cycle'],['all','Libri','book'],['args','Argomenti','tag'],['docs','Documenti','doc'],['fav','Preferiti','star'],['toread','Da leggere','clock'],['done','Già letti','check'],['authors','Autori','person'],['formats','Formati','layers'],['quotes','Citazioni','quote'],['hls','Sottolineature','quote'],['download','Download da Drive','dl']];
 function openDrawer(){
   const V=S.view||'all';
@@ -1535,13 +1541,14 @@ $('#dList').addEventListener('click',e=>{
   if(b.dataset.x==='consiglia'){manda(augurio()+'Ti consiglio Biblessia: libri da leggere e da ascoltare, gratis.\n'+SITO+(S.theme==='natale'?'?natale':''));return;}
   if(b.dataset.x==='chat'){if(D.capo) openMsg();else openChat('');return;}
   if(b.dataset.x==='chatt'){openChat('tutti');return;}
-  if(b.dataset.x==='invbib'){ivT={bib:true};$('#ivTit').textContent='Biblioteca '+D.nome;ivChiudi();openSheet('#sheetInv');return;}
+  if(b.dataset.x==='invbib'){invBib();return;}
   if(b.dataset.x==='colore'){applyS();colNota();openSheet('#sheetCol');return;}
   if(b.dataset.x==='avvio'){openSheet('#sheetAvvio');return;}
   if(b.dataset.x==='aiuto'){tour(TOUR_L,null);return;}
   if(b.dataset.x==='covers'){toast('Cerco le copertine…');coversRun(true);return;}
   S.view=b.dataset.v;saveS();renderLib();$('#main').scrollTop=0;
 });
+function invBib(){ivT={bib:true};$('#ivTit').textContent='Biblioteca '+D.nome;ivChiudi();openSheet('#sheetInv');}
 async function flagBook(id,k){
   const b=books.find(x=>x.id===id);if(!b) return;
   if(k==='done'){await segnaFinito({b},!isDone(b));return;}
@@ -1742,25 +1749,28 @@ $('#grid').addEventListener('click',e=>{
 });
 let menuId=null,tgt=null;
 const dFileOf=b=>D.list.find(f=>dKey(f)===b.key);
+const cmT=(id,t,p)=>{$(id).querySelector('span').innerHTML=esc(t)+(p?'<small>'+esc(p)+'</small>':'');};
 function menuShow(){
+  document.querySelectorAll('#sheetCard svg[data-ic]').forEach(x=>{if(!x.firstChild) x.innerHTML='<path d="'+IC[x.dataset.ic]+'"/>';});
   const t=tgt,loc=!!t.b;
   $('#cmTitle').textContent=loc?t.b.title:remT(t.f);
   $('#cmMove').style.display=loc?'':'none';
   $('#cmInv').style.display=dConfigured()&&t.f&&!t.f.p&&!t.f.s?'':'none';
   $('#cmCorr').style.display=dConfigured()&&canEdit()&&fmtOf(t.f?t.f.name:String(t.b.key||'').split('|')[0])==='epub'?'':'none';
-  $('#cmPriv').style.display=D.capo&&D.v>=9&&dConfigured()&&t.f?'':'none';$('#cmPriv').textContent=t.f&&t.f.p?'Mettilo nella biblioteca, per tutti':'Tienilo solo per me';
-  {const lib=loc?catOf(t.b)==='book':catOfName(t.f.name)==='book';$('#cmArg').style.display=lib&&argPuo(t.b,t.f)?'':'none';if(lib) $('#cmArg').textContent='Argomento: '+(argDi(t.b,t.f).map(argNome).join(', ')||'da scegliere');}
+  $('#cmPriv').style.display=D.capo&&D.v>=9&&dConfigured()&&t.f?'':'none';cmT('#cmPriv',t.f&&t.f.p?'Mettilo nella biblioteca, per tutti':'Tienilo solo per me');
+  {const lib=loc?catOf(t.b)==='book':catOfName(t.f.name)==='book';$('#cmArg').style.display=lib&&argPuo(t.b,t.f)?'':'none';if(lib) cmT('#cmArg','Argomento',argDi(t.b,t.f).map(argNome).join(', ')||'da scegliere');}
   const fin=loc?isDone(t.b):RS(t.f).done,leg=loc?isReading(t.b):RS(t.f).reading;
-  $('#cmLeggo').textContent=leg?'Non lo sto più leggendo':'Lo sto leggendo';
-  $('#cmFin').textContent=fin?'Non l’ho finito':'L’ho finito';
+  cmT('#cmLeggo',leg?'Non lo sto più leggendo':'Lo sto leggendo');
+  cmT('#cmFin',fin?'Non l’ho finito':'L’ho finito');
   $('#cmDel').style.display=loc?'':'none';
-  if(loc) $('#cmMove').textContent=catOf(t.b)==='book'?'Sposta in Documenti':'Sposta in Libri';
+  if(loc) cmT('#cmMove',catOf(t.b)==='book'?'Sposta in Documenti':'Sposta in Libri');
   $('#cmDrv').style.display=t.f&&canEdit()?'':'none';
-  $('#cmDrv').textContent='Elimina dalla biblioteca '+(D.nome||'');
+  cmT('#cmDrv','Elimina dalla biblioteca',D.nome||'');
   $('#cmEdit').style.display=((loc&&t.b.kind==='text')||(t.f&&!canEdit()))?'none':'';
   $('#cmTrad').style.display=/\(italiano\)$/.test(loc?t.b.title:remT(t.f))?'none':'';
   $('#cmShare').style.display=(loc&&t.b.kind==='text')?'none':'';
-  openSheet('#sheetCard');
+  document.querySelectorAll('#sheetCard .hgr').forEach(g=>{const no=[...g.children].every(x=>x.style.display==='none');g.classList.toggle('hidden',no);g.previousElementSibling.classList.toggle('hidden',no);});
+  openSheet('#sheetCard');$('#sheetCard').scrollTop=0;
 }
 $('#cmArg').onclick=()=>{const t=tgt;if(!t) return;closeSheets();openArg(t);};
 $('#arL').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b||!argT) return;const k=b.dataset.ar,l=argT.l;argT.l=l.includes(k)?l.filter(x=>x!==k):l.concat(k).slice(-2);argDis();};
@@ -3361,7 +3371,7 @@ let D=MIA;try{const k=localStorage.getItem('biblessia.lib');D=LIBS.find(x=>x.k==
 function saveD(){try{localStorage.setItem('biblessia.libs',JSON.stringify(LIBS));}catch(e){}try{sorveglia();}catch(e){}}
 const dConfigured=()=>!!(D.url&&D.token);
 /* titoli/autori sporchi (ISBN, codici, "Unknown") → si cercano online dall'ISBN */
-const junkT=t=>{t=String(t||'').trim();return !t||/^[\d\s_.()\-]{6,}$/.test(t)||/^(aspose.*|unknow?n?|untitled.*|senza titolo.*|titolo|title|calibre|converted.*|new document|nuovo documento.*|normal|layout ?\d*|pagina \d+|page \d+)$/i.test(t)||(/\]/.test(t)&&!/\[/.test(t))||/microsoft word|^doc-\d+-wa\d+/i.test(t)||/^[\w\s().-]+\.(docx?|pdf|indd|rtf|odt)$/i.test(t)||/^(capitolo|chapter|cap\.?)\s+\S+$/i.test(t)||/^[\d\s\-_.xX]{8,}$/.test(t)||/^[0-9a-f]{16,}$/i.test(t)||/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(t)||/^urn:/i.test(t)||/^(untitled|unknown|senza titolo|sconosciut\w*|titolo|book|libro)$/i.test(t);};
+const junkT=t=>{t=String(t||'').trim();return !t||/^(file:|[a-z]:[\\/]|\/?[^\s\/]+\/\S*\/)|[\\/][^\s\\/]+\.(pdf|docx?|epub|html?|rtf|odt|txt|indd)$/i.test(t)||/^[\d\s_.()\-]{6,}$/.test(t)||/^(aspose.*|unknow?n?|untitled.*|senza titolo.*|titolo|title|calibre|converted.*|new document|nuovo documento.*|normal|layout ?\d*|pagina \d+|page \d+)$/i.test(t)||(/\]/.test(t)&&!/\[/.test(t))||/microsoft word|^doc-\d+-wa\d+/i.test(t)||/^[\w\s().-]+\.(docx?|pdf|indd|rtf|odt)$/i.test(t)||/^(capitolo|chapter|cap\.?)\s+\S+$/i.test(t)||/^[\d\s\-_.xX]{8,}$/.test(t)||/^[0-9a-f]{16,}$/i.test(t)||/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(t)||/^urn:/i.test(t)||/^(untitled|unknown|senza titolo|sconosciut\w*|titolo|book|libro)$/i.test(t);};
 const junkA=a=>/^\s*(unknown|sconosciut\w*|anonim\w*|unknow|aspose.*|traduzione.*|utente|user|admin\w*|proprietario|hp|pc|asus|acer|lenovo|microsoft.*|n\/?a|autore|author|various|desconocido)?\s*$/i.test(String(a||''));
 const isbnOf=t=>{const m=String(t||'').replace(/[\s\-_.]/g,'').match(/97[89]\d{10}|\d{9}[\dXx]/);return m?m[0]:'';};
 const metaMemo={};
@@ -3461,8 +3471,9 @@ async function fixMeta(title,author,fname,ep){
   if(/^\p{Ll}/u.test(t)) t=t.charAt(0).toUpperCase()+t.slice(1);
   return {title:junkT(t)?'':t,author:junkA(a)?'':a};
 }
-const remT=f=>{const c=RC[dTitle(f.name)];return (c&&c.title&&!junkT(c.title)&&c.title)||fnMeta(f.name).title||dTitle(f.name);};
-const remA=f=>{const c=RC[dTitle(f.name)];return (c&&c.title&&!junkT(c.title)&&c.author)||fnMeta(f.name).author;};
+const senzaAu=(t,a)=>a&&t&&t.length>a.length+3&&t.toLowerCase().endsWith(' '+a.toLowerCase())?t.slice(0,-a.length-1).trim():t;   // «Fregati dalla scuola Rino Cammilleri»
+const remT=f=>{const c=RC[dTitle(f.name)];return (c&&c.title&&!junkT(c.title)&&c.title)||senzaAu(fnMeta(f.name).title,c&&c.author)||dTitle(f.name);};
+const remA=f=>{const c=RC[dTitle(f.name)];return (c&&c.title&&!junkT(c.title)&&c.author)||fnMeta(f.name).author||(c&&!junkA(c.author)&&c.author)||'';};
 const dTitle=n=>String(n||'').replace(/\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i,'').replace(/_z_library.*$/i,'').replace(/_+/g,' ').trim();
 const dKey=f=>f.name+'|'+f.size;
 /* ---------- biblioteche ---------- */
@@ -3548,12 +3559,13 @@ function openChat(con,nome){
 }
 /* il creatore: tutte le persone, prima chi ha scritto da poco */
 async function openMsg(){
-  $('#msL').innerHTML='<p class="muted"><span class="spin"></span> Leggo le persone…</p>';openSheet('#sheetMsg');const d=D;
-  try{
-    const g=await dCall({a:'gestione'});if(D!==d||$('#sheetMsg').classList.contains('hidden')) return;
+  const d=D,dis=g=>{
     const m=u=>(D.chat.pp||{})[u]||{},l=g.persone.filter(x=>x.u).sort((a,b)=>(m(b.u).ts||0)-(m(a.u).ts||0)||a.n.localeCompare(b.n,'it'));
     $('#msL').innerHTML=(D.chat.g?`<button class="lrow" data-ms="tutti"><b>Chat di tutti ${nuovo('tutti',D.chat.g)?pall('nuovi'):''}</b><small>La leggono tutti</small></button>`:'')+(l.map(x=>{const q=m(x.u);return `<button class="lrow" data-ms="${esc(x.u)}" data-n="${esc(x.n)}"><b>${esc(x.n)} ${nuovo(x.u,q)?pall('nuovo'):''}</b><small>${q.ts?'Ultimo messaggio: '+new Date(q.ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nessun messaggio'}</small></button>`;}).join('')||'<p class="muted">Non c’è ancora nessuno nella biblioteca.</p>');
-  }catch(e){$('#msL').textContent='Non riuscito: '+e.message;}
+  };
+  if(gMem()) dis(G);else $('#msL').innerHTML='<p class="muted"><span class="spin"></span> Leggo le persone…</p>';
+  openSheet('#sheetMsg');
+  try{await gLeggi();if(D!==d||!aperto('#sheetMsg')) return;dis(G);}catch(e){if(!G) $('#msL').textContent='Non riuscito: '+e.message;}
 }
 $('#msL').onclick=e=>{const b=e.target.closest('[data-ms]');if(b) openChat(b.dataset.ms,b.dataset.n);};
 async function chLeggi(giu){
@@ -3669,7 +3681,7 @@ async function controllaAttese(){
 }
 const riguardaAttese=()=>{if(!document.hidden&&!cur&&LIBS.some(l=>l.stato===ATTESA)) controllaAttese();};
 document.addEventListener('visibilitychange',riguardaAttese);setInterval(riguardaAttese,60000);
-$('#btnDrive').onclick=$('#hTit').onclick=openLibs;
+$('#btnDrive').onclick=()=>openHub();$('#hTit').onclick=openLibs;
 $('#lbFind').onclick=()=>{closeSheets();openFind();};
 $('#lbNew').onclick=()=>{closeSheets();openNew();};
 const daTesto=t=>{const m=/#(invito|entra)=([\w-]+)/.exec(t||'');return m?(m[1]==='invito'?apriInvito(m[2]):entraCodice(m[2])):entraCodice(t);};
@@ -3849,15 +3861,170 @@ function festa(nuovi){
 const scadeT=f=>{const d=new Date(f);return d.getHours()+d.getMinutes()===0?new Date(f-6e4).toLocaleDateString('it',{day:'numeric',month:'long'})+' a mezzanotte':d.toLocaleString('it',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});};
 let G=null;const apertiP=new Set();   // persone con i dettagli aperti
 $('#gBody').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.pk;if(k) apertiP[e.target.open?'add':'delete'](k);},true);
-$('#lbAdm').onclick=()=>{closeSheets();openAdm();};$('#attBar').onclick=()=>openAdm();
-async function openAdm(){
-  apertiP.clear();
-  $('#gBody').textContent='Carico…';openSheet('#sheetAdm');
-  if(scriptVecchio()) try{const j=await dCall({a:'info'});if(j.v){D.v=j.v;saveD();titoloBib();}}catch(e){}   // appena aggiornato: il pallino va via subito
-  try{G=await dCall({a:'gestione'});renderAdm();}catch(e){$('#gBody').textContent='Non riuscito: '+e.message;}
+$('#lbAdm').onclick=()=>openHub();$('#attBar').onclick=()=>openAdm('fare');
+/* quello che c'era l'ultima volta si vede subito; intanto si rilegge */
+let Gk='',admS='',gOra=0;
+const gCh=()=>'biblessia.gest.'+D.k;
+function gMem(){if(Gk===D.k&&G) return G;Gk=D.k;gOra=0;G=null;try{G=JSON.parse(localStorage.getItem(gCh())||'null');}catch(e){}return G;}
+const gConta=g=>['attese','nuove','desideri','tenere','chieste'].reduce((n,k)=>n+(g[k]||[]).length,0);
+const aperto=id=>!$(id).classList.contains('hidden');
+const admOcc=()=>{const x=document.activeElement;return !!(x&&x.closest&&x.closest('#gBody')&&/INPUT|TEXTAREA/.test(x.tagName))||[...document.querySelectorAll('#gBody [id^=pre],#tgBox')].some(y=>y.innerHTML&&y.tagName==='DIV')||!!document.querySelector('#gBody [data-g]:disabled');};
+async function gLeggi(dopo){
+  const d=D,v=D.v;
+  if(scriptVecchio()) try{const j=await dCall({a:'info'});if(j.v&&D===d){D.v=j.v;saveD();titoloBib();}}catch(e){}   // appena aggiornato: il pallino va via subito
+  const g=await dCall({a:'gestione'});if(D!==d) return;
+  try{localStorage.setItem(gCh(),JSON.stringify(g));}catch(e){}
+  D.attese=gConta(g);saveD();titoloBib();gOra=Date.now();
+  const uguale=D.v===v&&G&&JSON.stringify(g)===JSON.stringify(G);
+  if(aperto('#sheetAdm')){if(dopo||(!uguale&&!admOcc())){G=g;Gk=D.k;renderAdm();}}   // mentre si scrive non si tocca niente
+  else{G=g;Gk=D.k;}
+  if(aperto('#sheetHub')) renderHub();
 }
+const ADMS={fare:'Da fare',script:'Script',porte:'Come si entra',persone:'Chi è dentro',inviti:'Inviti aperti',avvisi:'I miei avvisi',nome:'Nome e descrizione'};
+const admDi=t=>/^Come si entra/.test(t)?'porte':/^(Chi vuole|Vogliono|Libri rich|Biblioteche nuove)/.test(t)?'fare':/^Chi ha/.test(t)?'persone':/^Inviti/.test(t)?'inviti':/^(Dove vuoi|Collega|Avvisi)/.test(t)?'avvisi':/^Nome/.test(t)?'nome':'';
+async function openAdm(sz){
+  admS=sz||'';apertiP.clear();$('#admT').textContent=ADMS[admS]||'Gestione della biblioteca';
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));
+  if(gMem()) renderAdm();else $('#gBody').innerHTML='<p class="muted"><span class="spin"></span> Carico…</p>';
+  openSheet('#sheetAdm');$('#sheetAdm').scrollTop=0;
+  try{await gLeggi();if(!$('#gBody h3')&&G) renderAdm();}catch(e){if(!G) $('#gBody').textContent='Non riuscito: '+e.message;else toast('Non riesco ad aggiornare: '+e.message);}
+}
+/* solo la parte scelta */
+function admFiltra(){
+  if(!admS) return;let k='script',n=0;
+  for(const x of $('#gBody').children){if(x.tagName==='H3') k=admDi(x.textContent);const si=k===admS;x.classList.toggle('hidden',!si||(admS==='script'&&!x.classList.contains('gcard')));if(si) n++;}
+  if(!n||(admS==='fare'&&!gConta(G))) $('#gBody').insertAdjacentHTML('beforeend','<p class="muted">'+(admS==='inviti'?'Nessun invito aperto.':admS==='script'?'Lo script è aggiornato.':'Niente da fare.')+'</p>');
+}
+/* ---------- Gestisci: tutto quello che serve al bibliotecario ---------- */
+function openHub(){
+  if(!canEdit()){openLibs();return;}
+  gMem();document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));renderHub();openSheet('#sheetHub');$('#sheetHub').scrollTop=0;controllaAttese();
+  if(Date.now()-gOra>15000){$('#huS').innerHTML='<span class="spin"></span> Aggiorno…';gLeggi().then(()=>{$('#huS').textContent='';}).catch(e=>{$('#huS').textContent='Non riesco ad aggiornare: '+e.message;});}else $('#huS').textContent='';
+}
+function renderHub(){
+  const g=G||{},c=!!D.capo,n=k=>(g[k]||[]).length;
+  const t=(h,ic,nome,sotto,pn)=>`<button class="htl" data-h="${h}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[ic]}"/></svg><span>${nome}${sotto?`<small>${sotto}</small>`:''}</span>${pn?pall(pn):''}</button>`;
+  const gr=(tit,l)=>`<h3>${tit}</h3><div class="hgr">${l.filter(Boolean).join('')}</div>`;
+  const uno=(q,a,b)=>q===1?a:q+' '+b,fa=[];
+  if(n('attese')) fa.push(uno(n('attese'),'Una persona vuole entrare','persone vogliono entrare'));
+  if(n('desideri')) fa.push(uno(n('desideri'),'Un libro richiesto','libri richiesti'));
+  if(n('tenere')) fa.push(uno(n('tenere'),'Uno vuole tenere un libro','vogliono tenere un libro'));
+  if(n('chieste')+n('nuove')) fa.push(uno(n('chieste')+n('nuove'),'Una biblioteca nuova da approvare','biblioteche nuove da approvare'));
+  if(!G&&D.attese) fa.push(uno(D.attese,'Una richiesta','richieste'));
+  const nu=nuoDa().length,ro=nuoRotti().length,ar=argMancano(),dp=dopConta(),ms=nuoviDa().length;
+  $('#huT').textContent='Gestisci '+(D.nome||'');
+  $('#huL').innerHTML=(fa.length||scriptVecchio()?'<h3>Da fare</h3>'+fa.map(x=>`<button class="lrow hfa" data-h="fare"><b>${x}</b>${pall('!')}</button>`).join('')+(scriptVecchio()?`<button class="lrow hfa" data-h="script"><b>C’è uno script più nuovo</b>${pall('!')}</button>`:''):'')
+    +gr('Libri',[t('piu','piu','Aggiungi libri'),t('nuovi','fix','Correggi i nuovi',ro?uno(ro,'1 da correggere','da correggere'):nu?uno(nu,'1 da controllare','da controllare'):'Tutti controllati'),t('doppi','dopp','Cerca i doppi',dp<0?'':dp?uno(dp,'1 libro doppio','libri doppi'):'Nessuno'),t('arg','tag','Argomenti',ar?ar+' da sistemare':''),c&&D.v>=9?t('cosa','occ','Cosa si vede'):'',t('cop','img','Cerca copertine'),c?t('stat','stat','Statistiche'):''])
+    +gr('Persone',[t('persone','person','Chi è dentro',G?uno(n('persone'),'1 persona','persone'):''),c&&D.chat&&D.chat.pp?t('msg','msg','Messaggi','',ms||''):'',t('invita','inv','Invita'),t('inviti','clock','Inviti aperti',G?n('inviti')||'Nessuno':''),c&&D.v>=17?t('porte','chia','Come si entra',G?g.ap?'Basta il nome':'Decidi tu':''):''])
+    +gr('Impostazioni',[t('avvisi','avv','I miei avvisi'),c?t('nome','pen','Nome e descrizione'):'',t('dev','tele','Altro mio dispositivo'),t('agg','agg','Aggiorna ora')])
+    +gr('Altre biblioteche',[t('libs','camb','Cambia biblioteca'),t('trova','cer','Cerca nell’elenco'),t('crea','piu','Creane una nuova'),t('cod','msg','Ho un invito'),t('esci','esci','Esci da questa')]);
+}
+$('#huL').onclick=e=>{
+  const b=e.target.closest('[data-h]');if(!b) return;const h=b.dataset.h,vai=v=>{closeSheets();S.view=v;saveS();renderLib();$('#main').scrollTop=0;};
+  if(ADMS[h]){openAdm(h);return;}
+  if(h==='nuovi'){openNuo();return;}if(h==='doppi'){openDop();return;}
+  if(h==='arg'){S.arg=argMancano()?'':'tutti';vai('args');return;}
+  if(h==='cosa'){vai('bib');return;}
+  closeSheets();
+  if(h==='piu') $('#btnAdd').click();
+  else if(h==='cop'){toast('Cerco le copertine…');coversRun(true);}
+  else if(h==='stat') openStat();
+  else if(h==='msg') openMsg();
+  else if(h==='invita') invBib();
+  else if(h==='libs') openLibs();
+  else $({dev:'#lbDev',agg:'#lbSync',trova:'#lbFind',crea:'#lbNew',cod:'#lbCode',esci:'#lbOut'}[h]).click();
+};
+document.querySelectorAll('[data-hind]').forEach(b=>{b.onclick=openHub;});
+const argMancano=()=>{argPrepara();return D.list.filter(f=>catOfName(f.name)==='book'&&!argDi(null,f).length).length;};
+/* ---------- libri nuovi: si controllano una volta; il risultato resta su questo telefono ---------- */
+const nuoCh=()=>'biblessia.contr.'+D.k;
+let nuoM=null,nuoK='',nuoGira=false;
+function nuoS(){if(nuoK!==D.k||!nuoM){nuoK=D.k;try{nuoM=JSON.parse(localStorage.getItem(nuoCh())||'{}');}catch(e){nuoM={};}}return nuoM;}
+function nuoSegna(k,v){nuoS()[k]=v;try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));}catch(e){}}
+const nuoLibri=()=>dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub'):[];
+const nuoDa=()=>nuoLibri().filter(f=>!nuoS()[dKey(f)]);
+const nuoRotti=()=>nuoLibri().filter(f=>Array.isArray(nuoS()[dKey(f)]));
+function openNuo(){document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));nuoDis();openSheet('#sheetNuo');$('#sheetNuo').scrollTop=0;}
+function nuoDis(){
+  const da=nuoDa(),ro=nuoRotti(),ok=nuoLibri().length-da.length-ro.length,tt=f=>`<b>${esc(remT(f))}</b>${remA(f)?`<small class="muted" style="display:block">${esc(remA(f))}</small>`:''}`;
+  $('#nuL').innerHTML=(da.length?`<div class="gbt"><button class="btn" data-nu="via">${da.length===1?'Controlla 1 libro':'Controlla '+da.length+' libri'}</button></div><p class="muted">Tieni aperta questa finestra. Puoi fermarti quando vuoi: riprende da dove eri.</p>`:'<p>Li hai controllati tutti.</p>')+'<div id="nuP"></div>'
+    +(ro.length?`<h3>Da correggere (${ro.length})</h3>`+ro.map(f=>`<div class="gcard" data-nk="${esc(f.id)}">${tt(f)}<ul style="margin:6px 0;padding-left:20px;line-height:1.45;font-size:14px">${nuoS()[dKey(f)].map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><div class="gbt"><button class="btn" data-nu="corr">Correggi</button><button class="btn2" data-nu="bene">Va bene così</button></div></div>`).join(''):'')
+    +(da.length?`<details class="gcard"><summary>Ancora da controllare (${da.length})</summary>${da.map(f=>`<div class="dpr" data-nk="${esc(f.id)}"><div>${esc(remT(f))}<small>${esc(remA(f)||'')}</small></div><button class="btn2" data-nu="corr">Apri</button></div>`).join('')}</details>`:'')
+    +(ok>0?`<p class="muted">${ok===1?'1 libro a posto':ok+' libri a posto'}</p><div class="gbt"><button class="btn2" data-nu="rifai">Ricontrolla tutti</button></div>`:'');
+}
+async function nuoGuarda(f){
+  const b=books.find(x=>x.key===dKey(f));let blob=b&&await rq(store('files').get(b.id));
+  if(!blob){let j;try{j=await dCall({a:'file',id:f.id});}catch(e){e.rete=true;throw e;}blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();}
+  const g=await esaminaLibro(await openAny('epub',blob));return [...g];   // l'indice povero non conta: Biblessia lo rifà già da sola
+}
+async function nuoVia(){
+  if(nuoGira) return;nuoGira=true;const d=D,l=nuoDa(),k=nuoCh();let i=0,ferma=false,rete=0,no=0;
+  const p=()=>{const o=$('#nuP');if(o) o.innerHTML=`<div class="gcard"><b><span class="spin"></span> ${i+1} di ${l.length}</b><p>${esc(remT(l[i]))}</p><div class="gbt"><button class="btn2" data-nu="ferma">Ferma</button></div></div>`;};
+  $('#nuL').querySelector('[data-nu=via]').disabled=true;nuoFerma=()=>{ferma=true;const o=$('#nuP .btn2');if(o){o.disabled=true;o.textContent='Mi fermo…';}};
+  try{
+    for(;i<l.length&&!ferma&&D===d&&aperto('#sheetNuo');i++){
+      p();await new Promise(ok=>setTimeout(ok,30));
+      try{const g=await nuoGuarda(l[i]);if(nuoCh()!==k) break;nuoSegna(dKey(l[i]),g.length?g:1);rete=0;}
+      catch(e){if(nuoCh()!==k) break;if(e.rete){no++;if(++rete>=2){toast('Mi fermo: non riesco a scaricare i libri ('+e.message+')');break;}}else nuoSegna(dKey(l[i]),[/DRM/.test(e.message)?'è protetto (DRM): non si può correggere':'non si apre: '+e.message]);}
+    }
+  }finally{nuoGira=false;if(D===d&&aperto('#sheetNuo')){nuoDis();if(i>=l.length) toast(no?'Finito, ma '+no+' non sono riuscita a scaricarli':'Finito');}}
+}
+let nuoFerma=()=>{};
+$('#nuL').onclick=e=>{
+  const b=e.target.closest('[data-nu]');if(!b) return;const a=b.dataset.nu,q=b.closest('[data-nk]'),f=q&&D.list.find(x=>x.id===q.dataset.nk);
+  if(a==='via') nuoVia();else if(a==='ferma') nuoFerma();
+  else if(a==='rifai'){for(const x of nuoLibri()) if(nuoS()[dKey(x)]===1) delete nuoM[dKey(x)];try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));}catch(x){}nuoDis();}
+  else if(f&&a==='bene'){nuoSegna(dKey(f),1);const y=$('#sheetNuo').scrollTop;nuoDis();$('#sheetNuo').scrollTop=y;}
+  else if(f&&a==='corr'){tgt={b:books.find(x=>x.key===dKey(f))||null,f};$('#cmCorr').onclick();}
+};
+/* ---------- doppioni: si confrontano titolo e autore, poi decide il bibliotecario ---------- */
+const DOPV=new Set('il lo la i gli le l un uno una di del dello della dei degli delle dell d da dal dalla a al alla ai in nel nella e ed o con per su the of and ebook epub edition edizione italian ita'.split(' '));
+const dopPar=t=>argNorma(t).split(' ').filter(x=>x&&!DOPV.has(x)&&!/^(19|20)\d\d$|^\d{5,}$/.test(x));
+function dopScheda(f){
+  const t=argNorma(remT(f)),v=/\b(?:vol|volume|volumi|parte|tomo|libro) (\d+|[ivx]+)\b|\b(\d+) volumi\b/.exec(t);
+  return {f,v:v?v[1]||v[2]:'',t:[...new Set(dopPar(t.replace(v?v[0]:'\u0000',' ')))],a:dopPar(remA(f)).filter(x=>x.length>2)};
+}
+function dopUguali(x,y){
+  if(x.f.size===y.f.size&&x.f.name===y.f.name) return true;
+  if(x.v&&y.v&&x.v!==y.v) return false;
+  const an=new Set(x.a.concat(y.a)),p=l=>{const q=l.filter(w=>!an.has(w));return q.length?q:l;},a=p(x.t),b=p(y.t);if(!a.length||!b.length) return false;
+  const c=a.filter(w=>b.includes(w)).length,simili=2*c/(a.length+b.length);
+  if(simili===1) return !(x.a.length&&y.a.length)||x.a.some(w=>y.a.includes(w));
+  if(x.a.length&&y.a.length&&!x.a.some(w=>y.a.includes(w))) return false;
+  if(c<a.length&&c<b.length&&a[0]!==b[0]) return false;   // «L’innocenza di padre Brown» e «La saggezza di padre Brown»
+  return c>=2&&simili>=.66;
+}
+const dopNo=()=>{try{return JSON.parse(localStorage.getItem('biblessia.nodop.'+D.k)||'[]');}catch(e){return [];}};
+const dopK=g=>g.map(f=>f.id).sort().join(' ');
+function dopFile(){if(D.capo&&D.v>=9){bbMemoria();if(BB.files) return BB.files.filter(eLibro);}return D.list.filter(f=>catOfName(f.name)==='book');}
+function dopTrova(){
+  const l=dopFile().map(dopScheda),p=l.map((x,i)=>i),r=i=>p[i]===i?i:(p[i]=r(p[i])),per=new Map();
+  l.forEach((x,i)=>x.t.forEach(w=>{const q=per.get(w)||[];q.forEach(j=>{if(r(i)!==r(j)&&dopUguali(x,l[j])) p[r(i)]=r(j);});q.push(i);per.set(w,q);}));   // si confrontano solo i titoli con una parola in comune
+  const g=new Map();l.forEach((x,i)=>{const k=r(i);if(!g.has(k)) g.set(k,[]);g.get(k).push(x.f);});const no=new Set(dopNo());
+  return [...g.values()].filter(x=>x.length>1&&!no.has(dopK(x)));
+}
+function dopConta(){const n=dopFile().length;return n>1500?-1:dopTrova().length;}
+let dopG=[];
+async function openDop(){
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));dopDis();openSheet('#sheetDop');$('#sheetDop').scrollTop=0;
+  if(D.capo&&D.v>=9){const d=D;await bbLeggi();if(D===d&&aperto('#sheetDop')) dopDis();}
+}
+function dopDis(){
+  if(D.capo&&D.v>=9){bbMemoria();if(!BB.files&&!BB.err){$('#doL').innerHTML='<p class="muted"><span class="spin"></span> Leggo le cartelle del tuo Drive…</p>';return;}}
+  dopG=dopTrova();
+  $('#doL').innerHTML=dopG.length?'<p>Confronto titoli e autori. Guarda bene: a volte sono due edizioni diverse.</p>'+dopG.map((g,i)=>`<div class="gcard" data-dg="${i}"><b>${esc(remT(g[0]))}</b><p class="muted">${g.every(f=>f.size===g[0].size)?'Sono grandi uguale: quasi di sicuro è lo stesso file.':'Sembrano lo stesso libro.'}</p>${g.map(f=>{const n=(BB.k===D.k&&BB.lett&&BB.lett[f.id])||0,v=D.capo&&BB.files?bbEra(f):'si';return `<div class="dpr" data-df="${esc(f.id)}"><img alt="" loading="lazy" src="${remCover(dTitle(f.name),remT(f),remA(f))}"><div>${esc(remT(f))}<small>${[remA(f)?esc(remA(f)):'',pesoF(f.size),f.d?'cartella '+esc(f.d):'',v==='no'?'nascosto':v==='mio'?'solo tuo':'',n?n===1?'una persona lo legge':n+' persone lo leggono':''].filter(Boolean).join(' · ')}</small><small>${esc(f.name)}</small></div><button class="btn2" data-dx style="color:#dc2626">Butta</button></div>`;}).join('')}<div class="gbt"><button class="btn2" data-dn>Non sono doppi</button></div></div>`).join(''):'<p>Non trovo libri doppi.</p>';
+}
+$('#doL').onclick=async e=>{
+  const q=e.target.closest('[data-dg]');if(!q) return;const g=dopG[+q.dataset.dg];
+  if(e.target.closest('[data-dn]')){try{localStorage.setItem('biblessia.nodop.'+D.k,JSON.stringify(dopNo().concat(dopK(g))));}catch(x){}const y=$('#sheetDop').scrollTop;dopDis();$('#sheetDop').scrollTop=y;return;}
+  if(!e.target.closest('[data-dx]')) return;
+  const f=g.find(x=>x.id===e.target.closest('[data-df]').dataset.df),d=D;if(!f) return;const y=$('#sheetDop').scrollTop;
+  if(D.capo&&BB.files) await bbButta(f);
+  else{if(!confirm('Butto «'+remT(f)+'»? Va nel cestino di Drive.')) return;try{await dPost({a:'trash',id:f.id});D.list=D.list.filter(x=>x!==f);saveD();renderLib();toast('È nel cestino di Drive');}catch(x){toast('Non riuscito: '+x.message);return;}}
+  if(D===d){dopDis();document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetDop');$('#sheetDop').scrollTop=y;}
+};
 function renderAdm(){
-  const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length+(g.chieste||[]).length;saveD();titoloBib();
+  const g=G;
   let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove, per gli inviti a più persone per scegliere dove ricevere gli avvisi e per far entrare tutti scrivendo solo il nome e per scrivere a ogni persona.','data-g'):''):'')+(g.capo&&D.v>=17?`<h3>Come si entra</h3><button class="lrow canr" data-g="porta" role="switch" aria-checked="${!!g.ap}"><span><b>Basta il nome</b><small>${g.ap?'Aperta: chiunque ha l’app scrive il nome ed entra, senza chiederti il permesso.':'Adesso decidi tu chi entra, oppure mandi un invito.'}</small></span><i class="sw" aria-checked="${!!g.ap}"></i></button>`:'')+(g.capo&&D.v>=18?`<button class="lrow canr" data-g="chat" role="switch" aria-checked="${!!g.ch}"><span><b>Chat di tutti</b><small>${g.ch?'Accesa: ci scrivono e la leggono tutti quelli che sono dentro. Tu puoi cancellare i messaggi.':'Spenta. I messaggi con ogni persona, da soli, funzionano lo stesso.'}</small></span><i class="sw" aria-checked="${!!g.ch}"></i></button>`:'')+'<h3>Chi vuole entrare'+(g.attese.length?' '+pall(g.attese.length):'')+'</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.ri?'<p class="warn">Chiede di <b>rientrare</b>: questo nome c’è già. Accetta solo se sai che è la stessa persona: ritrova le sue letture.</p>':r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
   if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova '+pall(g.chieste.length)+'</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto '+pall(g.tenere.length)+'</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
@@ -3878,7 +4045,7 @@ function renderAdm(){
   if(g.bot) h+=`<p class="muted">${g.tg?'Collegato: le richieste ti arrivano anche su Telegram.':'Le richieste ti possono arrivare su Telegram. Il tuo numero non lo vede nessuno.'}</p><div class="gbt"><button class="btn2" data-g="tg">${g.tg?'Collega di nuovo':'Collega Telegram'}</button></div><div id="tgBox"></div>`;
   else h+=g.capo?'<p class="muted">Crea un bot scrivendo a @BotFather su Telegram e incolla qui la chiave che ti dà. Resta solo nel tuo script.</p><input id="tgKey" type="password" autocomplete="off" placeholder="Chiave del bot"><div class="gbt"><button class="btn2" data-g="tgk">Salva la chiave</button></div>':'<p class="muted">Non ancora configurato dal proprietario.</p>';
   if(g.capo) h+=`<h3>Nome e descrizione</h3><p class="muted">Li vedono tutti nell’elenco.</p><input id="gNome" maxlength="40" value="${esc(g.nome)}"><input id="gDesc" maxlength="160" placeholder="Descrizione (facoltativa)" value="${esc(g.desc)}" style="margin-top:8px"><div class="gbt"><button class="btn2" data-g="mod">Salva</button></div>`;
-  $('#gBody').innerHTML=h;
+  $('#gBody').innerHTML=h;admFiltra();
 }
 $('#gBody').onclick=async e=>{
   const b=e.target.closest('[data-g]');if(!b||b.disabled) return;
@@ -3941,7 +4108,7 @@ $('#gBody').onclick=async e=>{
       const j=await dPost({a:'modbib',nome:n,desc:$('#gDesc').value.trim()});
       D.nome=j.nome;D.desc=j.desc;saveD();if(D.rk&&D.url!==ELENCO_URL) await registraBib(D);else toast('Salvato');
     }
-    G=await dCall({a:'gestione'});renderAdm();
+    await gLeggi(true);
   }catch(err){toast('Non riuscito: '+err.message);b.disabled=false;}
 };
 /* ---------- tempo passato nell'app: un conto unico di tutta la biblioteca, senza dire di chi è ---------- */
@@ -4394,14 +4561,16 @@ function barraPagine(){
 }
 /* mostra o nasconde la pagina; vero se è lei quella aperta */
 let bbAperta=false;
+function bbMemoria(){
+  if(BB.k===D.k) return;
+  BB={k:D.k,files:null,camb:new Map(),tipo:'l',filtro:'',carica:false,err:''};$('#bbCerca').value='';
+  try{const j=JSON.parse(localStorage.getItem(bbChiave())||'null');if(j) bbPrendi(j);}catch(e){}
+}
 function bibVista(si){
   barraPagine();
   $('#main').classList.toggle('bv',si);$('#bibPag').classList.toggle('hidden',!si);
   if(!si){if(bbAperta&&BB.camb.size) toast('Biblioteca: hai cambi non ancora salvati');bbAperta=false;$('#bbBarra').classList.add('hidden');return false;}
-  if(BB.k!==D.k){
-    BB={k:D.k,files:null,camb:new Map(),tipo:'l',filtro:'',carica:false,err:''};$('#bbCerca').value='';
-    try{const j=JSON.parse(localStorage.getItem(bbChiave())||'null');if(j) bbPrendi(j);}catch(e){}
-  }
+  bbMemoria();
   if(!bbAperta){bbAperta=true;renderBib();bbLeggi();}
   return true;
 }
@@ -4471,7 +4640,7 @@ $('#bibPag').onclick=e=>{
 $('#bbNo').onclick=()=>{BB.camb.clear();renderBib();};
 /* togliendo un libro: lasciarlo a chi l'ha già scaricato o no? risponde 'si', 'no' oppure '' (annullato) */
 let viaRis=null;
-function chiediVia(tit,txt){$('#viaTit').textContent=tit;$('#viaTxt').textContent=txt;openSheet('#sheetVia');return new Promise(ok=>{viaRis=ok;});}
+function chiediVia(tit,txt){$('#viaTit').textContent=tit;$('#viaTxt').textContent=txt;document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetVia');return new Promise(ok=>{viaRis=ok;});}
 $('#sheetVia').onclick=e=>{const b=e.target.closest('[data-via]');if(!b) return;const f=viaRis;viaRis=null;closeSheets();if(f) f(b.dataset.via);};
 /* sul telefono di chi legge: toglie i libri che il creatore ha richiamato */
 async function viaTelefono(){
@@ -4805,7 +4974,7 @@ $('#coBib').onclick=async()=>{
       if(sc.length){const r=await correggiParole(bl,sc);bl=r.blob;fatto=fatto.concat('parole corrette: '+sc.slice(0,60).map(x=>x.w+' → '+comeEra(x.w,x.a)).join(', '));}
       const f=new File([bl],coF.name,{type:'application/epub+zip'}),k=f.name+'|'+f.size,vf=t.f||(t.b&&dFileOf(t.b));
       if(D.list.some(x=>dKey(x)===k)) throw new Error('la copia corretta è già nella biblioteca');
-      if(!books.some(x=>x.key===k)){impProva={corr:{fatto,priv:vf?!!vf.p:!!(t.b&&t.b.priv)}};try{await importFiles([f]);}finally{impProva=null;}}
+      if(!books.some(x=>x.key===k)){impProva={corr:{da:vf?dKey(vf):'',fatto,priv:vf?!!vf.p:!!(t.b&&t.b.priv)}};try{await importFiles([f]);}finally{impProva=null;}}
       const m=books.find(x=>x.key===k);if(!m) throw new Error('copia non riuscita');
       if(m.corr&&!/ \(corretto\)$/.test(m.title)){m.title=tit+' (corretto)';if(t.b&&t.b.cover&&!t.b.gen){m.cover=t.b.cover;m.gen=false;}await rq(store('books','readwrite').put(m));}
       closeSheets();renderLib();openBook(m.id);
@@ -4825,7 +4994,8 @@ $('#coBib').onclick=async()=>{
 };
 $('#coMetti').onclick=async()=>{
   const m=coT&&coT.b;if(!m||!m.corr) return;const b=$('#coMetti');b.disabled=true;
-  try{if(await inBiblioteca(m,!!m.corr.priv)) closeSheets();
+  const da=m.corr.da;
+  try{if(await inBiblioteca(m,!!m.corr.priv)){nuoSegna(m.key,1);if(da) nuoSegna(da,1);closeSheets();}
   }finally{b.disabled=false;}
 };
 $('#coCopia').onclick=async()=>toast(await copyText(coM)?'Messaggio copiato':'Non riesco a copiare');

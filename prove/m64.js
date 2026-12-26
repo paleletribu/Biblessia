@@ -25,9 +25,9 @@ const p=await disp({u:EL,l:'',t:KEY,n:'Fra Paolo'}),W=t=>p.waitForTimeout(t);
 
 ok(!await p.isVisible('#badge'),'niente da fare: nessun pallino');
 await p.evaluate(()=>{D.v=SCRIPT_V-1;titoloBib();});ok(await p.innerText('#badge')==='!','script vecchio: ! sulla biblioteca');
-await p.click('#btnDrive');await W(400);ok(/!/.test(await p.innerText('#lbAdm')),'! su Gestisci');await p.screenshot({path:OUT+'b1.png'});
-await p.click('#lbAdm');await W(900);ok(!await p.isVisible('#badge')&&!/script più nuovo/.test(await p.innerText('#gBody')),'script già aggiornato: aprendo Gestisci il pallino va via');await p.evaluate(()=>closeSheets());
+await p.click('#hTit');await W(400);ok(/!/.test(await p.innerText('#lbAdm')),'! su Gestisci');await p.screenshot({path:OUT+'b1.png'});
+await p.click('#lbAdm');await W(900);await p.evaluate(()=>openAdm());await W(900);ok(!await p.isVisible('#badge')&&!/script più nuovo/.test(await p.innerText('#gBody')),'script già aggiornato: aprendo Gestisci il pallino va via');await p.evaluate(()=>closeSheets());
 c.post(JSON.stringify({l:'b1',a:'chiedi',n:'Carlo',t:'x'.repeat(30)}));await p.evaluate(()=>dSync(true));await W(1200);ok(await p.innerText('#badge')==='1','una richiesta: 1');
-await p.evaluate(()=>{D.v=SCRIPT_V-1;const q=dCall;dCall=async(o,...r)=>{const j=await q(o,...r);if(j&&j.v) j.v=SCRIPT_V-1;return j;};titoloBib();openLibs();});await W(400);await p.screenshot({path:OUT+'b2.png'});await p.click('#lbAdm');await W(900);await p.screenshot({path:OUT+'b3.png'});
+await p.evaluate(()=>{D.v=SCRIPT_V-1;const q=dCall;dCall=async(o,...r)=>{const j=await q(o,...r);if(j&&j.v) j.v=SCRIPT_V-1;return j;};titoloBib();openLibs();});await W(400);await p.screenshot({path:OUT+'b2.png'});await p.click('#lbAdm');await W(900);await p.evaluate(()=>openAdm());await W(900);await p.screenshot({path:OUT+'b3.png'});
 ok(await p.locator('#gBody .pall').count()===2,'dentro Gestisci: pallino sullo script e su chi vuole entrare');
 console.log('ERRORI',JSON.stringify(e));await b.close();})();
