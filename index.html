@@ -311,7 +311,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 62</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 63</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -404,6 +404,7 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="sheetInv" class="sheet hidden">
   <h2>Invita a leggere</h2>
   <p id="ivTit" style="margin:0 0 6px;font-weight:600"></p>
+  <button class="lrow" id="ivPronto" style="border-color:var(--acc)"><b>Invito pronto · consigliato</b><small>Un tocco e lo mandi: entrano tutti subito, per 30 giorni. Nel messaggio ci sono già i passi da fare.</small></button>
   <button class="lrow" id="ivUno"><b>Una persona, entra subito</b><small>Il collegamento funziona una volta sola e scade dopo 7 giorni: non va bene per gruppi e broadcast, dove entra solo il primo. Entra come lettore in tutta la biblioteca.</small></button>
   <button class="lrow" id="ivPiu" aria-expanded="false"><b>Più persone, entrano subito</b><small>Per gruppi e broadcast: scegli tu quando si chiude. Entra anche chi riceve il collegamento da altri.</small></button>
   <div id="ivPan" class="gcard hidden"></div>
@@ -3885,8 +3886,13 @@ $('#ivPan').oninput=e=>{
   else{ivN=Math.max(0,Math.min(500,Math.floor(+x.value)||0));document.querySelectorAll('#ivPan [data-in]').forEach(y=>{const s=+y.dataset.in===ivN;y.classList.toggle('on',s);y.setAttribute('aria-pressed',s);});}
   $('#ivFr').textContent=ivFrase()+(x.id==='ivNum'&&+x.value>500?' Il massimo è 500.':'');
 };
+$('#ivPronto').onclick=async()=>{
+  if(D.v<16){try{const j=await dCall({a:'info'});if(j.v){D.v=j.v;saveD();}}catch(e){}}
+  if(D.v<16){$('#ivPiu').click();return;}
+  const f=new Date();f.setDate(f.getDate()+31);f.setHours(0,0,0,0);invia(true,{fino:f.getTime()},true);
+};
 $('#ivUno').onclick=()=>invia(true);$('#ivTutti').onclick=()=>invia(false);
-async function invia(subito,quanto){
+async function invia(subito,quanto,passi){
   const t=ivT,ti=t.bib?'':t.b?t.b.title:remT(t.f),io=(U&&U.name)||D.n||'';
   try{
     let o={u:D.url===ELENCO_URL?'':D.url,l:D.l||'',b:D.nome,k:t.bib?'':dKey(t.f),t:ti.slice(0,80),da:io};
@@ -3896,7 +3902,7 @@ async function invia(subito,quanto){
     }
     closeSheets();
     if(S.theme==='natale') o.f='natale';
-    const x=augurio()+(io?io+' ti invita':'Ti invito')+(ti?' a leggere «'+ti+'» su Biblessia, nella biblioteca '+D.nome:' nella biblioteca '+D.nome+' su Biblessia')+':\n'+SITO+'#invito='+b64u(o);
+    const x=augurio()+(io?io+' ti invita':'Ti invito')+(ti?' a leggere «'+ti+'» su Biblessia, nella biblioteca '+D.nome:' nella biblioteca '+D.nome+' su Biblessia')+':\n'+SITO+'#invito='+b64u(o)+(passi?'\n\n1. Tocca il collegamento\n2. Scrivi il tuo nome e tocca «Entra e leggi»\n3. Per avere l’app, tocca «Installa Biblessia»':'');
     manda(x);
   }catch(e){toast('Non riuscito: '+e.message);}
 }
