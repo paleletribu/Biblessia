@@ -167,12 +167,13 @@ details.pers{padding:0}details.pers>summary{display:flex;align-items:center;just
 .stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.stt .gcard{margin:0}.stt b{display:block;font-size:20px;line-height:1.25}.stt span{font-size:13px;color:var(--mut)}
 .stper{display:flex;gap:8px;margin:8px 0}.stper button{flex:1;padding-left:6px;padding-right:6px}.stper button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
 .str{margin:14px 0}.str b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.str small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.str i{display:block;height:8px;margin-top:6px;border-radius:4px;background:var(--bd);overflow:hidden}.str i u{display:block;height:100%;border-radius:4px;background:var(--acc)}
-.chiv{display:inline-flex;align-self:flex-start;align-items:center;gap:5px;margin:4px 0 3px;padding:2px 9px 2px 6px;border-radius:11px;border:1px solid var(--bd);font:600 12.5px/1.45 system-ui;color:var(--fg)}.chiv svg{width:16px;height:16px;fill:currentColor;flex:none}.chiv.mio{background:var(--acc);border-color:var(--acc);color:var(--accfg)}.chiv.tel{border-style:dashed;color:var(--mut)}
+.chiv{background:none;cursor:pointer;min-height:32px;display:inline-flex;align-self:flex-start;align-items:center;gap:5px;margin:4px 0 3px;padding:2px 9px 2px 6px;border-radius:11px;border:1px solid var(--bd);font:600 12.5px/1.45 system-ui;color:var(--fg)}.chiv svg{width:16px;height:16px;fill:currentColor;flex:none}.chiv.mio{background:var(--acc);border-color:var(--acc);color:var(--accfg)}.chiv.tel{border-style:dashed;color:var(--mut)}
 sup.nt{color:var(--acc);font-weight:700;font-family:system-ui;font-size:.72em;padding:.7em .5em .5em;margin:-.7em -.25em -.5em -.1em;cursor:pointer}#ntT p{font:calc(var(--fs)*.95)/1.55 var(--font);margin:0 0 .6em}
 .card .cover{position:relative}.dlb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.62);color:#fff;font:700 15px system-ui;z-index:2}.card.scar .cvb{display:none}
 .dll{position:relative;width:44px;height:30px;perspective:120px}.dll:before,.dll:after{content:'';position:absolute;top:0;width:21px;height:30px;background:rgba(255,255,255,.28);border:2px solid #fff;box-sizing:border-box}.dll:before{left:0;border-radius:4px 0 0 4px;border-right-width:1px}.dll:after{right:0;border-radius:0 4px 4px 0;border-left-width:1px}
 .lann{display:block;margin:-2px 0 14px auto;height:auto;min-height:40px;padding:8px 14px;font-size:14px}
 a.btn,a.btn2{display:inline-flex;align-items:center}a.btn.hidden,a.btn2.hidden{display:none}#incTxt{font:16px/1.4 system-ui;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);box-sizing:border-box}
+.pall{display:inline-block;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#d93025;color:#fff;font:700 13px/22px system-ui;text-align:center;vertical-align:1px}.btn .pall{background:#fff;color:#b3261e}
 .copa{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.copa input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}.copa b,.copa mark{font-family:Georgia,'Noto Serif','Times New Roman',serif;font-size:1.08em}.copa span{min-width:0;overflow-wrap:anywhere}.copa small{color:var(--mut)}.copa span>small:last-child{display:block;margin-top:3px;line-height:1.4}.copa mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
 .dll i{position:absolute;z-index:1;top:3px;left:22px;width:18px;height:24px;background:#fff;border-radius:0 3px 3px 0;transform-origin:left center;animation:sfoglia 1.8s ease-in-out infinite;opacity:0}.dll i:nth-child(2){animation-delay:.6s}.dll i:nth-child(3){animation-delay:1.2s}
 @keyframes sfoglia{0%{transform:rotateY(0);opacity:0}12%{opacity:.95}70%{transform:rotateY(-178deg);opacity:.95}85%,100%{transform:rotateY(-180deg);opacity:0}}
@@ -310,7 +311,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 61</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 62</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -431,6 +432,12 @@ body.eink .seg button.on{outline:3px solid #000}
   <input id="dsT" type="text" maxlength="160" placeholder="Titolo"><input id="dsA" type="text" maxlength="100" placeholder="Autore (se lo sai)"><input id="dsM" type="text" maxlength="300" placeholder="Un messaggio (facoltativo)">
   <div class="gbt"><button class="btn" id="dsSi">Manda la richiesta</button></div>
   <div id="dsL"></div>
+</div>
+<div id="sheetChi" class="sheet hidden">
+  <h2>Chi lo vede?</h2><p id="chiTit" style="margin:0 0 4px;font-weight:600"></p><p class="muted" id="chiPer"></p>
+  <button class="lrow" data-chv="tutti"><b>Per tutti</b><small>Lo trovano tutti quelli che sono nella biblioteca.</small></button>
+  <button class="lrow" data-chv="mio"><b>Solo mio</b><small>Sta sul tuo Drive e lo vedi solo tu, su tutti i tuoi dispositivi.</small></button>
+  <button class="lrow" data-chv="tel" id="chiTel"><b>Solo su questo telefono</b><small>Non è sul Drive: se perdi il telefono, perdi il libro.</small></button>
 </div>
 <div id="sheetInc" class="sheet hidden">
   <h2>Ho un invito</h2>
@@ -1618,6 +1625,8 @@ $('#sortDir').onclick=()=>{S.desc=!(S.desc!==false);saveS();renderLib();};
 $('#grid').addEventListener('click',e=>{
   const d=e.target.closest('[data-del]');
   if(d){e.stopPropagation();openCardMenu(d.dataset.del);return;}
+  const cv=e.target.closest('[data-chi]');
+  if(cv){e.stopPropagation();const k=cv.closest('.card'),b=k.dataset.id&&books.find(x=>x.id===k.dataset.id);openChi({b:b||null,f:b?dFileOf(b):D.list.find(f=>f.id===k.dataset.rid)});return;}
   const cb=e.target.closest('[data-cvb],[data-cvr]');
   if(cb){e.stopPropagation();const b=cb.dataset.cvb&&books.find(x=>x.id===cb.dataset.cvb),f=b?dFileOf(b):D.list[+cb.dataset.cvr];openCov({b:b||null,f});return;}
   const sh=e.target.closest('[data-shb],[data-shr]');
@@ -3237,10 +3246,14 @@ async function dSync(quiet){
   }
   dBusy=false;
 }
+/* il pallino rosso: numero = richieste a cui rispondere, ! = script da aggiornare */
+const scriptVecchio=()=>D.k!=='mia'&&!!D.capo&&(D.v||0)>0&&D.v<SCRIPT_V;
+const pall=t=>`<i class="pall">${t}</i>`;
 function titoloBib(){
   $('#hBib').textContent=D.k==='mia'?'Solo su questo telefono ▾':(D.nome||'Biblioteca')+' ▾';
   const n=(D.ruolo==='bibliotecario'&&D.attese)||0;
-  $('#badge').textContent=n;$('#badge').classList.toggle('hidden',!n);
+  const v=scriptVecchio();$('#badge').textContent=n||'!';$('#badge').classList.toggle('hidden',!n&&!v);
+  $('#btnDrive').setAttribute('aria-label','Biblioteche'+(n?', '+n+' in attesa':'')+(v?', script da aggiornare':''));
   $('#attBar').textContent=(n===1?'Una richiesta aspetta':n+' richieste aspettano')+' la tua risposta. Tocca per vedere.';$('#attBar').classList.toggle('hidden',!n);
 }
 let nonAprire=false;   // cambiando biblioteca si resta nell'elenco dei libri
@@ -3292,7 +3305,7 @@ function renderLibs(){
   const c=D.k!=='mia';
   $('#libNow').classList.toggle('hidden',!c);
   $('#lbAdm').classList.toggle('hidden',!canEdit());
-  $('#lbAdm').textContent='Gestisci '+(D.nome||'')+(D.attese?' · '+D.attese+' in attesa':'');
+  $('#lbAdm').innerHTML='Gestisci '+esc(D.nome||'')+(D.attese?' '+pall(D.attese):'')+(scriptVecchio()?' '+pall('!'):'');
 }
 $('#libList').onclick=async e=>{
   const an=e.target.closest('[data-lann]');
@@ -3504,15 +3517,16 @@ $('#lbAdm').onclick=()=>{closeSheets();openAdm();};$('#attBar').onclick=()=>open
 async function openAdm(){
   apertiP.clear();
   $('#gBody').textContent='Carico…';openSheet('#sheetAdm');
+  if(scriptVecchio()) try{const j=await dCall({a:'info'});if(j.v){D.v=j.v;saveD();titoloBib();}}catch(e){}   // appena aggiornato: il pallino va via subito
   try{G=await dCall({a:'gestione'});renderAdm();}catch(e){$('#gBody').textContent='Non riuscito: '+e.message;}
 }
 function renderAdm(){
   const g=G;D.attese=g.attese.length+g.nuove.length+(g.desideri||[]).length+(g.tenere||[]).length+(g.chieste||[]).length;saveD();titoloBib();
-  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove, per gli inviti a più persone e per scegliere dove ricevere gli avvisi.','data-g'):''):'')+'<h3>Chi vuole entrare</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
-  if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
-  if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
-  if((g.desideri||[]).length) h+='<h3>Libri richiesti</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
-  if(g.nuove.length) h+='<h3>Biblioteche nuove da mettere nell’elenco</h3>'+g.nuove.map((r,i)=>`<div class="gcard"><b>${esc(r.nome)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}<div class="gbt"><button class="btn" data-g="bsi" data-i="${i}">Approva</button><button class="btn2" data-g="bno" data-i="${i}">Rifiuta</button></div></div>`).join('');
+  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove, per gli inviti a più persone e per scegliere dove ricevere gli avvisi.','data-g'):''):'')+'<h3>Chi vuole entrare'+(g.attese.length?' '+pall(g.attese.length):'')+'</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova '+pall(g.chieste.length)+'</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
+  if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto '+pall(g.tenere.length)+'</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
+  if((g.desideri||[]).length) h+='<h3>Libri richiesti '+pall(g.desideri.length)+'</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
+  if(g.nuove.length) h+='<h3>Biblioteche nuove da mettere nell’elenco '+pall(g.nuove.length)+'</h3>'+g.nuove.map((r,i)=>`<div class="gcard"><b>${esc(r.nome)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}<div class="gbt"><button class="btn" data-g="bsi" data-i="${i}">Approva</button><button class="btn2" data-g="bno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   const quando=t=>t?new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'}):'';
   h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.map((r,i)=>`<details class="gcard pers" data-pk="${esc(r.k)}"${apertiP.has(r.k)?' open':''}><summary>${esc(r.n)}</summary><div>${premiH(r.pr)}<p class="muted">${[r.r+(r.io?' (sei tu)':''),r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${r.io?'':`<div class="gbt">${g.capo&&D.v>=10?`<button class="btn" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div></details>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
   if((g.inviti||[]).length) h+='<h3>Inviti aperti</h3>'+g.inviti.map((x,i)=>`<div class="gcard row"><span>${x.b?'«'+esc(remT({name:x.b,size:0}))+'»':'Invito alla biblioteca'}<small class="muted" style="display:block">${x.m===undefined||x.m===1?'Per una persona':x.m===0?'Per tutti · '+(x.u===1?'entrata 1 persona':'entrate '+x.u+' persone'):'Entrate '+x.u+' persone su '+x.m} · scade ${scadeT(x.f)}</small></span>${g.capo?`<button class="btn2" data-g="vinv" data-i="${i}">Annulla</button>`:''}</div>`).join('');
@@ -3794,6 +3808,36 @@ $('#dsSi').onclick=async()=>{
   catch(e){toast('Non riuscito: '+e.message);}
   $('#dsSi').disabled=false;
 };
+/* toccando l'etichetta sul libro si cambia chi lo vede */
+let chiT=null;
+function openChi(t){
+  if(!t.b&&!t.f) return;chiT=t;const ora=!t.f?'tel':t.f.p?'mio':'tutti';
+  $('#chiTit').textContent=t.b?t.b.title:remT(t.f);
+  $('#chiPer').textContent=t.f?'':t.b.corr?'È la copia corretta che stai provando: per questo sta solo su questo telefono. Se va bene, scegli chi la può vedere.':t.b.kind==='text'?'È un testo incollato: resta solo qui.':'Nella biblioteca adesso non c’è: è stato tolto, oppure il salvataggio su Drive non è riuscito.';
+  document.querySelectorAll('#sheetChi [data-chv]').forEach(b=>{const v=b.dataset.chv;b.classList.toggle('on',v===ora);b.setAttribute('aria-pressed',v===ora);b.disabled=false;b.classList.toggle('hidden',v==='tel'?!!t.f:!!(t.b&&t.b.kind==='text'&&!t.f)||(v==='mio'&&D.v<9));});
+  openSheet('#sheetChi');
+}
+$('#sheetChi').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-chv]'),t=chiT;if(!b||!t) return;
+  const v=b.dataset.chv,ora=!t.f?'tel':t.f.p?'mio':'tutti';
+  if(v===ora||v==='tel'){closeSheets();return;}
+  if(t.f){closeSheets();mettiPriv(t,v==='mio');return;}
+  document.querySelectorAll('#sheetChi [data-chv]').forEach(x=>{x.disabled=true;});
+  if(await inBiblioteca(t.b,v==='mio')) closeSheets();else document.querySelectorAll('#sheetChi [data-chv]').forEach(x=>{x.disabled=false;});
+});
+/* un libro che sta solo sul telefono va sul Drive, per tutti o solo per il proprietario */
+async function inBiblioteca(m,mio){
+  const era={nobackup:m.nobackup,priv:m.priv,backed:m.backed},corr=!!m.corr;
+  Object.assign(m,{nobackup:false,priv:mio,backed:false});
+  const j=await backupBook(m);
+  if(!m.backed){Object.assign(m,era);return false;}   // il motivo l'ha già detto il salvataggio
+  if(j&&j.existed&&j.id&&D.v>=11) try{await dPost({a:'metti',cambi:{[j.id]:mio?'mio':'si'}});}catch(e){toast('Non riuscito: '+e.message);Object.assign(m,era);return false;}   // c'era già, ma nascosto
+  if(corr){m.title=m.title.replace(/ \(corretto\)$/,'');delete m.corr;}
+  await rq(store('books','readwrite').put(m));
+  if(j&&j.existed) await dSync(true);
+  renderLib();toast((mio?'È nella biblioteca, lo vedi solo tu.':'È nella biblioteca, per tutti.')+(corr?' Ora puoi buttare il vecchio':''));
+  return true;
+}
 async function mettiPriv(t,si){
   try{await dPost({a:'privato',id:t.f.id,si});t.f.p=si?1:0;saveD();renderLib();toast(si?'Ora lo vedi solo tu':'Ora è nella biblioteca, lo vedono tutti');}
   catch(e){toast('Non riuscito: '+e.message);}
@@ -3966,7 +4010,7 @@ $('#kBody').onclick=async e=>{
 };
 /* ---------- pagina Biblioteca (solo il proprietario): cosa si vede, con un tocco ---------- */
 const SCRIPT_V=+/const VERSIONE = (\d+)/.exec(SCRIPT_GS)[1];
-const scriptCard=(perche,at)=>`<div class="gcard"><b>C’è uno script più nuovo</b><p>${perche} Copialo, incollalo in <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> al posto del vecchio, salva, poi: Esegui il deployment › Gestisci deployment › matita › Nuova versione. Meglio dal computer.</p><div class="gbt"><button class="btn" ${at}="copia">Copia lo script aggiornato</button></div></div>`;
+const scriptCard=(perche,at)=>`<div class="gcard"><b>C’è uno script più nuovo ${pall('!')}</b><p>${perche} Copialo, incollalo in <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> al posto del vecchio, salva, poi: Esegui il deployment › Gestisci deployment › matita › Nuova versione. Meglio dal computer.</p><div class="gbt"><button class="btn" ${at}="copia">Copia lo script aggiornato</button></div></div>`;
 const copiaScript=async()=>toast(await copyText(scriptPieno())?'Copiato: contiene la tua chiave, incollalo solo nel tuo script':'Non riesco a copiare');
 let BB={k:'',files:null,camb:new Map(),tipo:'l',filtro:'',carica:false,err:''};
 const bbChiave=()=>'biblessia.cosa.'+D.k;
@@ -4027,7 +4071,7 @@ function renderBib(){
 function chiVede(f){
   if(!D.capo||!dConfigured()) return '';
   const [k,ic,t]=!f?['tel','M17 1H7a2 2 0 0 0-2 2v18c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14z','Solo su questo telefono']:f.p?['mio',IC.lock,'Solo mio']:['tutti','M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05A4.2 4.2 0 0 1 17 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z','Per tutti'];
-  return `<div class="chiv ${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic}"/></svg>${t}</div>`;
+  return `<button class="chiv ${k}" data-chi aria-label="${t}: cambia chi lo vede"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic}"/></svg>${t} ▾</button>`;
 }
 const pesoF=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round((n||0)/1e3))+' kB';
 function bbRiga(f){
@@ -4425,11 +4469,7 @@ $('#coBib').onclick=async()=>{
 };
 $('#coMetti').onclick=async()=>{
   const m=coT&&coT.b;if(!m||!m.corr) return;const b=$('#coMetti');b.disabled=true;
-  try{
-    const c=m.corr;m.nobackup=false;m.priv=c.priv;await backupBook(m);
-    if(!m.backed){m.nobackup=true;return;}   // il motivo l'ha già detto il salvataggio
-    m.title=m.title.replace(/ \(corretto\)$/,'');delete m.corr;await rq(store('books','readwrite').put(m));
-    closeSheets();renderLib();toast(c.priv?'È nella biblioteca, lo vedi solo tu. Ora puoi buttare il vecchio':'È nella biblioteca, per tutti. Ora puoi buttare il vecchio');
+  try{if(await inBiblioteca(m,!!m.corr.priv)) closeSheets();
   }finally{b.disabled=false;}
 };
 $('#coCopia').onclick=async()=>toast(await copyText(coM)?'Messaggio copiato':'Non riesco a copiare');
@@ -4613,7 +4653,7 @@ async function backupBook(meta){
     meta.backed=true;
     await rq(store('books','readwrite').put(meta));
     if(!j.existed&&j.name){D.list.push(Object.assign({id:j.id,name:j.name,size:j.size},meta.priv?{p:1}:{}));if(D.visti) D.visti.push(j.id);saveD();}
-    toast(j.existed?'Il libro era già su Drive':'Copia salvata su Drive');
+    toast(j.existed?'Il libro era già su Drive':'Copia salvata su Drive');backing.delete(meta.id);return j;
   }catch(e){toast('Backup su Drive non riuscito: '+e.message);}
   backing.delete(meta.id);
 }
