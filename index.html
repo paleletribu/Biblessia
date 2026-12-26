@@ -171,6 +171,8 @@ details.pers{padding:0}details.pers>summary{display:flex;align-items:center;just
 sup.nt{color:var(--acc);font-weight:700;font-family:system-ui;font-size:.72em;padding:.7em .5em .5em;margin:-.7em -.25em -.5em -.1em;cursor:pointer}#ntT p{font:calc(var(--fs)*.95)/1.55 var(--font);margin:0 0 .6em}
 .card .cover{position:relative}.dlb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.62);color:#fff;font:700 15px system-ui;z-index:2}.card.scar .cvb{display:none}
 .dll{position:relative;width:44px;height:30px;perspective:120px}.dll:before,.dll:after{content:'';position:absolute;top:0;width:21px;height:30px;background:rgba(255,255,255,.28);border:2px solid #fff;box-sizing:border-box}.dll:before{left:0;border-radius:4px 0 0 4px;border-right-width:1px}.dll:after{right:0;border-radius:0 4px 4px 0;border-left-width:1px}
+.lann{display:block;margin:-2px 0 14px auto;height:auto;min-height:40px;padding:8px 14px;font-size:14px}
+a.btn,a.btn2{display:inline-flex;align-items:center}a.btn.hidden,a.btn2.hidden{display:none}#incTxt{font:16px/1.4 system-ui;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);box-sizing:border-box}
 .copa{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.copa input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}.copa b,.copa mark{font-family:Georgia,'Noto Serif','Times New Roman',serif;font-size:1.08em}.copa span{min-width:0;overflow-wrap:anywhere}.copa small{color:var(--mut)}.copa span>small:last-child{display:block;margin-top:3px;line-height:1.4}.copa mark{background:none;color:inherit;font-weight:700;text-decoration:underline}
 .dll i{position:absolute;z-index:1;top:3px;left:22px;width:18px;height:24px;background:#fff;border-radius:0 3px 3px 0;transform-origin:left center;animation:sfoglia 1.8s ease-in-out infinite;opacity:0}.dll i:nth-child(2){animation-delay:.6s}.dll i:nth-child(3){animation-delay:1.2s}
 @keyframes sfoglia{0%{transform:rotateY(0);opacity:0}12%{opacity:.95}70%{transform:rotateY(-178deg);opacity:.95}85%,100%{transform:rotateY(-180deg);opacity:0}}
@@ -308,7 +310,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 60</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 61</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -341,11 +343,11 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="start" class="hidden"><div>
   <h2>Biblessia</h2>
   <p class="muted" style="font-size:16px">I tuoi ebook da leggere o ascoltare. Dove vuoi cominciare?</p>
+  <button class="lrow" id="stCod" style="border-color:var(--acc)"><b>Ho un invito</b><small>Incolla il messaggio che hai ricevuto ed entra. Vale anche per il codice di un altro tuo dispositivo.</small></button>
   <button class="lrow" id="stMia"><b>Biblioteca personale</b><small>I libri restano solo su questo dispositivo. È pronta subito.</small></button>
   <button class="lrow" id="stEntra"><b>Entra in una biblioteca</b><small>Scegli dall’elenco e chiedi al bibliotecario di entrare.</small></button>
   <button class="lrow" id="stCrea"><b>Crea una biblioteca condivisa</b><small>Diventi il bibliotecario. I libri stanno sul tuo Google Drive.</small></button>
   <button class="lrow hidden" id="stInst" data-inst style="border-color:var(--acc)"><b>Installa Biblessia</b><small>Gratis. Su Android puoi scegliere tra due versioni.</small></button>
-  <button class="lrow" id="stCod"><b>Ho già un codice</b><small>Per collegare un altro tuo dispositivo.</small></button>
 </div></div>
 
 <div id="who" class="hidden">
@@ -430,11 +432,23 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="gbt"><button class="btn" id="dsSi">Manda la richiesta</button></div>
   <div id="dsL"></div>
 </div>
+<div id="sheetInc" class="sheet hidden">
+  <h2>Ho un invito</h2>
+  <p>Copia il messaggio con l’invito, poi incollalo qui. Va bene anche tutto intero.</p>
+  <textarea id="incTxt" rows="4" placeholder="Incolla qui" style="width:100%"></textarea>
+  <div class="gbt"><button class="btn" id="incSi">Entra</button><button class="btn2" id="incPrendi">Incolla</button></div>
+</div>
+<div id="sheetApk" class="sheet hidden">
+  <h2>Installa l’app</h2>
+  <div class="gcard"><b>1. Scarica e installa</b><p>Apri il file scaricato e tocca Installa. Android ti chiede di permetterlo: è normale.</p><div class="gbt"><a class="btn2" href="Biblessia.apk" download style="text-decoration:none">Scarica l’app</a></div></div>
+  <div class="gcard"><b>2. Torna qui e continua</b><p id="apkDi"></p><div class="gbt"><a class="btn" id="apkVai" style="text-decoration:none">Continua nell’app</a></div></div>
+  <p class="muted" id="apkCop">Se il pulsante non funziona: <button class="btn2" data-cacc>Copia il mio accesso</button> poi apri l’app, tocca “Ho un invito” e incolla.</p>
+</div>
 <div id="sheetInvito" class="sheet hidden">
   <h2>Sei invitato a leggere</h2>
   <p id="iiTxt" style="font-size:17px;line-height:1.5"></p>
   <input id="iiNome" type="text" maxlength="40" placeholder="Il tuo nome" autocomplete="name">
-  <div class="gbt"><button class="btn" id="iiSi">Entra e leggi</button></div>
+  <div class="gbt"><button class="btn" id="iiSi">Entra e leggi</button><a class="btn2 hidden" id="iiApp" style="text-decoration:none">Ho già l’app: apri lì</a></div>
 </div>
 <div id="sheetCosa" class="sheet hidden"><h2>Cartelle del tuo Drive</h2><div id="kBody"></div></div>
 <div id="sheetCol" class="sheet hidden"><h2>Colore di Biblessia</h2><div class="temi"><button data-theme="light"><span style="background:#fafafa;color:#1c1c1e;--p:#2563eb" aria-hidden="true">Aa</span>Chiaro</button><button data-theme="sepia"><span style="background:#f4ecd8;color:#433422;--p:#8a5a2b" aria-hidden="true">Aa</span>Seppia</button><button data-theme="oliva"><span style="background:#ecebd9;color:#2f3320;--p:#5a6b1f" aria-hidden="true">Aa</span>Oliva</button><button data-theme="bordo"><span style="background:#f7efe9;color:#3a1f22;--p:#7b1e2e" aria-hidden="true">Aa</span>Bordeaux</button><button data-theme="noce"><span style="background:#2a1f17;color:#ead9c0;--p:#d9a45b" aria-hidden="true">Aa</span>Noce</button><button data-theme="lampada"><span style="background:#12241d;color:#dfe6d6;--p:#d8b45a" aria-hidden="true">Aa</span>Verde lampada</button><button data-theme="dark"><span style="background:#121212;color:#d6d6d6;--p:#7fb0ff" aria-hidden="true">Aa</span>Scuro</button><button data-theme="natale"><span style="background:#fbf6ec;color:#2b2420;--p:#a8192a" aria-hidden="true">🎄</span>Natale</button><button data-eink="1"><span style="background:#fff;color:#000;--p:#000" aria-hidden="true">Aa</span>E-ink</button></div><p class="muted" id="colNat"></p></div>
@@ -446,7 +460,7 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="sheetDue" class="sheet hidden">
   <h2>Quale versione vuoi?</h2>
   <button class="lrow" id="dueWeb" style="border-color:var(--acc)"><b>App dal sito · consigliata</b><small>Si installa con un tocco e occupa poco. Va bene quasi per tutti.</small></button>
-  <a class="lrow" href="Biblessia.apk" download style="text-decoration:none"><b>APK · per lettori e-ink e ascolto</b><small>In più: gira pagina con i tasti del volume, legge ad alta voce a schermo spento e usa anche le voci del telefono. Android ti chiederà di permettere l’installazione da questa fonte.</small></a>
+  <button class="lrow" id="dueApk"><b>APK · per lettori e-ink e ascolto</b><small>In più: gira pagina con i tasti del volume, legge ad alta voce a schermo spento e usa anche le voci del telefono. Android ti chiederà di permettere l’installazione da questa fonte.</small></button>
   <p style="font-size:13px;color:var(--mut)">Fanno le stesse cose e si aggiornano da sole. Sono separate: se le metti tutte e due, i libri si scaricano in ognuna, mentre i segni di lettura passano da una all’altra con la biblioteca.</p>
 </div>
 <div id="sheetFesta" class="sheet hidden"><div id="fsB" style="text-align:center;padding:10px 0 6px"></div></div>
@@ -514,7 +528,7 @@ body.eink .seg button.on{outline:3px solid #000}
     <div class="gbt"><button class="btn" id="lbAdm"></button><button class="btn2" id="lbSync">Aggiorna ora</button><button class="btn2" id="lbDev">Usa anche su un altro mio dispositivo</button><button class="btn2" id="lbOut">Esci da questa biblioteca</button></div>
   </div>
   <h3>Aggiungi una biblioteca</h3>
-  <div class="gbt"><button class="btn2" id="lbFind">Cerca nell’elenco</button><button class="btn2" id="lbNew">Creane una nuova</button><button class="btn2" id="lbCode">Ho un codice</button></div>
+  <div class="gbt"><button class="btn2" id="lbFind">Cerca nell’elenco</button><button class="btn2" id="lbNew">Creane una nuova</button><button class="btn2" id="lbCode">Ho un invito o un codice</button></div>
 </div>
 <div id="sheetFind" class="sheet hidden">
   <h2>Cerca una biblioteca</h2>
@@ -3255,8 +3269,13 @@ async function entraCodice(txt){
     const lib={k:nuovoK(),url:o.u,l:o.l||'',token:o.t,list:[],v:8,last:0};
     toast('Controllo il codice…');
     const j=await dCall({a:'stato'},lib);
+    if(j.stato===ATTESA&&o.n){   // ha già chiesto da un altro posto: aspetta anche qui
+      Object.assign(lib,{nome:j.nome,n:o.n,stato:ATTESA});LIBS=LIBS.filter(x=>!(x.url===lib.url&&x.l===lib.l));LIBS.push(lib);saveD();closeSheets();
+      await attesaChiara(j.nome);if(!$('#start').classList.contains('hidden')){await attiva('mia');if(!U) await addUser(o.n);}
+      return;
+    }
     if(j.stato!=='ok') throw new Error('questo codice non dà accesso');
-    if(!confirm('Collegare questo dispositivo alla biblioteca "'+j.nome+'" come '+j.ruolo+'?')) return;
+    if(!(lib.url===ELENCO_URL&&!LIBS.length&&!books.length)&&!confirm('Collegare questo dispositivo alla biblioteca "'+j.nome+'" come '+j.ruolo+'?')) return;
     Object.assign(lib,{l:j.l,nome:j.nome,desc:j.desc,ruolo:j.ruolo,capo:!!j.capo,uid:j.uid||'',n:j.n||'',stato:'ok'});
     const old=LIBS.find(x=>x.url===lib.url&&x.l===lib.l);
     if(old){lib.k=old.k;LIBS=LIBS.filter(x=>x!==old);}
@@ -3269,17 +3288,25 @@ async function entraCodice(txt){
 function openLibs(){renderLibs();openSheet('#sheetLib');controllaAttese();}
 function renderLibs(){
   const riga=(k,n,s,on)=>`<button class="lrow${on?' on':''}" data-lk="${esc(k)}"><b>${esc(n)}</b><small>${esc(s)}</small></button>`;
-  $('#libList').innerHTML=riga('mia','Biblioteca personale','I libri stanno solo su questo telefono',D.k==='mia')+LIBS.map(x=>riga(x.k,x.nome||'Biblioteca',x.stato===ATTESA?(x.nb?'In attesa della risposta del creatore di Biblessia':'In attesa della risposta del bibliotecario'):x.stato==='no'?'La richiesta non è stata accettata: tocca per toglierla':x.fuori?'Non hai più accesso':'Sei '+(x.capo?'il creatore':x.ruolo||'lettore')+(x.n?' · '+x.n:''),D.k===x.k)).join('');
+  $('#libList').innerHTML=riga('mia','Biblioteca personale','I libri stanno solo su questo telefono',D.k==='mia')+LIBS.map(x=>riga(x.k,x.nome||'Biblioteca',x.stato===ATTESA?(x.nb?'In attesa della risposta del creatore di Biblessia':'In attesa della risposta del bibliotecario'):x.stato==='no'?'La richiesta non è stata accettata: tocca per toglierla':x.fuori?'Non hai più accesso':'Sei '+(x.capo?'il creatore':x.ruolo||'lettore')+(x.n?' · '+x.n:''),D.k===x.k)+(x.stato===ATTESA?`<button class="btn2 lann" data-lann="${esc(x.k)}">Annulla la richiesta</button>`:'')).join('');
   const c=D.k!=='mia';
   $('#libNow').classList.toggle('hidden',!c);
   $('#lbAdm').classList.toggle('hidden',!canEdit());
   $('#lbAdm').textContent='Gestisci '+(D.nome||'')+(D.attese?' · '+D.attese+' in attesa':'');
 }
 $('#libList').onclick=async e=>{
+  const an=e.target.closest('[data-lann]');
+  if(an){
+    const x=LIBS.find(l=>l.k===an.dataset.lann);if(!x) return;
+    if(!confirm('Vuoi annullare la richiesta '+(x.nb?'di creare':'di entrare in')+' "'+x.nome+'"? Dovrai chiederlo di nuovo.')) return;
+    an.disabled=true;
+    try{await dPost({a:x.nb?'annullabib':'annulla'},false,x);}catch(q){toast('Non riuscito: '+q.message);an.disabled=false;return;}
+    LIBS=LIBS.filter(l=>l!==x);saveD();renderLibs();toast('Richiesta annullata');return;
+  }
   const b=e.target.closest('[data-lk]');if(!b) return;
   const x=LIBS.find(l=>l.k===b.dataset.lk);
   if(x&&x.stato===ATTESA){
-    if(confirm('La richiesta '+(x.nb?'di creare':'di entrare in')+' "'+x.nome+'" è ancora in attesa. Vuoi annullarla?')){try{await dPost({a:x.nb?'annullabib':'annulla'},false,x);}catch(e){}LIBS=LIBS.filter(l=>l!==x);saveD();renderLibs();}
+await controllaAttese();if(x.stato===ATTESA) toast('Richiesta inviata: aspetta la risposta '+(x.nb?'del creatore di Biblessia':'del bibliotecario'));
     return;
   }
   if(x&&x.stato==='no'){LIBS=LIBS.filter(l=>l!==x);saveD();renderLibs();return;}
@@ -3302,7 +3329,26 @@ document.addEventListener('visibilitychange',riguardaAttese);setInterval(riguard
 $('#btnDrive').onclick=$('#hTit').onclick=openLibs;
 $('#lbFind').onclick=()=>{closeSheets();openFind();};
 $('#lbNew').onclick=()=>{closeSheets();openNew();};
-$('#lbCode').onclick=()=>{const t=prompt('Incolla il codice o il collegamento che hai ricevuto');if(t) entraCodice(t);};
+const daTesto=t=>{const m=/#(invito|entra)=([\w-]+)/.exec(t||'');return m?(m[1]==='invito'?apriInvito(m[2]):entraCodice(m[2])):entraCodice(t);};
+async function incolla(){try{const t=await navigator.clipboard.readText();if(!t||!t.trim()) return;$('#incTxt').value=t;if(/#(invito|entra)=[\w-]{20,}/.test(t)&&!$('#sheetInc').classList.contains('hidden')) $('#incSi').click();}catch(e){return false;}}
+$('#lbCode').onclick=()=>{$('#incTxt').value='';$('#incPrendi').classList.toggle('hidden',!!window.BibApp||!navigator.clipboard||!navigator.clipboard.readText);openSheet('#sheetInc');};
+$('#incPrendi').onclick=async()=>{if(await incolla()===false) toast('Tieni premuto nel riquadro e scegli «Incolla»');};
+$('#incSi').onclick=async()=>{const t=$('#incTxt').value.trim();if(!t){toast('Prima incolla il messaggio');return;}closeSheets();await daTesto(t);};
+/* l'app installata a parte parte vuota: qui si prepara il collegamento che le porta l'accesso o l'invito, così non si chiede due volte */
+function mioAccesso(){
+  const d=dConfigured()&&!D.fuori?D:LIBS.find(l=>l.stato===ATTESA&&!l.nb);
+  if(d) return '#entra='+codiceDi(d,d.n||(U&&U.name));
+  let i='';try{i=localStorage.getItem('biblessia.invito')||'';}catch(e){}
+  return i?'#invito='+i:'';
+}
+const versoApp=h=>'intent://paleletribu.github.io/Biblessia/'+h+'#Intent;scheme=https;package=it.paleletribu.biblessia;S.browser_fallback_url='+encodeURIComponent(SITO+'#manca-app')+';end';
+function apkPassi(){
+  const h=mioAccesso(),n=dConfigured()?D.nome:'';
+  $('#apkDi').textContent=n?'L’app si apre già dentro '+n+', con il tuo nome. Non devi chiedere di nuovo.':h?'L’app si apre già con il tuo invito.':'L’app si apre, pronta da usare.';
+  $('#apkVai').href=versoApp(h);$('#apkCop').classList.toggle('hidden',!h);openSheet('#sheetApk');
+}
+$('#dueApk').onclick=()=>{closeSheets();apkPassi();};
+document.addEventListener('click',async e=>{if(e.target.closest('[data-cacc]')) toast(await copyText(SITO+mioAccesso())?'Copiato. Ora apri l’app, tocca “Ho un invito” e incolla':'Non riesco a copiarlo');});
 $('#lbSync').onclick=()=>{closeSheets();$('#btnAgg').click();};
 $('#lbDev').onclick=async()=>{
   if(!confirm('Ti preparo il collegamento per un altro tuo dispositivo. Chi lo apre entra come te: mandalo solo a te stesso. Continuare?')) return;
@@ -3826,7 +3872,8 @@ async function apriInvito(txt){
       if(!o.k&&o.c) try{o.k=(await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''})).k;}catch(e){}
       daAprire=o.k||'';if(D===gia) dSync(true);else await attiva(gia.k);return true;
     }
-    inv=o;let da=o.da,bib=o.b;
+    inv=o;let da=o.da,bib=o.b;try{localStorage.setItem('biblessia.invito',txt);}catch(e){}
+    $('#iiApp').classList.toggle('hidden',!(/Android/.test(navigator.userAgent)&&!installata()));$('#iiApp').href=versoApp('#invito='+txt);
     if(o.c){const j=await dCall({a:'invito',c:o.c},{url:o.u,l:o.l||''});bib=o.b=j.nome;if(j.ok) da=j.da||da;else{o.c='';o.usato=1;}}   // già usato: si può comunque chiedere di entrare
     $('#iiTxt').textContent=(o.f==='natale'?'🎄 Buon Natale! ':'')+(da?da+' ti invita':'Ti invitano')+(o.t?' a leggere «'+String(o.t).slice(0,160)+'»':'')+' nella biblioteca '+String(bib||'').slice(0,60)+'.'+(o.c?'':(o.usato?' Questo invito è già stato usato o è scaduto, ma puoi chiedere di entrare: scrivi il tuo nome e tocca il pulsante.':'')+' Il bibliotecario riceverà la tua richiesta'+(o.k?': quando ti accetta, il libro si apre.':'.'));
     $('#iiSi').textContent=o.c?'Entra e leggi':'Chiedi di entrare';
@@ -3842,9 +3889,15 @@ $('#iiSi').onclick=async()=>{
   try{
     if(o.c){
       let j;try{j=await dPost({a:'accetta',c:o.c,n},false,lib);}
-      catch(e){if(!/già stato usato o è scaduto/.test(e.message)) throw e;o.c='';o.usato=1;$('#iiSi').disabled=false;return $('#iiSi').onclick();}   // un altro è entrato prima
+      catch(e){
+        if(/nome è già stato usato qui/.test(e.message)){   // chi rientra: con il suo nome ritrova le letture, ma conferma il bibliotecario
+          if(!confirm('«'+n+'» ha già letto in questa biblioteca. Sei tu?\n\nOK: lo chiedo al bibliotecario e ritrovi le tue letture.\nAnnulla: scrivi anche il cognome.')){$('#iiSi').disabled=false;$('#iiNome').focus();return;}
+          o.c='';$('#iiSi').disabled=false;return $('#iiSi').onclick();
+        }
+        if(!/già stato usato o è scaduto/.test(e.message)) throw e;o.c='';o.usato=1;$('#iiSi').disabled=false;return $('#iiSi').onclick();}   // un altro è entrato prima
       Object.assign(lib,{l:j.l,nome:j.nome,desc:j.desc,ruolo:j.ruolo,uid:j.uid,n:j.n,stato:'ok'});
       LIBS=LIBS.filter(y=>!(y.url===lib.url&&y.l===lib.l));LIBS.push(lib);saveD();daAprire=j.k||o.k||'';
+      try{localStorage.removeItem('biblessia.invito');}catch(e){}
       closeSheets();await attiva(lib.k);toast('Benvenuto in '+j.nome);
     }else{
       const j=await dPost({a:'chiedi',n,msg:o.t?'Vorrei leggere «'+String(o.t).slice(0,120)+'»':''},false,lib);
@@ -4254,11 +4307,11 @@ async function dizionario(){
   return DIZ;
 }
 const SCAMBI=[['fj','ù'],['fj','ú'],['rn','m'],['m','rn'],['ii','n'],['n','ii'],['li','h'],['h','li'],['cl','d'],['d','cl'],['l','i'],['i','l'],['0','o'],['1','l'],['1','i'],['5','s'],['c','e'],['e','c'],['f','t'],['t','f'],['f','s'],['u','n'],['n','u'],['b','h'],['h','b'],['6','ò'],['nm','m']];
-const ACC={a:'à',e:'è',i:'ì',o:'ò',u:'ù'},PAR=/[\p{L}\d]+/gu;
+const ACC={a:'à',e:'è',i:'ì',o:'ò',u:'ù'},PAROLA=/[\p{L}\d]+/gu;
 /* giro su tutte le parole del testo; salta quelle con l'apostrofo, il trattino o divise tra due pezzi */
 function giraParole(corpo,fn){
   const l=nodiTesto(corpo),bl=n=>n.parentElement&&n.parentElement.closest(BLKSEL+',div');
-  l.forEach((n,i)=>{const t=n.nodeValue;for(const m of t.matchAll(PAR)){
+  l.forEach((n,i)=>{const t=n.nodeValue;for(const m of t.matchAll(PAROLA)){
     const w=m[0],a=m.index,z=a+w.length;
     if(/['’\-\u00AD]/.test(t[z]||'')||/[\-\u00AD]/.test(t[a-1]||'')) {fn(n,a,w,false);continue;}
     if(!a&&l[i-1]&&/[\p{L}\d\-\u00AD]$/u.test(l[i-1].nodeValue)&&bl(l[i-1])===bl(n)){fn(n,a,w,false);continue;}
@@ -5832,7 +5885,7 @@ async function installa(scelto){
   const u=navigator.userAgent,L=x=>'<ol>'+x.map(t=>'<li>'+t+'</li>').join('')+'</ol>';
   const freccia='<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
   let h;
-  if(eIOS()) h=L(['Tocca <b>Condividi</b> '+freccia+' (in Safari è nella barra; se non lo vedi, tocca prima i tre puntini).','Scorri e tocca <b>Aggiungi a schermata Home</b>.','Tocca <b>Aggiungi</b> in alto a destra.'])+'<p style="font-size:14px;color:var(--mut)">Su iPhone e iPad fallo <b>prima</b> di entrare in una biblioteca: l’app installata parte vuota. Poi, dentro l’app, tocca “Ho già un codice” e incolla il tuo collegamento.</p>';
+  if(eIOS()) h=L(['Tocca <b>Condividi</b> '+freccia+' (in Safari è nella barra; se non lo vedi, tocca prima i tre puntini).','Scorri e tocca <b>Aggiungi a schermata Home</b>.','Tocca <b>Aggiungi</b> in alto a destra.'])+(mioAccesso()?'<p>L’app installata parte vuota. Per entrare senza chiedere di nuovo: <button class="btn2" data-cacc>Copia il mio accesso</button> poi, dentro l’app, tocca <b>Ho un invito</b> e incolla.</p>':'<p style="font-size:14px;color:var(--mut)">Se hai un invito, copia il messaggio: dentro l’app tocca “Ho un invito” e incollalo.</p>');
   else if(/Android/.test(u)) h=L(['Tocca i <b>tre puntini</b> del browser.','Tocca <b>Aggiungi a schermata Home</b> oppure <b>Installa app</b>.','Conferma con <b>Installa</b>.'])+'<p style="font-size:14px;color:var(--mut)">Se non lo trovi, apri questa pagina con Chrome. Se l’hai già installata, cerca l’icona tra le tue app.</p>';
   else h=L(['Con Chrome o Edge clicca l’icona <b>Installa</b> a destra nella barra dell’indirizzo.','Conferma con <b>Installa</b>.'])+'<p style="font-size:14px;color:var(--mut)">Se l’icona non c’è, forse Biblessia è già installata: cercala tra i programmi.</p>';
   $('#instTxt').innerHTML=h;openSheet('#sheetInst');
@@ -5863,7 +5916,8 @@ instVedi();
   applyMode();
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
   pronta=true;
-  if(entra){showWho();await entraCodice(entra[1]);return;}
+  if(entra){let g0='';try{g0=localStorage.getItem('biblessia.start');}catch(e){}if(!g0&&D===MIA&&!books.length) $('#start').classList.remove('hidden');else showWho();await entraCodice(entra[1]);return;}
+  if(hash0==='#manca-app'){history.replaceState(history.state,'',location.pathname);setTimeout(()=>{apkPassi();toast('L’app non è ancora installata: prima scaricala');},600);}
   const invi=/#invito=([\w-]+)/.exec(hash0);
   if(invi&&await apriInvito(invi[1])){let g0='';try{g0=localStorage.getItem('biblessia.start');}catch(e){}if(!g0&&D===MIA&&!books.length) $('#start').classList.remove('hidden');else if(!U){nonAprire=true;showWho();}return;}
   let gia='';try{gia=localStorage.getItem('biblessia.start');}catch(e){}
