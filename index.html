@@ -337,7 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 75</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 76</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -3949,7 +3949,7 @@ async function dSync(quiet){
     if(typeof D.chL!=='object'||!D.chL) D.chL={};saveD();titoloBib();autAggiorna(j.au);setTimeout(()=>{avvisiTolti();if(consNuovi().length&&!cur&&$('#back').classList.contains('hidden')&&$('#who').classList.contains('hidden')) openCons();},900);
     const pr=j.progress||{};
     prPrendi(Object.assign({},pr,pend));
-    await allineaCopie();await applyRemoteProgress(pr);
+    nuoRicevi(pr);await allineaCopie();await applyRemoteProgress(pr);
     for(const b of books){
       for(const u of USERS){const r=pr[u.id+'||'+b.key],p=b.prog&&b.prog[u.id];if(p&&p.last>0&&(!r||p.last>(r.last||0))) queueProgress(b,u.id);}
       for(const uid in (b.flags||{})){const r=pr['f@@'+uid+'@@'+b.key],f=b.flags[uid];if(f.last&&(!r||f.last>(r.last||0))) queueFlags(b,uid);}
@@ -4375,11 +4375,28 @@ $('#huL').onclick=e=>{
 };
 document.querySelectorAll('[data-hind]').forEach(b=>{b.onclick=openHub;});
 const argMancano=()=>{argPrepara();return D.list.filter(f=>catOfName(f.name)==='book'&&!argDi(null,f).length).length;};
-/* ---------- libri nuovi: si controllano una volta; il risultato resta su questo telefono ---------- */
+/* ---------- libri nuovi: si controllano una volta; il risultato passa anche agli altri miei dispositivi, insieme ai segni di lettura ---------- */
 const nuoCh=()=>'biblessia.contr.'+D.k;
 let nuoM=null,nuoK='',nuoGira=false;
 function nuoS(){if(nuoK!==D.k||!nuoM){nuoK=D.k;try{nuoM=JSON.parse(localStorage.getItem(nuoCh())||'{}');}catch(e){nuoM={};}}return nuoM;}
-function nuoSegna(k,v){nuoS()[k]=v;try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));}catch(e){}}
+const nuoTc=()=>'biblessia.contrT.'+D.k,nuoT=()=>{try{return JSON.parse(localStorage.getItem(nuoTc())||'{}');}catch(e){return {};}};
+const nuoSalva=t=>{try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));if(t) localStorage.setItem(nuoTc(),JSON.stringify(t));}catch(e){}};
+function nuoManda(k,v,ts){
+  if(!U||!dConfigured()||!canEdit()||D.v<3||!mioInvio(U.id)) return;
+  if(JSON.stringify(v).length>5000) v=v.no?{no:v.no.slice(0,8).map(x=>String(x).slice(0,300))}:v.slice(0,8).map(x=>String(x).slice(0,300));
+  pend['f@@'+U.id+'@@~contr~'+k]={n:U.name,c:v,last:ts};clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),4000);
+}
+/* v = 0: da controllare di nuovo */
+function nuoSegna(k,v){const t=nuoT();nuoS()[k]=v;t[k]=Date.now();nuoSalva(t);nuoManda(k,v,t[k]);}
+/* quello che hanno controllato gli altri dispositivi; e a loro quello che sa solo questo */
+function nuoRicevi(pr){
+  if(!canEdit()) return;
+  const m=nuoS(),t=nuoT(),su={};let ch=false;
+  for(const x in pr){const i=x.indexOf('@@~contr~'),e=pr[x];if(i<0||!x.startsWith('f@@')||!e||e.c===undefined) continue;const k=x.slice(i+9);if(!su[k]||(e.last||0)>(su[k].last||0)) su[k]=e;}
+  for(const k in su) if((su[k].last||0)>(t[k]||0)){m[k]=su[k].c;t[k]=su[k].last;ch=true;}
+  for(const f of nuoLibri()){const k=dKey(f);if(m[k]===undefined||(su[k]&&(su[k].last||0)>=(t[k]||0))) continue;if(!t[k]){t[k]=Date.now();ch=true;}nuoManda(k,m[k],t[k]);}
+  if(ch){nuoSalva(t);if(aperto('#sheetNuo')&&!nuoGira) nuoDis();}
+}
 const nuoLibri=()=>dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub'):[];
 const nuoDa=()=>nuoLibri().filter(f=>!nuoS()[dKey(f)]);
 /* quello che Biblessia non sa sistemare da sola va a parte: {no:[…]} oppure un motivo senza rimedio */
@@ -4479,7 +4496,7 @@ $('#nuL').onclick=e=>{
   else if(f&&a==='leggi'){const m=nuoProva(f);if(m){closeSheets();openBook(m.id);}}
   else if(f&&a==='metti'){const m=nuoProva(f);if(!m) return;b.disabled=true;lavoro('metti','La metto nella biblioteca…',null);
     (async()=>{try{await nuoMetti(f,await nuoBlob(f),await rq(store('files').get(m.id)));await nuoVia1(m);renderLib();dSync(true);toast('Fatto. Il vecchio è nel cestino di Drive');}catch(x){toast('Non riuscito: '+x.message);}lavoro('metti');if(aperto('#sheetNuo')) nuoDis();})();}
-  else if(a==='rifai'){for(const x of nuoLibri()) if(nuoS()[dKey(x)]===1) delete nuoM[dKey(x)];try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));}catch(x){}nuoDis();}
+  else if(a==='rifai'){for(const x of nuoLibri()) if(nuoS()[dKey(x)]===1) nuoSegna(dKey(x),0);nuoDis();}
   else if(f&&a==='bene'){nuoSegna(dKey(f),1);const y=$('#sheetNuo').scrollTop;nuoDis();$('#sheetNuo').scrollTop=y;}
   else if(f&&a==='corr'){tgt={b:books.find(x=>x.key===dKey(f))||null,f};$('#cmCorr').onclick();}
 };
@@ -6263,7 +6280,7 @@ $('#msSi').onclick=async()=>{
   const m=msB,b=$('#msSi');if(!m||!m.mano) return;b.disabled=true;lavoro('mano','Salvo le correzioni nel libro…',null);
   try{
     const v=await rq(store('files').get(m.id)),r=await manoFile(v,m.mano),f=dFileOf(m);if(!r.n) throw new Error('non trovo più quelle parole nel libro');
-    if(f){const st=nuoS()[dKey(f)];await nuoMetti(f,v,r.blob,null,true);if(st!==1){const k=m.key;if(st) nuoSegna(k,st);else{delete nuoS()[k];localStorage.setItem(nuoCh(),JSON.stringify(nuoM));}}}
+    if(f){const st=nuoS()[dKey(f)];await nuoMetti(f,v,r.blob,null,true);if(st!==1){const k=m.key;if(st) nuoSegna(k,st);else nuoSegna(k,0);}}
     else{const n=m.key.slice(0,m.key.lastIndexOf('|'));await rq(store('files','readwrite').put(new File([r.blob],n,{type:'application/epub+zip'}),m.id));m.key=n+'|'+r.blob.size;}
     delete m.mano;await rq(store('books','readwrite').put(m));msB=null;closeSheets();renderLib();if(f) dSync(true);toast(r.n===1?'Salvata nel libro':'Salvate nel libro: '+r.n+' parole cambiate');
   }catch(e){console.error(e);toast('Non riuscito: '+e.message);b.disabled=false;}
