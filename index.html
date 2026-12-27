@@ -337,7 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 76</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 77</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -4352,7 +4352,7 @@ function renderHub(){
   const nu=nuoDa().length,ro=nuoRotti().length,ar=argMancano(),dp=dopConta(),ms=nuoviDa().length;
   $('#huT').textContent='Gestisci '+(D.nome||'');
   $('#huL').innerHTML=(fa.length||scriptVecchio()?'<h3>Da fare</h3>'+fa.map(x=>`<button class="lrow hfa" data-h="fare"><b>${x}</b>${pall('!')}</button>`).join('')+(scriptVecchio()?`<button class="lrow hfa" data-h="script"><b>C’è uno script più nuovo</b>${pall('!')}</button>`:''):'')
-    +gr('Libri',[t('piu','piu','Aggiungi libri'),t('nuovi','fix','Correggi i nuovi',ro?uno(ro,'1 da correggere','da correggere'):nu?uno(nu,'1 da controllare','da controllare'):'Tutti controllati'),t('doppi','dopp','Cerca i doppi',dp<0?'':dp?uno(dp,'1 libro doppio','libri doppi'):'Nessuno'),t('arg','tag','Argomenti',ar?ar+' da sistemare':''),c&&D.v>=9?t('cosa','occ','Cosa si vede'):'',t('cop','img','Cerca copertine'),c?t('stat','stat','Statistiche'):''])
+    +gr('Libri',[t('piu','piu','Aggiungi libri'),t('nuovi','fix','Correggi i nuovi',ro||nu?[ro?uno(ro,'1 da correggere','da correggere'):'',nu?uno(nu,'1 da controllare','da controllare'):''].filter(Boolean).join(', '):'Tutti controllati'),t('doppi','dopp','Cerca i doppi',dp<0?'':dp?uno(dp,'1 libro doppio','libri doppi'):'Nessuno'),t('arg','tag','Argomenti',ar?ar+' da sistemare':''),c&&D.v>=9?t('cosa','occ','Cosa si vede'):'',t('cop','img','Cerca copertine'),c?t('stat','stat','Statistiche'):''])
     +gr('Persone',[t('persone','person','Chi è dentro',G?uno(n('persone'),'1 persona','persone'):''),c&&D.chat&&D.chat.pp?t('msg','msg','Messaggi','',ms||''):'',c&&D.v>=21?t('cons','star','Consiglia un libro'):'',t('invita','inv','Invita'),t('inviti','clock','Inviti aperti',G?n('inviti')||'Nessuno':''),c&&D.v>=17?t('porte','chia','Come si entra',G?g.ap?'Basta il nome':'Decidi tu':''):''])
     +gr('Impostazioni',[t('avvisi','avv','I miei avvisi'),c?t('nome','pen','Nome e descrizione'):'',t('dev','tele','Altro mio dispositivo'),t('agg','agg','Aggiorna ora')])
     +gr('Altre biblioteche',[t('libs','camb','Cambia biblioteca'),t('trova','cer','Cerca nell’elenco'),t('crea','piu','Creane una nuova'),t('cod','msg','Ho un invito'),t('esci','esci','Esci da questa')]);

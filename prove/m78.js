@@ -24,6 +24,7 @@ ok(await n(tel)==='6,0,0'&&await n(pc)==='6,0,0','all’inizio 6 da controllare'
 await tel.evaluate(()=>{const m={};nuoLibri().forEach((f,i)=>{m[dKey(f)]=i<4?1:i===4?['parole spezzate (circa 9)']:{no:['righe strane']};});localStorage.setItem(nuoCh(),JSON.stringify(m));localStorage.removeItem(nuoTc());nuoM=null;});
 ok(await n(tel)==='0,1,1','telefono: 1 da correggere');await su(tel);await su(pc);console.log('pc',await n(pc));ok(await n(pc)==='0,1,1','il PC lo sa');
 await pc.evaluate(()=>openHub());await pc.waitForTimeout(400);ok(/1 da correggere/.test(await pc.innerText('[data-h=nuovi]')),'e lo scrive in Gestisci');
+await pc.evaluate(()=>{closeSheets();delete nuoS()[dKey(nuoLibri()[0])];openHub();});await pc.waitForTimeout(400);ok(/1 da correggere, 1 da controllare/.test(await pc.innerText('[data-h=nuovi]')),'tutti e due i numeri');await pc.evaluate(()=>{nuoS()[dKey(nuoLibri()[0])]=1;});
 /* dal PC al telefono */
 await pc.evaluate(()=>nuoSegna(dKey(nuoRotti()[0]),1));await su(pc);await su(tel);ok(await n(tel)==='0,0,1','sistemato dal PC: a posto anche sul telefono');await su(tel);await su(pc);ok(await n(pc)==='0,0,1','non torna indietro');
 await tel.evaluate(()=>openNuo());await tel.click('[data-nu=rifai]');await tel.waitForTimeout(200);ok(await n(tel)==='5,0,1','Ricontrolla tutti');await su(tel);ok(await n(tel)==='5,0,1','resta così dopo l’aggiornamento');await su(pc);ok(await n(pc)==='5,0,1','anche sul PC');
