@@ -334,7 +334,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 72</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 73</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -4978,10 +4978,10 @@ function spazGiro(t,sa,fn){
   let p=null;
   for(const m of t.matchAll(PEZ)){
     const b=m[0],i=m.index,ap=/['’]/.test(t[i+b.length]||'');
-    if(p&&!ap&&/^\s+$/.test(t.slice(p.z,i))&&/^\p{Ll}/u.test(b)&&p.w.length+b.length>4){
+    if(p&&!ap&&/^\s+$/.test(t.slice(p.z,i))&&(/^\p{Ll}/u.test(b)||(b===b.toUpperCase()&&p.w===p.w.toUpperCase()))&&p.w.length+b.length>(b===b.toUpperCase()?2:4)){
       const x=p.w.toLowerCase(),y=b.toLowerCase();
-      if(!/^[ivxlcdm]+$/.test(x)&&sa(x+y)){const u=!sa(x),v=!sa(y);
-        if((u||v)&&!(u&&/^\p{Lu}/u.test(p.w)&&!v&&y.length<4)&&!(!u&&x.length<4&&y.length<4)){fn(p.i,p.z,i,x,y,u,v);p=null;continue;}}
+      if(!/^(?:[ivx]|[ivxlcdm]{2,})$/.test(x)&&sa(x+y)){const u=!sa(x),v=!sa(y);
+        if((u||v)&&!(u&&/^\p{Lu}/u.test(p.w)&&!v&&y.length<4&&b!==b.toUpperCase())&&!(!u&&x.length<4&&y.length<4)){fn(p.i,p.z,i,x,y,u,v);p=null;continue;}}
     }
     p=ap?null:{w:b,i,z:i+b.length};
   }
@@ -4989,10 +4989,34 @@ function spazGiro(t,sa,fn){
 function spazStat(){
   const T=new Map(),J=new Map(),C=new Map(),su=(m,k)=>m.set(k,(m.get(k)||0)+1);
   return {metti(t,sa){for(const m of t.matchAll(PEZ)){const k=m[0].toLowerCase();if(!sa(k)) su(T,k);}spazGiro(t,sa,(a,z,i,x,y,u,v)=>{su(C,x+' '+y);if(u) su(J,x);if(v) su(J,y);});},
-    si:c=>c.split(' ').every(k=>!J.has(k)||J.get(k)>=(T.get(k)||0)*.5),conta(){let n=0;for(const [c,k] of C) if(this.si(c)) n+=k;return n;},C};
+    si:c=>c.split(' ').some(k=>J.has(k)&&J.get(k)>=(T.get(k)||0)*.5),conta(){let n=0;for(const [c,k] of C) if(this.si(c)) n+=k;return n;},C};
 }
+/* pezzi di testo dello stesso paragrafo, anche se in mezzo cambia il carattere: «biblio<i>teca</i>» */
+function gruppiTesto(corpo){
+  const o=[];let g=null,bl=null;const w=corpo.ownerDocument.createTreeWalker(corpo,5);
+  while(w.nextNode()){const n=w.currentNode;
+    if(n.nodeType===1){if(/^(?:br|img|image|hr|table|td|th)$/i.test(n.localName)) g=null;continue;}
+    if(/^(?:script|style)$/i.test(n.parentNode.localName||'')) continue;
+    const b=n.parentElement.closest(BLKSEL+',div');if(!g||b!==bl){g=[];bl=b;o.push(g);}g.push(n);}
+  return o;
+}
+const testoG=g=>g.map(n=>n.nodeValue).join('');
+function tagliaG(g,l){   // l: [da, a] in ordine
+  let o=0;const p=g.map(n=>{const a=o;o+=n.nodeValue.length;return [n,a,o];});
+  for(const [a,z] of l.slice().reverse()) for(const [n,b,e] of p){const i=Math.max(a,b),j=Math.min(z,e);if(i<j) n.nodeValue=n.nodeValue.slice(0,i-b)+n.nodeValue.slice(j-b);}
+}
+const spazTagli=(t,sa,st)=>{const l=[];spazGiro(t,sa,(a,fa,i,x,y)=>{if(st.si(x+' '+y)) l.push([fa,i]);});return l;};
+const tratTagli=(t,sa,tutte)=>[...t.matchAll(TRAT)].filter(m=>tratTipo(m[1],m[2],m[3],sa)>=(tutte?1:2)).map(m=>[m.index+m[1].length,m.index+m[1].length+1+m[2].length]);
 function spazUnisci(t,sa,st){let o='',z=0;spazGiro(t,sa,(a,fa,i,x,y)=>{if(st.si(x+' '+y)){o+=t.slice(z,fa);z=i;}});return z?o+t.slice(z):t;}
+/* una frase tagliata di sicuro, anche se nel libro sono poche: di solito al cambio di pagina.
+   O il trattino divide una parola vera («torna-» «vano»), o una riga lunga resta a metà e sotto si continua in minuscolo */
+function tagliata(a,b,sa){
+  const m=/(\p{L}+)[-‐‑]$/u.exec(a),k=/^\p{Ll}+/u.exec(b);if(!k) return false;
+  if(m) return sa?!!sa((m[1]+k[0]).toLowerCase())||!sa(m[1].toLowerCase()):false;
+  return a.length>90&&/[\p{L},]$/u.test(a)&&b.length>1;
+}
 async function esaminaLibro(ep){
+  let tag=0;
   const tr=[],sp=spazStat();let camp='',sa=null;try{sa=await dizionario();}catch(e){}
   const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];let nb=0,divise=0,mezzo=0,scambi=0,brutti=0,tot=0,img=0,pre=null,dn=false;const rot=[],nu=[];
   for(let c=0;c<ep.spine.length;c++){
@@ -5003,6 +5027,7 @@ async function esaminaLibro(ep){
       if(/^h[1-6]$/.test(b.type)){pre=null;continue;}
       nb++;
       if(pre&&spezzata(pre,t)){rot.push(pre.length);if(dn) mezzo++;}
+      if(pre&&tagliata(pre,t,sa)) tag++;
       dn=false;
       if(camp.length<6000) camp+=' '+t.slice(0,1500);if(/\p{L}[-‐‑]\s*\p{L}/u.test(t)) tr.push(t);if(sa) sp.metti(t,sa);
       divise+=(t.match(/[a-zà-ù]-\s+[a-zà-ù]|[a-zà-ù]-$/g)||[]).length;
@@ -5021,6 +5046,7 @@ async function esaminaLibro(ep){
   }
   else if(indiceTagliato(ep.toc)) g.push('l’indice potrebbe essere incompleto (si ferma a 50 voci)');
   if(nb&&rot.length>Math.max(12,nb*.06)&&sonoFrasi(rot)) g.push('le frasi sono spezzate a metà in tanti paragrafi (circa '+rot.length+' volte)');
+  else if(tag>2) g.push('frasi tagliate a metà, di solito al cambio di pagina (circa '+tag+' volte)');
   const it=sa&&/^it/i.test(guessLang(camp)||'');if(it&&sp.conta()>2) g.push('parole divise da uno spazio («biblio teca», circa '+sp.conta()+' volte)');
   if(it&&tr.length) divise=Math.max(divise>12?divise:0,tratConta(tr,sa).n);
   else if(divise<13) divise=0;
@@ -5070,13 +5096,14 @@ async function correggiEpub(blob){
   if(sonoPagine(num.map(q=>+q.t),mz)){for(const q of num){const id=[q.e,...q.e.querySelectorAll('[id]')].find(e=>e.id);if(id){const i=id.id;q.e.textContent='';q.e.id=i;}else q.e.remove();q.x.mod=true;}fatto.push('numeri di pagina tolti dal testo ('+num.length+')');L=D0.map(pezzi);}
   await pausa();
   /* frasi spezzate in tanti paragrafi */
-  const cop=[];let nb=0;
+  let cop=[],nb=0,dz0=null;if(ita) try{dz0=await dizionario();}catch(e){}
   for(const l of L){let pre=null;for(const q of l){
     if(!q.t){if(!q.par) pre=null;continue;}
     if(!q.par){pre=null;continue;}
-    nb++;if(pre&&spezzata(pre.u,q.t)){cop.push([pre,q]);q.u=pre.u+' '+q.t;}else q.u=q.t;
+    nb++;const tg=!!pre&&tagliata(pre.t,q.t,dz0);if(pre&&(spezzata(pre.u,q.t)||tg)){cop.push([pre,q,tg]);q.u=pre.u+' '+q.t;}else q.u=q.t;
     pre=q;}}
-  if(cop.length>Math.max(12,nb*.06)&&sonoFrasi(cop.map(c=>c[0].t.length))){
+  const tante=cop.length>Math.max(12,nb*.06)&&sonoFrasi(cop.map(c=>c[0].t.length));if(!tante) cop=cop.filter(c=>c[2]);
+  if(cop.length){
     const dove=new Map(),capo=q=>{while(dove.has(q)) q=dove.get(q);return q;};
     for(const [a0,b] of cop){const a=capo(a0),d=a.x.d;
       const ul=nodiTesto(a.e).filter(t=>t.nodeValue.trim()).pop(),pr=nodiTesto(b.e).find(t=>t.nodeValue.trim());ul.nodeValue=ul.nodeValue.replace(/\s+$/,'');pr.nodeValue=pr.nodeValue.replace(/^\s+/,'');
@@ -5093,10 +5120,12 @@ async function correggiEpub(blob){
   const RS1=[[/(^|[^\p{L}])l([nrms])(?=[a-z]{3})/gu,'$1I$2'],[/(^|[^\p{L}])ll(?![\p{L}’'])/gu,'$1Il'],[/([.!?]\s+)I([’'])(?=[a-zà-ù])/g,'$1L$2'],[/(^|[^\p{L}])I([’'])(?=[a-zà-ù])/gu,'$1l$2'],[/([.!?]\s+)lo (?=(?:sono|ho|credo|voglio)\b)/g,'$1Io ']];
   const tutti=[];for(const x of D0) for(const t of nodiTesto(x.b)) tutti.push([x,t]);
   if(sa){
-    const st=spazStat();for(const [,t] of tutti) st.metti(t.nodeValue,sa);const ns=st.conta();
-    if(ns){for(const [x,t] of tutti){const v=spazUnisci(t.nodeValue,sa,st);if(v!==t.nodeValue){t.nodeValue=v;x.mod=true;}}fatto.push('parole divise da uno spazio riunite ('+ns+')');}
-    const ts=tutti.filter(q=>/\p{L}[-‐‑]\s*\p{L}/u.test(q[1].nodeValue)),k=tratConta(ts.map(q=>q[1].nodeValue),sa);
-    if(k.n){for(const [x,t] of ts){const v=tratUnisci(t.nodeValue,sa,k.tutte);if(v!==t.nodeValue){t.nodeValue=v;x.mod=true;}}un=k.n;}
+    const gr=[];for(const x of D0) for(const g of gruppiTesto(x.b)) gr.push([x,g]);
+    const st=spazStat();for(const [,g] of gr) st.metti(testoG(g),sa);const ns=st.conta();
+    if(ns){for(const [x,g] of gr){const l=spazTagli(testoG(g),sa,st);if(l.length){tagliaG(g,l);x.mod=true;}}fatto.push('parole divise da uno spazio riunite ('+ns+')');}
+    await pausa();
+    const ts=gr.filter(q=>/\p{L}[-‐‑]\s*\p{L}/u.test(testoG(q[1]))),k=tratConta(ts.map(q=>testoG(q[1])),sa);
+    if(k.n){for(const [x,g] of ts){const l=tratTagli(testoG(g),sa,k.tutte);if(l.length){tagliaG(g,l);x.mod=true;}}un=k.n;}
   }
   for(const [,t] of tutti){div+=(t.nodeValue.match(RD)||[]).length;if(ita) for(const [a] of RS1) sc+=(t.nodeValue.match(a)||[]).length;}
   if(div>12) {for(const [x,t] of tutti){const v=t.nodeValue.replace(RD,'$1$2');if(v!==t.nodeValue){t.nodeValue=v;x.mod=true;}}un+=div;}
