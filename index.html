@@ -141,7 +141,7 @@ select{width:100%;height:42px;border-radius:10px;border:1px solid var(--bd);back
 .cacts svg{width:24px;height:24px;fill:currentColor;pointer-events:none}
 .kr{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);font-size:15px}.kr input{width:22px;height:22px;flex:none}.kr small{display:block;color:var(--mut);font-size:12px}#kBody summary{padding:10px 0;font-weight:600;cursor:pointer}
 #sheetDes input{margin-top:8px}.mandg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mandg button{justify-content:center;height:48px;font-size:16px;border-radius:14px}
-#iiNome,#sheetDes input{width:100%;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);padding:0 12px;font:16px system-ui}
+#iiNome,#sheetDes input,#geM,#csM,#cpQ{width:100%;height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--fg);padding:0 12px;font:16px system-ui}
 #newBar{display:flex;align-items:center;background:var(--acc);color:var(--accfg);border-radius:14px;margin-bottom:12px}#newBar .ib{color:inherit}
 #newApri{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;font:600 15px/1.35 system-ui;padding:12px 4px 12px 14px;cursor:pointer}
 #titRow{display:flex;align-items:center;justify-content:space-between;gap:10px}#btnAgg{flex:none;height:38px;padding:0 14px;position:relative;display:inline-flex;align-items:center;gap:6px;color:var(--fg)}#btnAgg i{position:absolute;top:-3px;right:-1px;width:13px;height:13px;border-radius:50%;background:#dc2626;border:2px solid var(--bg)}
@@ -167,7 +167,7 @@ details.pers{padding:0}details.pers>summary{display:flex;align-items:center;just
 .stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.stt .gcard{margin:0}.stt b{display:block;font-size:20px;line-height:1.25}.stt span{font-size:13px;color:var(--mut)}
 .stper{display:flex;gap:8px;margin:8px 0}.stper button{flex:1;padding-left:6px;padding-right:6px}.stper button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
 .str{margin:14px 0}.str b{font-size:15px;line-height:1.3;overflow-wrap:anywhere}.str small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.str i{display:block;height:8px;margin-top:6px;border-radius:4px;background:var(--bd);overflow:hidden}.str i u{display:block;height:100%;border-radius:4px;background:var(--acc)}
-.chiv{background:none;cursor:pointer;min-height:32px;display:inline-flex;align-self:flex-start;align-items:center;gap:5px;margin:4px 0 3px;padding:2px 9px 2px 6px;border-radius:11px;border:1px solid var(--bd);font:600 12.5px/1.45 system-ui;color:var(--fg)}.chiv svg{width:16px;height:16px;fill:currentColor;flex:none}.chiv.mio{background:var(--acc);border-color:var(--acc);color:var(--accfg)}.chiv.tel{border-style:dashed;color:var(--mut)}
+.chiv{background:none;cursor:pointer;min-height:32px;display:inline-flex;align-self:flex-start;align-items:center;gap:5px;margin:4px 0 3px;padding:2px 9px 2px 6px;border-radius:11px;border:1px solid var(--bd);font:600 12.5px/1.45 system-ui;color:var(--fg)}.chiv svg{width:16px;height:16px;fill:currentColor;flex:none}.chiv.mio,.chiv.alc{background:var(--acc);border-color:var(--acc);color:var(--accfg)}.chiv.tel{border-style:dashed;color:var(--mut)}
 sup.nt{color:var(--acc);font-weight:700;font-family:system-ui;font-size:.72em;padding:.7em .5em .5em;margin:-.7em -.25em -.5em -.1em;cursor:pointer}#ntT p{font:calc(var(--fs)*.95)/1.55 var(--font);margin:0 0 .6em}
 .card .cover{position:relative}.dlb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(0,0,0,.62);color:#fff;font:700 15px system-ui;z-index:2}.card.scar .cvb{display:none}
 .dll{position:relative;width:44px;height:30px;perspective:120px}.dll:before,.dll:after{content:'';position:absolute;top:0;width:21px;height:30px;background:rgba(255,255,255,.28);border:2px solid #fff;box-sizing:border-box}.dll:before{left:0;border-radius:4px 0 0 4px;border-right-width:1px}.dll:after{right:0;border-radius:0 4px 4px 0;border-left-width:1px}
@@ -254,6 +254,7 @@ body.eink .argt,body.eink .argb{border:2px solid #000}
 .dpr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}.dpr img{width:38px;height:56px;object-fit:cover;border-radius:4px;flex:none}.dpr div{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:15px}.dpr small{display:block;font:13px/1.35 system-ui;color:var(--mut)}
 .warn{color:#c2571a;font-size:14px}
 body.scuro .warn{color:#ffb27a}
+.cnr{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}.cnr:first-child{border-top:0}.cnr>img{width:46px;height:68px;flex:none;object-fit:cover;border-radius:5px;background:var(--bar)}.cnr>div{flex:1;min-width:0;line-height:1.35;overflow-wrap:anywhere}.cnr small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.cnr .gbt{margin-top:8px}.cnr p{margin:6px 0 0}#geL{max-height:42vh;overflow:auto;margin:6px 0 10px}#geM,#csM,#cpQ{box-sizing:border-box}#sheetGente #geM{height:auto;min-height:70px;padding:10px 12px;resize:vertical}#cpR .cnr:first-child{border-top:0}
 .gcard{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--bg)}
 .gcard p{margin:6px 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .gcard.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -334,7 +335,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 73</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 74</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -424,7 +425,7 @@ body.eink .seg button.on{outline:3px solid #000}
 <div id="sheetCard" class="sheet hidden">
   <h2 id="cmTitle" style="font-size:17px"></h2>
   <h3>Lettura</h3><div class="hgr"><button class="htl" id="cmLeggo"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="book"></svg><span></span></button><button class="htl" id="cmFin"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="check"></svg><span></span></button></div>
-  <h3>Condividi</h3><div class="hgr"><button class="htl" id="cmInv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="inv"></svg><span>Invita qualcuno a leggerlo</span></button><button class="htl" id="cmShare"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="share"></svg><span>Condividi il file</span></button><button class="htl" id="cmPriv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lock"></svg><span></span></button></div>
+  <h3>Condividi</h3><div class="hgr"><button class="htl" id="cmInv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="inv"></svg><span>Invita qualcuno a leggerlo</span></button><button class="htl" id="cmCons"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="msg"></svg><span></span></button><button class="htl" id="cmShare"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="share"></svg><span>Condividi il file</span></button><button class="htl" id="cmKin"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tele"></svg><span>Invia a Kindle</span></button><button class="htl" id="cmPriv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lock"></svg><span></span></button></div>
   <h3>Sistema il libro</h3><div class="hgr"><button class="htl" id="cmEdit"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="pen"></svg><span>Modifica titolo e autore</span></button><button class="htl" id="cmArg"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tag"></svg><span></span></button><button class="htl" id="cmCov"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="img"></svg><span>Cambia copertina</span></button><button class="htl" id="cmCorr"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="fix"></svg><span>Correggi il libro</span></button><button class="htl" id="cmMano"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="check"></svg><span></span></button><button class="htl" id="cmTrad"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lin"></svg><span>Traduci in italiano</span></button><button class="htl" id="cmMove"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="camb"></svg><span></span></button></div>
   <h3>Elimina</h3><div class="hgr"><button class="htl" id="cmDel"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tele"></svg><span>Elimina dal telefono</span></button><button class="htl" id="cmDrv" style="color:#dc2626"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="cest"></svg><span></span></button></div>
 </div>
@@ -480,8 +481,22 @@ body.eink .seg button.on{outline:3px solid #000}
   <h2>Chi lo vede?</h2><p id="chiTit" style="margin:0 0 4px;font-weight:600"></p><p class="muted" id="chiPer"></p>
   <button class="lrow" data-chv="tutti"><b>Per tutti</b><small>Lo trovano tutti quelli che sono nella biblioteca.</small></button>
   <button class="lrow" data-chv="mio"><b>Solo mio</b><small>Sta sul tuo Drive e lo vedi solo tu, su tutti i tuoi dispositivi.</small></button>
+  <button class="lrow" data-chv="alc"><b>Solo ad alcuni</b><small id="chiAlc"></small></button>
   <button class="lrow" data-chv="tel" id="chiTel"><b>Solo su questo telefono</b><small>Non è sul Drive: se perdi il telefono, perdi il libro.</small></button>
 </div>
+<div id="sheetKin" class="sheet hidden">
+  <h2>Invia a Kindle</h2><p id="kiT" style="margin:0 0 4px;font-weight:600"></p><div id="kiP"></div>
+  <button class="lrow" id="kiApp"><b>Con l’app Kindle</b><small>Serve l’app Kindle su questo telefono, con il tuo account Amazon. Si apre l’elenco delle app: scegli Kindle e poi Invia.</small></button>
+  <button class="lrow" id="kiWeb"><b>Con il sito di Amazon</b><small>Scarico il libro e apro la pagina di Amazon: entra con il tuo account e metti lì il file.</small></button>
+  <p class="muted">Dopo qualche minuto lo trovi sul Kindle, se è collegato a internet. I segni di lettura del Kindle non tornano in Biblessia.</p>
+</div>
+<div id="sheetGente" class="sheet hidden">
+  <h2 id="geT"></h2><p id="geS" class="muted"></p><div id="geL"></div>
+  <textarea id="geM" rows="2" maxlength="300" aria-label="Messaggio"></textarea>
+  <div class="gbt"><button class="btn" id="geSi"></button><button class="btn2" id="geNo">Annulla</button></div>
+</div>
+<div id="sheetCons" class="sheet hidden"><h2>Consigli per te</h2><div id="csB"></div></div>
+<div id="sheetPer" class="sheet hidden"><h2 id="cpT"></h2><div id="cpB"></div></div>
 <div id="sheetInc" class="sheet hidden">
   <h2>Ho un invito</h2>
   <p>Copia il messaggio con l’invito, poi incollalo qui. Va bene anche tutto intero.</p>
@@ -1546,7 +1561,7 @@ function openDrawer(){
   $('#dWho').textContent=(D.k==='mia'?'':D.nome+' · ')+(!U?'':(S.mode==='solo'&&!D.uid?'Uso personale · ':'Legge: ')+U.name);
   $('#dPremi').innerHTML=premiH(D.premi);
   const it=(x,ic,l)=>`<button class="ditem" data-x="${x}"><svg viewBox="0 0 24 24"><path d="${IC[ic]}"/></svg>${l}</button>`;
-  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button><button class="ditem" data-x="stat"><svg viewBox="0 0 24 24"><path d="M4 20h16v-2H4v2zM5 10h3v7H5v-7zm5.5-6h3v13h-3V4zM16 13h3v4h-3v-4z"/></svg>Statistiche</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(dConfigured()&&D.chat&&(D.chat.p||D.chat.pp)?it('chat','person',(D.capo?'Messaggi':'Scrivi al bibliotecario')+(nuoviDa().length?' '+pall('nuovi'):'')):'')+(dConfigured()&&!D.capo&&D.chat&&D.chat.g?it('chatt','person','Chat di tutti'+(nuovo('tutti',D.chat.g)?' '+pall('nuovi'):'')):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('colore','col','Colore: '+(S.eink?'E-ink':(document.querySelector('#sheetCol [data-theme="'+S.theme+'"]')||{textContent:'Chiaro'}).textContent.replace(/^(Aa|🎄)/,'')))+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia o aggiungi lettore')+it('solo','person','Uso personale'));
+  $('#dList').innerHTML=(D.capo?`<button class="ditem${V==='bib'?' on':''}" data-v="bib"><svg viewBox="0 0 24 24"><path d="${IC.bib}"/></svg>Biblioteca: cosa si vede</button><button class="ditem" data-x="stat"><svg viewBox="0 0 24 24"><path d="M4 20h16v-2H4v2zM5 10h3v7H5v-7zm5.5-6h3v13h-3V4zM16 13h3v4h-3v-4z"/></svg>Statistiche</button>`:'')+VIEWS.map(([k,l,ic])=>`<button class="ditem${V===k?' on':''}" data-v="${k}"><svg viewBox="0 0 24 24"><path d="${IC[ic==='star'?'starF':ic]}"/></svg>${l}<span class="n">${cnt(k)}</span></button>`).join('')+'<div class="dsep"></div>'+it('libs','book','Biblioteche')+it('cartella','dl','Importa una cartella')+it('incolla','doc','Leggi un testo copiato')+it('cons','star','Consigli per te'+(consNuovi().length?' '+pall(consNuovi().length):''))+(dConfigured()&&!canEdit()?it('chiedi','star','Chiedi un libro'):'')+(dConfigured()&&D.chat&&(D.chat.p||D.chat.pp)?it('chat','person',(D.capo?'Messaggi':'Scrivi al bibliotecario')+(nuoviDa().length?' '+pall('nuovi'):'')):'')+(dConfigured()&&!D.capo&&D.chat&&D.chat.g?it('chatt','person','Chat di tutti'+(nuovo('tutti',D.chat.g)?' '+pall('nuovi'):'')):'')+(canEdit()?it('invbib','person','Invita in '+esc(D.nome)):'')+it('consiglia','star','Fai conoscere Biblessia')+it('colore','col','Colore: '+(S.eink?'E-ink':(document.querySelector('#sheetCol [data-theme="'+S.theme+'"]')||{textContent:'Chiaro'}).textContent.replace(/^(Aa|🎄)/,'')))+it('avvio','book','Quando apro Biblessia: '+(S.avvio==='lista'?'elenco':'ultimo libro'))+it('aiuto','star','Rivedi il tutorial')+it('covers','dl','Scarica copertine')+(/Android/.test(navigator.userAgent)&&!window.BibApp?it('apk','dl','Installa (app o APK)'):'')+(D.uid?'':S.mode==='solo'?it('group','person','Uso comunitario (più lettori)'):it('who','person','Cambia o aggiungi lettore')+it('solo','person','Uso personale'));
   $('#dback').classList.remove('hidden');$('#drawer').classList.remove('hidden');
 }
 function closeDrawer(){$('#dback').classList.add('hidden');$('#drawer').classList.add('hidden');}
@@ -1562,6 +1577,7 @@ $('#dList').addEventListener('click',e=>{
   if(b.dataset.x==='incolla'){$('#btnClip').click();return;}
   if(b.dataset.x==='apk'){openSheet('#sheetDue');return;}
   if(b.dataset.x==='chiedi'){openDes();return;}
+  if(b.dataset.x==='cons'){openCons();return;}
   if(b.dataset.x==='stat'){openStat();return;}
   if(b.dataset.x==='consiglia'){manda(augurio()+'Ti consiglio Biblessia: libri da leggere e da ascoltare, gratis.\n'+SITO+(S.theme==='natale'?'?natale':''));return;}
   if(b.dataset.x==='chat'){if(D.capo) openMsg();else openChat('');return;}
@@ -1921,6 +1937,7 @@ function menuShow(){
   $('#cmTitle').textContent=loc?t.b.title:remT(t.f);
   $('#cmMove').style.display=loc?'':'none';
   $('#cmInv').style.display=dConfigured()&&t.f&&!t.f.p&&!t.f.s?'':'none';
+  {const si=dConfigured()&&t.f&&(D.v||0)>=21&&catOfName(t.f.name)==='book'&&!t.f.s;$('#cmCons').style.display=si?'':'none';if(si) cmT('#cmCons',D.capo?'Consiglialo a qualcuno':'Consiglialo al bibliotecario');}
   $('#cmCorr').style.display=dConfigured()&&canEdit()&&fmtOf(t.f?t.f.name:String(t.b.key||'').split('|')[0])==='epub'?'':'none';
   $('#cmPriv').style.display=D.capo&&D.v>=9&&dConfigured()&&t.f?'':'none';cmT('#cmPriv',t.f&&t.f.p?'Mettilo nella biblioteca, per tutti':'Tienilo solo per me');
   {const lib=loc?catOf(t.b)==='book':catOfName(t.f.name)==='book';$('#cmArg').style.display=lib&&argPuo(t.b,t.f)?'':'none';if(lib) cmT('#cmArg','Argomento',argDi(t.b,t.f).map(argNome).join(', ')||'da scegliere');}
@@ -1933,12 +1950,14 @@ function menuShow(){
   cmT('#cmDrv','Elimina dalla biblioteca',D.nome||'');
   $('#cmEdit').style.display=((loc&&t.b.kind==='text')||(t.f&&!canEdit()))?'none':'';
   $('#cmTrad').style.display=/\(italiano\)$/.test(loc?t.b.title:remT(t.f))?'none':'';
+  $('#cmKin').style.display=(loc&&t.b.kind==='text')||!['epub','pdf','txt','html'].includes(fmtOf(t.f?t.f.name:String(t.b.key||'').split('|')[0]))?'none':'';
   $('#cmShare').style.display=(loc&&t.b.kind==='text')?'none':'';
   {const n=t.b&&t.b.mano?t.b.mano.length:0;$('#cmMano').style.display=n?'':'none';cmT('#cmMano','Salva le correzioni',n===1?'1 parola':n+' parole');}
   document.querySelectorAll('#sheetCard .hgr').forEach(g=>{const no=[...g.children].every(x=>x.style.display==='none');g.classList.toggle('hidden',no);g.previousElementSibling.classList.toggle('hidden',no);});
   openSheet('#sheetCard');$('#sheetCard').scrollTop=0;
 }
 $('#cmMano').onclick=()=>{const t=tgt;closeSheets();if(t&&t.b) manoChiedi(t.b.id);};
+$('#cmCons').onclick=()=>{const t=tgt;if(!t||!t.f) return;openGente({m:D.capo?'cons':'segn',f:t.f});};
 $('#cmArg').onclick=()=>{const t=tgt;if(!t) return;closeSheets();openArg(t);};
 $('#arL').onclick=e=>{const b=e.target.closest('[data-ar]');if(!b||!argT) return;const k=b.dataset.ar,l=argT.l;argT.l=l.includes(k)?l.filter(x=>x!==k):l.concat(k).slice(-2);argDis();};
 $('#arOk').onclick=()=>{if(!argT.l.length){toast('Scegli almeno un argomento');return;}argSalva(argT.l);};$('#arAuto').onclick=()=>argSalva([]);
@@ -1991,22 +2010,27 @@ $('#edSave').onclick=async()=>{
   }catch(e){toast('Non riuscito: '+e.message);}
 };
 const shareCache={};
+async function fileDi(t){
+  const key=t.b?t.b.id:t.f.id;
+  let file=shareCache[key];
+  if(!file){
+    toast('Preparo il file…');
+    let blob,name;
+    if(t.b){blob=await rq(store('files').get(t.b.id));name=String(t.b.key||t.b.title).split('|')[0];}
+    if(!blob&&t.f){const j=await dCall({a:'file',id:t.f.id});blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();name=j.name||t.f.name;}
+    if(!blob) throw new Error('file non trovato');
+    if(!/\.\w{2,5}$/.test(name)) name+='.epub';
+    file=new File([blob],name,{type:blob.type||'application/epub+zip'});
+    shareCache[key]=file;
+  }
+  return file;
+}
 $('#cmShare').onclick=async()=>{
   const t=tgt;if(!t) return;
   const key=t.b?t.b.id:t.f.id;
   closeSheets();
   try{
-    let file=shareCache[key];
-    if(!file){
-      toast('Preparo il file…');
-      let blob,name;
-      if(t.b){blob=await rq(store('files').get(t.b.id));name=String(t.b.key||t.b.title).split('|')[0];}
-      if(!blob&&t.f){const j=await dCall({a:'file',id:t.f.id});blob=await (await fetch('data:application/epub+zip;base64,'+j.data)).blob();name=j.name||t.f.name;}
-      if(!blob) throw new Error('file non trovato');
-      if(!/\.\w{2,5}$/.test(name)) name+='.epub';
-      file=new File([blob],name,{type:blob.type||'application/epub+zip'});
-      shareCache[key]=file;
-    }
+    const file=await fileDi(t);
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:t.b?t.b.title:remT(t.f)});delete shareCache[key];}
       catch(e){if(e.name==='AbortError') return; if(e.name==='NotAllowedError'){toast('File pronto: tocca di nuovo Condividi');return;} throw e;}
@@ -2015,6 +2039,22 @@ $('#cmShare').onclick=async()=>{
       toast('Condivisione non disponibile qui: ho scaricato il file');
     }
   }catch(e){toast('Non riuscito: '+e.message);}
+};
+/* a Kindle: con l'app (condividi) o con la pagina di Amazon, che accetta gli EPUB */
+let kiF=null,kiT=null;
+$('#cmKin').onclick=async()=>{
+  const t=tgt;if(!t) return;kiT=t;kiF=null;closeSheets();$('#kiT').textContent=t.b?t.b.title:remT(t.f);$('#kiWeb').classList.toggle('hidden',!!window.BibApp);
+  $('#kiApp').disabled=$('#kiWeb').disabled=true;$('#kiP').innerHTML=barra('Preparo il libro…');openSheet('#sheetKin');
+  try{const f=await fileDi(t);delete shareCache[t.b?t.b.id:t.f.id];if(kiT!==t) return;kiF=f;if(f.size>2e8) throw new Error('Amazon accetta libri fino a 200 MB, questo è più grande');$('#kiP').innerHTML='';$('#kiApp').disabled=$('#kiWeb').disabled=false;}
+  catch(e){if(kiT===t) $('#kiP').innerHTML='<p class="warn">Non riuscito: '+esc(e.message)+'</p>';}
+};
+$('#kiApp').onclick=async()=>{
+  if(!kiF) return;if(!navigator.canShare||!navigator.canShare({files:[kiF]})){toast('Qui non si può: usa il sito di Amazon');return;}
+  try{await navigator.share({files:[kiF],title:$('#kiT').textContent});closeSheets();}catch(e){if(e.name!=='AbortError') toast('Non riuscito: '+e.message);}
+};
+$('#kiWeb').onclick=()=>{
+  if(!kiF) return;const a=document.createElement('a'),u=URL.createObjectURL(kiF);a.href=u;a.download=kiF.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  window.open('https://www.amazon.it/sendtokindle','_blank','noopener');closeSheets();toast('Il libro è nei file scaricati: mettilo nella pagina di Amazon');
 };
 $('#cmDrv').onclick=async()=>{
   const t=tgt;if(!t||!t.f) return;
@@ -2464,7 +2504,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 20;
+const VERSIONE = 21;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
@@ -2585,11 +2625,11 @@ function gestisci(p) {
   if (a === '') {
     const files = [];
     const sc = scelte(bib);
-    const presi = {}, arg = conPrefisso('a:' + bib.id + ':');
+    const presi = {}, arg = conPrefisso('a:' + bib.id + ':'), amici = io.capo ? lasciatiA(bib) : {};
     tuttiFile(bib, sc).forEach(function (f) {
       if (!visibile(f, sc, io)) return;
       const x = { id: f.id, name: f.name, size: f.size };
-      if (io.capo && sc.priv.indexOf(f.id) >= 0) x.p = 1;
+      if (io.capo && sc.priv.indexOf(f.id) >= 0) { x.p = 1; if (amici[f.id]) x.q = amici[f.id]; }   // q: le persone che lo vedono lo stesso
       if (!io.capo && !visibile(f, sc, NESSUNO)) x.s = 1;      // tolto agli altri, lasciato a questa persona
       if (arg[f.id]) x.arg = arg[f.id];                          // argomento scelto a mano; gli altri li divide l'app
       presi[f.id] = 1; files.push(x);
@@ -2599,8 +2639,8 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     if (io.capo && p.me) segnaCapo(bib, p.me);
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io) };
-    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid) };
+    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length + richiesteConsigli(bib).length : 0);
     return r;
   }
   if (a === 'progress' && !p.items) return { progress: visibili(leggiProgresso(bib), io, p.me) };
@@ -2611,11 +2651,13 @@ function gestisci(p) {
     return { name: f.getName(), size: bytes.length, data: Utilities.base64Encode(bytes) };
   }
   if (a === 'chat') return chat(p, bib, io);
-  if (a === 'scrivi') return scriviChat(p, bib, io);
+  if (a === 'scrivi') return p.per && io.capo ? scriviAPiu(p, bib) : scriviChat(p, bib, io);
   if (a === 'cancella') return cancellaChat(p, bib, io);
   if (a === 'tempo') return contaTempo(p, bib);
   if (a === 'desidera') return desidera(p, bib, io);
   if (a === 'desideri') return { lista: desideri(bib, io) };
+  if (a === 'consigliami') return consigliami(p, bib, io);
+  if (a === 'segnala') return segnala(p, bib, io);
   if (a === 'esci') return conBlocco(function () {
     if (io.k) {
       const u = leggi('u:' + bib.id + ':' + io.k);
@@ -2665,6 +2707,7 @@ function gestisci(p) {
       inviti: inviti(bib),
       tempo: io.capo ? leggi('t:' + bib.id) || { tot: 0, g: {} } : null,
       tenere: io.capo ? chiedonoDiTenere(bib) : [],
+      consigli: io.capo ? richiesteConsigli(bib) : [],
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
@@ -2722,6 +2765,9 @@ function gestisci(p) {
   if (a === 'scegli') return conBlocco(function () { return conAvvisi(bib, true, function () { return scegli(p, bib); }); });
   if (a === 'metti') return conBlocco(function () { return conAvvisi(bib, false, function (files) { return metti(p, bib, files); }, p.via); });
   if (a === 'tieni') return conBlocco(function () { return tieni(p, bib); });
+  if (a === 'fallovedere') return conBlocco(function () { return falloVedere(p, bib); });
+  if (a === 'consiglia') return conBlocco(function () { return consiglia(p, bib, io); });
+  if (a === 'viaconsiglio') { P.deleteProperty('y:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'viainvito') { P.deleteProperty('i:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'premia') return conBlocco(function () {
     const k = 'u:' + bib.id + ':' + p.k, u = leggi(k);
@@ -2909,6 +2955,27 @@ function scriviChat(p, bib, io) {
   }
   return { ok: true, v: v };
 }
+/* lo stesso messaggio a più persone: ognuno lo trova nella sua conversazione, e risponde solo al proprietario */
+function scriviAPiu(p, bib) {
+  const t = String(p.testo || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1000), us = conPrefisso('u:' + bib.id + ':'), chi = {};
+  if (!t) return { error: 'scrivi qualcosa' };
+  for (const k in us) if (p.per === 'tutti' || (Array.isArray(p.per) && p.per.indexOf(us[k].uid) >= 0)) chi[us[k].uid] = 1;
+  const l = Object.keys(chi);
+  if (!l.length) return { error: 'scegli almeno una persona' };
+  freno('chat-capo', 100);
+  conBlocco(function () {
+    const f = fileChat(bib), j = leggiChat(f), nuove = {}, ts = Date.now(), n = nomeLettore(p.n) || bib.nome;
+    l.forEach(function (u) {
+      const k = filo(u), q = chiaveChat(bib, u), m = leggi(q) || { v: 0 };
+      j[k] = (j[k] || []).concat({ i: Utilities.getUuid().slice(0, 12), u: 'capo', n: n, t: t, ts: ts, b: 1 }).slice(-200);
+      m.v++; m.ts = ts; m.u = 'capo'; m.n = n; nuove[q] = m;
+    });
+    const s = JSON.stringify(j);
+    if (f) f.setContent(s); else DriveApp.getFolderById(bib.cartella).createFile(FILE_CHAT, s, 'application/json');
+    for (const q in nuove) scrivi(q, nuove[q]);
+  });
+  return { ok: true, n: l.length };
+}
 function cancellaChat(p, bib, io) {
   const con = conChi(p, bib, io), io1 = io.capo ? 'capo' : io.uid, tutto = io.capo || (con === 'tutti' && io.ruolo === 'bibliotecario');
   return conBlocco(function () {
@@ -2963,6 +3030,7 @@ function entra(bib, k, n, prima, d, ruolo) {
   if (prima && prima.sl) u.sl = prima.sl;
   if (String(d || '').length >= 32) u.d = impronta(d);
   scrivi('u:' + bib.id + ':' + k, u);
+  if (!leggi('g:' + bib.id) && quantiSono(bib) >= 50) { scrivi('g:' + bib.id, 1); avvisaCapo('In ' + bib.nome + ' siete arrivati a 50 lettori! È il momento di aprire il Club del libro.'); }
   const os = conPrefisso('o:' + bib.id + ':');
   for (const x in os) if (x === k || (u.d && os[x].d === u.d && os[x].uid === u.uid)) P.deleteProperty('o:' + bib.id + ':' + x);
   return scheda(bib, u);
@@ -3160,7 +3228,7 @@ function chiLegge(bib, files) {
 function quantiLeggono(bib, files) { const l = chiLegge(bib, files), r = {}; for (const id in l) r[id] = l[id].length; return r; }
 function lasciati(bib) {
   const us = conPrefisso('u:' + bib.id + ':'), r = {};
-  for (const k in us) (us[k].sl || []).forEach(function (x) { (r[x.i] = r[x.i] || []).push(us[k].n); });
+  for (const k in us) (us[k].sl || []).forEach(function (x) { r[x.i] = r[x.i] || []; if (r[x.i].indexOf(us[k].n) < 0) r[x.i].push(us[k].n); });
   return r;
 }
 /* esegue un cambio e poi avvisa chi stava leggendo un libro che non si vede più */
@@ -3239,7 +3307,8 @@ function tieni(p, bib) {
   u.sl = (u.sl || []).filter(function (y) { return y.i !== p.id; });
   if (p.si) { if (u.sl.length >= 60) return { error: 'questa persona ha già troppi libri lasciati' }; u.sl.push({ i: p.id, n: x.n }); }
   x.st = p.si ? 'si' : 'no'; x.ts = Date.now();
-  scrivi(ku, u); scriviAvvisi(bib, p.k, l);
+  gemelli(bib, p.k).forEach(function (k) { const v = leggi('u:' + bib.id + ':' + k); v.sl = u.sl; scrivi('u:' + bib.id + ':' + k, v); });   // anche sugli altri suoi dispositivi
+  scriviAvvisi(bib, p.k, l);
   return { ok: true };
 }
 
@@ -3266,6 +3335,94 @@ function desideri(bib, io) {
   const d = conPrefisso('d:' + bib.id + ':'), r = [];
   for (const k in d) if (io.ruolo === 'bibliotecario' ? d[k].st === 'attesa' : d[k].uid === io.uid) r.push({ k: k, n: d[k].n, t: d[k].t, a: d[k].a, m: d[k].m, st: d[k].st, ts: d[k].ts });
   return r.sort(function (a, b) { return b.ts - a.ts; });
+}
+// ---------- libri miei mostrati solo ad alcuni ----------
+function quantiSono(bib) { const us = conPrefisso('u:' + bib.id + ':'), v = {}; for (const k in us) v[us[k].uid] = 1; return Object.keys(v).length; }
+function lasciatiA(bib) {
+  const us = conPrefisso('u:' + bib.id + ':'), r = {};
+  for (const k in us) (us[k].sl || []).forEach(function (x) { const l = r[x.i] = r[x.i] || []; if (!l.some(function (y) { return y.u === us[k].uid; })) l.push({ u: us[k].uid, n: us[k].n }); });
+  return r;
+}
+/* aggiunge (o toglie) un libro a una persona, su tutti i suoi dispositivi */
+function daiLibro(bib, us, uid, id, nome, si) {
+  for (const k in us) {
+    if (us[k].uid !== uid) continue;
+    const l = (us[k].sl || []).filter(function (x) { return x.i !== id; });
+    if (si) { if (l.length >= 60) throw new Error(us[k].n + ' ha già troppi libri solo suoi'); l.push({ i: id, n: nome }); }
+    us[k].sl = l; scrivi('u:' + bib.id + ':' + k, us[k]);
+  }
+}
+function falloVedere(p, bib) {
+  const f = libro(p.id, bib, { capo: true, sl: [] }), us = conPrefisso('u:' + bib.id + ':'), chi = (Array.isArray(p.per) ? p.per : []).map(String), visti = {};
+  if (scelte(bib).priv.indexOf(f.getId()) < 0 && chi.length) return { error: 'prima il libro deve essere «Solo mio»' };
+  for (const k in us) {
+    const u = us[k].uid;
+    if (visti[u]) continue;
+    visti[u] = 1;
+    const ha = (us[k].sl || []).some(function (x) { return x.i === f.getId(); }), si = chi.indexOf(u) >= 0;
+    if (ha !== si) daiLibro(bib, us, u, f.getId(), f.getName(), si);
+  }
+  return { ok: true, q: lasciatiA(bib)[f.getId()] || [] };
+}
+// ---------- consigli ----------
+/* w:<bib>:<k> = { per: persona o 'tutti', i: libro, m: messaggio, ts }     y:<bib>:<k> = quello che chi legge chiede o consiglia al bibliotecario */
+function consigliPer(bib, uid) {
+  const w = conPrefisso('w:' + bib.id + ':'), r = [];
+  for (const k in w) if (w[k].per === 'tutti' || w[k].per === uid) r.push({ k: k, i: w[k].i, m: w[k].m, ts: w[k].ts, da: w[k].da || '' });
+  return r.sort(function (a, b) { return b.ts - a.ts; }).slice(0, 30);
+}
+function richiesteConsigli(bib) {
+  const y = conPrefisso('y:' + bib.id + ':'), r = [];
+  for (const k in y) r.push({ k: k, u: y[k].uid, n: y[k].n, i: y[k].i || '', t: y[k].t || '', m: y[k].m, ts: y[k].ts });
+  return r.sort(function (a, b) { return a.ts - b.ts; });
+}
+function nuovaK() { return Utilities.getUuid().slice(0, 13).replace(/-/g, ''); }
+function consigliami(p, bib, io) {
+  const m = pulito(p.m, 300), q = 'y:' + bib.id + ':';
+  if (io.capo) return { error: 'il bibliotecario sei tu' };
+  freno('consigliami', 40);
+  conBlocco(function () {
+    const y = conPrefisso(q);
+    for (const k in y) if (y[k].uid === io.uid && !y[k].i) P.deleteProperty(q + k);      // vale l'ultima richiesta
+    if (Object.keys(y).length >= 150) throw new Error('ci sono già molte richieste: riprova più avanti');
+    scrivi(q + nuovaK(), { uid: io.uid, n: io.n, m: m, ts: Date.now() });
+  });
+  avvisaCapo(io.n + ' ti chiede un consiglio su cosa leggere, da ' + bib.nome + (m ? ':\n"' + m + '"' : '.'));
+  return { ok: true };
+}
+function segnala(p, bib, io) {
+  if (io.capo) return { error: 'il bibliotecario sei tu' };
+  const f = libro(p.id, bib, io), m = pulito(p.m, 300), t = pulito(p.titolo, 160) || f.getName().replace(/\.\w{2,5}$/, ''), q = 'y:' + bib.id + ':';
+  freno('consigliami', 40);
+  const r = conBlocco(function () {
+    const y = conPrefisso(q);
+    let miei = 0;
+    for (const k in y) if (y[k].uid === io.uid && y[k].i) { miei++; if (y[k].i === f.getId()) return { error: 'lo hai già consigliato' }; }
+    if (miei >= 5 || Object.keys(y).length >= 150) return { error: 'ne hai già consigliati altri: aspetta una risposta' };
+    scrivi(q + nuovaK(), { uid: io.uid, n: io.n, i: f.getId(), t: t, m: m, ts: Date.now() });
+    return { ok: true };
+  });
+  if (r.ok) avvisaCapo(io.n + ' consiglia un libro di ' + bib.nome + ': "' + t + '"' + (m ? '\n"' + m + '"' : ''));
+  return r;
+}
+function consiglia(p, bib, io) {
+  const f = libro(p.id, bib, { capo: true, sl: [] }), id = f.getId(), sc = scelte(bib), us = conPrefisso('u:' + bib.id + ':'), q = 'w:' + bib.id + ':', w = conPrefisso(q);
+  const libero = visibile({ id: id, name: f.getName() }, sc, NESSUNO), tutti = p.per === 'tutti', ci = {};
+  if (tutti && !libero) return { error: 'questo libro lo vedi solo tu: scegli le persone, oppure mettilo per tutti' };
+  for (const k in us) ci[us[k].uid] = us[k];
+  const chi = tutti ? ['tutti'] : (Array.isArray(p.per) ? p.per : []).map(String).filter(function (u) { return ci[u]; });
+  if (!chi.length) return { error: 'scegli almeno una persona' };
+  for (const k in w) if (Date.now() - w[k].ts > 1555e7 || (w[k].i === id && chi.indexOf(w[k].per) >= 0)) { P.deleteProperty(q + k); delete w[k]; }   // dopo sei mesi non serve più
+  const vive = Object.keys(w).sort(function (a, b) { return w[a].ts - w[b].ts; });
+  while (vive.length + chi.length > 300) P.deleteProperty(q + vive.shift());
+  chi.forEach(function (u) {
+    if (!tutti && !libero && !(ci[u].sl || []).some(function (x) { return x.i === id; })) daiLibro(bib, us, u, id, f.getName(), true);
+    const x = { per: u, i: id, m: pulito(p.m, 300), ts: Date.now() };
+    if (p.da) x.da = nomeLettore(p.da);                                       // l'idea è di un altro lettore
+    scrivi(q + nuovaK(), x);
+  });
+  if (p.k) P.deleteProperty('y:' + bib.id + ':' + p.k);
+  return { ok: true, n: chi.length, q: lasciatiA(bib)[id] || [] };
 }
 function radici(sc, bib) { return sc.cartelle.length ? sc.cartelle : [bib.cartella]; }
 function nomiCartelle(sc, bib) {
@@ -3456,6 +3613,10 @@ function modificaMeta(b, bib, io) {
     if (ar) { scrivi('a:' + bib.id + ':' + n, ar); P.deleteProperty('a:' + bib.id + ':' + v); }
     const us = conPrefisso('u:' + bib.id + ':');
     for (const k in us) if ((us[k].sl || []).some(function (x) { return x.i === v; })) { us[k].sl.forEach(function (x) { if (x.i === v) x.i = n; }); scrivi('u:' + bib.id + ':' + k, us[k]); }
+    ['w:', 'y:'].forEach(function (q) {
+      const c = conPrefisso(q + bib.id + ':');
+      for (const k in c) if (c[k].i === v) { c[k].i = n; scrivi(q + bib.id + ':' + k, c[k]); }
+    });
   });
   f.setTrashed(true);
   return { ok: true, id: nuovo.getId(), name: nuovo.getName(), size: nuovo.getSize() };
@@ -3678,8 +3839,8 @@ async function dSync(quiet){
     if(j.uid&&(D.uid!==j.uid||D.n!==j.n)){D.uid=j.uid;D.n=j.n;showWho();}
     if(!D.visti) D.visti=D.list.map(f=>f.id);   // prima volta: niente avviso
     {const v=D.premi||[],l=j.premi||[],nu=l.filter(x=>!v.some(y=>y.t===x.t&&y.ts===x.ts));D.premi=l;if(nu.length&&!cur) setTimeout(()=>{if(!cur&&$('#back').classList.contains('hidden')) festa(nu);},700);}
-    D.avvisi=j.avvisi||[];D.via=j.via||[];D.chat=j.chat||null;ricordaChiave(D);if(!D.capo&&!D.tel&&j.v>=19&&telefono()){D.tel=true;dPost({a:'telefono',d:telefono()}).catch(()=>{D.tel=false;});}
-    if(typeof D.chL!=='object'||!D.chL) D.chL={};saveD();titoloBib();setTimeout(avvisiTolti,900);
+    D.cons=j.cons||[];D.avvisi=j.avvisi||[];D.via=j.via||[];D.chat=j.chat||null;ricordaChiave(D);if(!D.capo&&!D.tel&&j.v>=19&&telefono()){D.tel=true;dPost({a:'telefono',d:telefono()}).catch(()=>{D.tel=false;});}
+    if(typeof D.chL!=='object'||!D.chL) D.chL={};saveD();titoloBib();setTimeout(()=>{avvisiTolti();if(consNuovi().length&&!cur&&$('#back').classList.contains('hidden')&&$('#who').classList.contains('hidden')) openCons();},900);
     const pr=j.progress||{};
     prPrendi(Object.assign({},pr,pend));
     await allineaCopie();await applyRemoteProgress(pr);
@@ -3729,13 +3890,13 @@ function openChat(con,nome){
 async function openMsg(){
   const d=D,dis=g=>{
     const m=u=>(D.chat.pp||{})[u]||{},l=g.persone.filter(x=>x.u).sort((a,b)=>(m(b.u).ts||0)-(m(a.u).ts||0)||a.n.localeCompare(b.n,'it'));
-    $('#msL').innerHTML=(D.chat.g?`<button class="lrow" data-ms="tutti"><b>Chat di tutti ${nuovo('tutti',D.chat.g)?pall('nuovi'):''}</b><small>La leggono tutti</small></button>`:'')+(l.map(x=>{const q=m(x.u);return `<button class="lrow" data-ms="${esc(x.u)}" data-n="${esc(x.n)}"><b>${esc(x.n)} ${nuovo(x.u,q)?pall('nuovo'):''}</b><small>${q.ts?'Ultimo messaggio: '+new Date(q.ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nessun messaggio'}</small></button>`;}).join('')||'<p class="muted">Non c’è ancora nessuno nella biblioteca.</p>');
+    $('#msL').innerHTML=(l.length>1?'<button class="lrow" data-ms="" data-mt="1"><b>Scrivi a più persone</b><small>A tutti o a chi scegli: ognuno lo riceve da solo</small></button>':'')+(D.chat.g?`<button class="lrow" data-ms="tutti"><b>Chat di tutti ${nuovo('tutti',D.chat.g)?pall('nuovi'):''}</b><small>La leggono tutti</small></button>`:'')+(l.map(x=>{const q=m(x.u);return `<button class="lrow" data-ms="${esc(x.u)}" data-n="${esc(x.n)}"><b>${esc(x.n)} ${nuovo(x.u,q)?pall('nuovo'):''}</b><small>${q.ts?'Ultimo messaggio: '+new Date(q.ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nessun messaggio'}</small></button>`;}).join('')||'<p class="muted">Non c’è ancora nessuno nella biblioteca.</p>');
   };
   if(gMem()) dis(G);else $('#msL').innerHTML='<p class="muted"><span class="spin"></span> Leggo le persone…</p>';
   openSheet('#sheetMsg');
   try{await gLeggi();if(D!==d||!aperto('#sheetMsg')) return;dis(G);}catch(e){if(!G) $('#msL').textContent='Non riuscito: '+e.message;}
 }
-$('#msL').onclick=e=>{const b=e.target.closest('[data-ms]');if(b) openChat(b.dataset.ms,b.dataset.n);};
+$('#msL').onclick=e=>{const b=e.target.closest('[data-ms]');if(b&&b.dataset.mt){if(ci21()) openGente({m:'msg',tutti:true});return;}if(b) openChat(b.dataset.ms,b.dataset.n);};
 async function chLeggi(giu){
   clearTimeout(CH.t);const c=CH;if(!chAperta()||c.d!==D) return;
   if(!document.hidden) try{
@@ -4027,6 +4188,8 @@ function festa(nuovi){
 }
 /* gestione (bibliotecari) */
 const scadeT=f=>{const d=new Date(f);return d.getHours()+d.getMinutes()===0?new Date(f-6e4).toLocaleDateString('it',{day:'numeric',month:'long'})+' a mezzanotte':d.toLocaleString('it',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});};
+/* le persone: per nome oppure nell'ordine in cui sono entrate */
+const ordP=l=>l.slice().sort((a,b)=>S.ordP==='ingr'?(a.ts||0)-(b.ts||0)||a.n.localeCompare(b.n,'it'):a.n.localeCompare(b.n,'it'));
 let G=null;const apertiP=new Set();   // persone con i dettagli aperti
 $('#gBody').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.pk;if(k) apertiP[e.target.open?'add':'delete'](k);},true);
 $('#lbAdm').onclick=()=>openHub();$('#attBar').onclick=()=>openAdm('fare');
@@ -4034,7 +4197,7 @@ $('#lbAdm').onclick=()=>openHub();$('#attBar').onclick=()=>openAdm('fare');
 let Gk='',admS='',gOra=0;
 const gCh=()=>'biblessia.gest.'+D.k;
 function gMem(){if(Gk===D.k&&G) return G;Gk=D.k;gOra=0;G=null;try{G=JSON.parse(localStorage.getItem(gCh())||'null');}catch(e){}return G;}
-const gConta=g=>['attese','nuove','desideri','tenere','chieste'].reduce((n,k)=>n+(g[k]||[]).length,0);
+const gConta=g=>['attese','nuove','desideri','tenere','chieste','consigli'].reduce((n,k)=>n+(g[k]||[]).length,0);
 const aperto=id=>!$(id).classList.contains('hidden');
 const admOcc=()=>{const x=document.activeElement;return !!(x&&x.closest&&x.closest('#gBody')&&/INPUT|TEXTAREA/.test(x.tagName))||[...document.querySelectorAll('#gBody [id^=pre],#tgBox')].some(y=>y.innerHTML&&y.tagName==='DIV')||!!document.querySelector('#gBody [data-g]:disabled');};
 async function gLeggi(dopo){
@@ -4049,7 +4212,7 @@ async function gLeggi(dopo){
   if(aperto('#sheetHub')) renderHub();
 }
 const ADMS={fare:'Da fare',script:'Script',porte:'Come si entra',persone:'Chi è dentro',inviti:'Inviti aperti',avvisi:'I miei avvisi',nome:'Nome e descrizione'};
-const admDi=t=>/^Come si entra/.test(t)?'porte':/^(Chi vuole|Vogliono|Libri rich|Biblioteche nuove)/.test(t)?'fare':/^Chi ha/.test(t)?'persone':/^Inviti/.test(t)?'inviti':/^(Dove vuoi|Collega|Avvisi)/.test(t)?'avvisi':/^Nome/.test(t)?'nome':'';
+const admDi=t=>/^Come si entra/.test(t)?'porte':/^(Chi vuole|Vogliono|Chiedono|Consigliano|Libri rich|Biblioteche nuove)/.test(t)?'fare':/^Chi ha/.test(t)?'persone':/^Inviti/.test(t)?'inviti':/^(Dove vuoi|Collega|Avvisi)/.test(t)?'avvisi':/^Nome/.test(t)?'nome':'';
 async function openAdm(sz){
   admS=sz||'';apertiP.clear();$('#admT').textContent=ADMS[admS]||'Gestione della biblioteca';
   document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));
@@ -4076,6 +4239,7 @@ function renderHub(){
   const uno=(q,a,b)=>q===1?a:q+' '+b,fa=[];
   if(n('attese')) fa.push(uno(n('attese'),'Una persona vuole entrare','persone vogliono entrare'));
   if(n('desideri')) fa.push(uno(n('desideri'),'Un libro richiesto','libri richiesti'));
+  {const c=(g.consigli||[]).filter(x=>!x.i).length,s=n('consigli')-c;if(c) fa.push(uno(c,'Uno chiede un consiglio','chiedono un consiglio'));if(s) fa.push(uno(s,'Un libro consigliato da un lettore','libri consigliati dai lettori'));}
   if(n('tenere')) fa.push(uno(n('tenere'),'Uno vuole tenere un libro','vogliono tenere un libro'));
   if(n('chieste')+n('nuove')) fa.push(uno(n('chieste')+n('nuove'),'Una biblioteca nuova da approvare','biblioteche nuove da approvare'));
   if(!G&&D.attese) fa.push(uno(D.attese,'Una richiesta','richieste'));
@@ -4083,7 +4247,7 @@ function renderHub(){
   $('#huT').textContent='Gestisci '+(D.nome||'');
   $('#huL').innerHTML=(fa.length||scriptVecchio()?'<h3>Da fare</h3>'+fa.map(x=>`<button class="lrow hfa" data-h="fare"><b>${x}</b>${pall('!')}</button>`).join('')+(scriptVecchio()?`<button class="lrow hfa" data-h="script"><b>C’è uno script più nuovo</b>${pall('!')}</button>`:''):'')
     +gr('Libri',[t('piu','piu','Aggiungi libri'),t('nuovi','fix','Correggi i nuovi',ro?uno(ro,'1 da correggere','da correggere'):nu?uno(nu,'1 da controllare','da controllare'):'Tutti controllati'),t('doppi','dopp','Cerca i doppi',dp<0?'':dp?uno(dp,'1 libro doppio','libri doppi'):'Nessuno'),t('arg','tag','Argomenti',ar?ar+' da sistemare':''),c&&D.v>=9?t('cosa','occ','Cosa si vede'):'',t('cop','img','Cerca copertine'),c?t('stat','stat','Statistiche'):''])
-    +gr('Persone',[t('persone','person','Chi è dentro',G?uno(n('persone'),'1 persona','persone'):''),c&&D.chat&&D.chat.pp?t('msg','msg','Messaggi','',ms||''):'',t('invita','inv','Invita'),t('inviti','clock','Inviti aperti',G?n('inviti')||'Nessuno':''),c&&D.v>=17?t('porte','chia','Come si entra',G?g.ap?'Basta il nome':'Decidi tu':''):''])
+    +gr('Persone',[t('persone','person','Chi è dentro',G?uno(n('persone'),'1 persona','persone'):''),c&&D.chat&&D.chat.pp?t('msg','msg','Messaggi','',ms||''):'',c&&D.v>=21?t('cons','star','Consiglia un libro'):'',t('invita','inv','Invita'),t('inviti','clock','Inviti aperti',G?n('inviti')||'Nessuno':''),c&&D.v>=17?t('porte','chia','Come si entra',G?g.ap?'Basta il nome':'Decidi tu':''):''])
     +gr('Impostazioni',[t('avvisi','avv','I miei avvisi'),c?t('nome','pen','Nome e descrizione'):'',t('dev','tele','Altro mio dispositivo'),t('agg','agg','Aggiorna ora')])
     +gr('Altre biblioteche',[t('libs','camb','Cambia biblioteca'),t('trova','cer','Cerca nell’elenco'),t('crea','piu','Creane una nuova'),t('cod','msg','Ho un invito'),t('esci','esci','Esci da questa')]);
 }
@@ -4098,6 +4262,7 @@ $('#huL').onclick=e=>{
   else if(h==='cop'){toast('Cerco le copertine…');coversRun(true);}
   else if(h==='stat') openStat();
   else if(h==='msg') openMsg();
+  else if(h==='cons') openPerChi();
   else if(h==='invita') invBib();
   else if(h==='libs') openLibs();
   else $({dev:'#lbDev',agg:'#lbSync',trova:'#lbFind',crea:'#lbNew',cod:'#lbCode',esci:'#lbOut'}[h]).click();
@@ -4260,13 +4425,16 @@ $('#doL').onclick=async e=>{
 };
 function renderAdm(){
   const g=G;
-  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per avvisare chi legge un libro che togli, per le biblioteche nuove, per gli inviti a più persone per scegliere dove ricevere gli avvisi e per far entrare tutti scrivendo solo il nome e per scrivere a ogni persona.','data-g'):''):'')+(g.capo&&D.v>=17?`<h3>Come si entra</h3><button class="lrow canr" data-g="porta" role="switch" aria-checked="${!!g.ap}"><span><b>Basta il nome</b><small>${g.ap?'Aperta: chiunque ha l’app scrive il nome ed entra, senza chiederti il permesso.':'Adesso decidi tu chi entra, oppure mandi un invito.'}</small></span><i class="sw" aria-checked="${!!g.ap}"></i></button>`:'')+(g.capo&&D.v>=18?`<button class="lrow canr" data-g="chat" role="switch" aria-checked="${!!g.ch}"><span><b>Chat di tutti</b><small>${g.ch?'Accesa: ci scrivono e la leggono tutti quelli che sono dentro. Tu puoi cancellare i messaggi.':'Spenta. I messaggi con ogni persona, da soli, funzionano lo stesso.'}</small></span><i class="sw" aria-checked="${!!g.ch}"></i></button>`:'')+'<h3>Chi vuole entrare'+(g.attese.length?' '+pall(g.attese.length):'')+'</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.ri?'<p class="warn">Chiede di <b>rientrare</b>: questo nome c’è già. Accetta solo se sai che è la stessa persona: ritrova le sue letture.</p>':r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
+  let h=(g.capo?(D.v>=9?'<div class="gbt"><button class="btn" data-g="cosa">Scegli cosa mostrare</button><button class="btn2" data-g="stat">Statistiche</button></div>':'')+(D.v<SCRIPT_V?scriptCard('Serve per consigliare i libri a chi legge e per far vedere un libro tuo solo ad alcune persone, più tutto quello che c’era già.','data-g'):''):'')+(g.capo&&D.v>=17?`<h3>Come si entra</h3><button class="lrow canr" data-g="porta" role="switch" aria-checked="${!!g.ap}"><span><b>Basta il nome</b><small>${g.ap?'Aperta: chiunque ha l’app scrive il nome ed entra, senza chiederti il permesso.':'Adesso decidi tu chi entra, oppure mandi un invito.'}</small></span><i class="sw" aria-checked="${!!g.ap}"></i></button>`:'')+(g.capo&&D.v>=18?`<button class="lrow canr" data-g="chat" role="switch" aria-checked="${!!g.ch}"><span><b>Chat di tutti</b><small>${g.ch?'Accesa: ci scrivono e la leggono tutti quelli che sono dentro. Tu puoi cancellare i messaggi.':'Spenta. I messaggi con ogni persona, da soli, funzionano lo stesso.'}</small></span><i class="sw" aria-checked="${!!g.ch}"></i></button>`:'')+'<h3>Chi vuole entrare'+(g.attese.length?' '+pall(g.attese.length):'')+'</h3>'+(g.attese.map((r,i)=>`<div class="gcard"><b>${esc(r.n)}</b>${r.msg?`<p>«${esc(r.msg)}»</p>`:''}${r.ri?'<p class="warn">Chiede di <b>rientrare</b>: questo nome c’è già. Accetta solo se sai che è la stessa persona: ritrova le sue letture.</p>':r.gia?'<p class="warn">Attenzione: con questo nome ci sono già letture salvate. Accettando, continua da quelle.</p>':''}<div class="gbt"><button class="btn" data-g="si" data-i="${i}">Accetta come lettore</button><button class="btn2" data-g="bib" data-i="${i}">Accetta come bibliotecario</button><button class="btn2" data-g="no" data-i="${i}">Rifiuta</button></div></div>`).join('')||'<p class="muted">Nessuna richiesta in attesa.</p>');
   if((g.chieste||[]).length) h+='<h3>Vogliono una biblioteca nuova '+pall(g.chieste.length)+'</h3>'+g.chieste.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> vuole creare «${esc(x.nome)}»${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.msg?`<p>Ti scrive: «${esc(x.msg)}»</p>`:''}<p class="muted">Se accetti nasce una cartella sul tuo Drive e ${esc(x.n)} ne diventa bibliotecario. Vede solo quella.</p><div class="gbt"><button class="btn" data-g="nsi" data-i="${i}">Accetta</button><button class="btn2" data-g="nno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   if((g.tenere||[]).length) h+='<h3>Vogliono tenere un libro che hai tolto '+pall(g.tenere.length)+'</h3>'+g.tenere.map((x,i)=>`<div class="gcard"><b>${esc(x.n)}</b> stava leggendo «${esc(remT({name:x.f,size:x.z}))}»<div class="gbt"><button class="btn" data-g="tsi" data-i="${i}">Lascialo solo a ${esc(x.n)}</button><button class="btn2" data-g="tno" data-i="${i}">No</button></div></div>`).join('');
+  {const c=(g.consigli||[]).map((x,i)=>[x,i]),a=c.filter(x=>!x[0].i),b=c.filter(x=>x[0].i);
+  if(a.length) h+='<h3>Chiedono un consiglio '+pall(a.length)+'</h3>'+a.map(([x,i])=>`<div class="gcard"><b>${esc(x.n)}</b> non sa cosa leggere${x.m?`<p>«${esc(x.m)}»</p>`:''}<div class="gbt"><button class="btn" data-g="cper" data-i="${i}">Scegli un libro per ${esc(x.n)}</button><button class="btn2" data-g="cvia" data-i="${i}">Togli</button></div></div>`).join('');
+  if(b.length) h+='<h3>Consigliano un libro '+pall(b.length)+'</h3>'+b.map(([x,i])=>`<div class="gcard"><b>${esc(x.n)}</b> consiglia «${esc(x.t)}»${x.m?`<p>«${esc(x.m)}»</p>`:''}<div class="gbt"><button class="btn" data-g="cgen" data-i="${i}">Consiglialo agli altri</button><button class="btn2" data-g="cvia" data-i="${i}">Ho visto</button></div></div>`).join('');}
   if((g.desideri||[]).length) h+='<h3>Libri richiesti '+pall(g.desideri.length)+'</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
   if(g.nuove.length) h+='<h3>Biblioteche nuove da mettere nell’elenco '+pall(g.nuove.length)+'</h3>'+g.nuove.map((r,i)=>`<div class="gcard"><b>${esc(r.nome)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}<div class="gbt"><button class="btn" data-g="bsi" data-i="${i}">Approva</button><button class="btn2" data-g="bno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   const quando=t=>t?new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'}):'';
-  h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.map((r,i)=>`<details class="gcard pers" data-pk="${esc(r.k)}"${apertiP.has(r.k)?' open':''}><summary>${esc(r.n)}</summary><div>${premiH(r.pr)}<p class="muted">${[r.r+(r.io?' (sei tu)':''),r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${r.io?'':`<div class="gbt">${g.capo&&r.u?`<button class="btn" data-g="msg" data-i="${i}">Scrivi</button>`:''}${g.capo&&D.v>=10?`<button class="btn2" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div></details>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
+  h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.length>1?'<div class="stper">'+[['nome','Per nome'],['ingr','Per ingresso']].map(([k,t])=>`<button class="btn2${(S.ordP==='ingr')===(k==='ingr')?' on':''}" data-g="ord" data-x="${k}" aria-pressed="${(S.ordP==='ingr')===(k==='ingr')}">${t}</button>`).join('')+'</div>':'')+(ordP(g.persone).map(r=>[r,g.persone.indexOf(r)]).map(([r,i])=>`<details class="gcard pers" data-pk="${esc(r.k)}"${apertiP.has(r.k)?' open':''}><summary>${esc(r.n)}</summary><div>${premiH(r.pr)}<p class="muted">${[r.r+(r.io?' (sei tu)':''),r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${r.io?'':`<div class="gbt">${g.capo&&r.u?`<button class="btn" data-g="msg" data-i="${i}">Scrivi</button>`:''}${g.capo&&r.u&&D.v>=21?`<button class="btn2" data-g="cons" data-i="${i}">Consiglia un libro</button>`:''}${g.capo&&D.v>=10?`<button class="btn2" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div></details>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
   if((g.inviti||[]).length) h+='<h3>Inviti aperti</h3>'+g.inviti.map((x,i)=>`<div class="gcard row"><span>${x.b?'«'+esc(remT({name:x.b,size:0}))+'»':'Invito alla biblioteca'}<small class="muted" style="display:block">${x.m===undefined||x.m===1?'Per una persona':x.m===0?'Per tutti · '+(x.u===1?'entrata 1 persona':'entrate '+x.u+' persone'):'Entrate '+x.u+' persone su '+x.m} · scade ${scadeT(x.f)}</small></span>${g.capo?`<button class="btn2" data-g="vinv" data-i="${i}">Annulla</button>`:''}</div>`).join('');
   const can=g.can;
   if(can){
@@ -4294,6 +4462,10 @@ $('#gBody').onclick=async e=>{
     return;
   }
   if(a==='msg'){const q=G.persone[i];openChat(q.u,q.n);return;}
+  if(a==='ord'){S.ordP=b.dataset.x;saveS();renderAdm();return;}
+  if(a==='cons'){const q=G.persone[i];openPer(q.u,q.n);return;}
+  if(a==='cper'){const q=G.consigli[i];openPer(q.u,q.n,q.k,q.m);return;}
+  if(a==='cgen'){const q=G.consigli[i],f=D.list.find(x=>x.id===q.i);if(!f){toast('Questo libro non è più nella biblioteca');return;}openGente({m:'cons',f,k:q.k,da:q.n,no:q.u,tutti:!f.p});return;}
   if(a==='copia'){copiaScript();return;}
   if(a==='can'&&b.dataset.x==='mail'&&!G.capo&&!G.can.mail){$('#canEm').classList.remove('hidden');$('#gMail').focus();return;}
   b.disabled=true;
@@ -4307,6 +4479,7 @@ $('#gBody').onclick=async e=>{
       if(!G.ap&&!confirm('Aprire '+G.nome+'?\n\nChiunque trova Biblessia scrive un nome, entra e può scaricare tutti i libri «Per tutti», anche chi non conosci. I libri «Solo miei» restano nascosti.\n\nPuoi richiuderla quando vuoi.')){b.disabled=false;return;}
       const j=await dPost({a:'porta',si:!G.ap});toast(j.ap?'Aperta: basta il nome'+(j.dentro.length?'. Entrati adesso: '+j.dentro.join(', '):''):'Chiusa: decidi tu chi entra');
     }
+    else if(a==='cvia') await dPost({a:'viaconsiglio',k:G.consigli[i].k});
     else if(a==='dsi'||a==='dno') await dPost({a:'desfatto',k:G.desideri[i].k,si:a==='dsi'});
     else if(a==='tsi'||a==='tno'){const x=G.tenere[i];await dPost({a:'tieni',k:x.k,id:x.id,si:a==='tsi'});toast('Risposta mandata a '+x.n);}
     else if(a==='trip'){const q=G.persone[i],x=q.sl[+b.dataset.x];if(!confirm('Non lasciare più questo libro a '+q.n+'?')){b.disabled=false;return;}await dPost({a:'tieni',k:q.k,id:x.i,si:false});}
@@ -4552,18 +4725,169 @@ $('#dsSi').onclick=async()=>{
   catch(e){toast('Non riuscito: '+e.message);}
   $('#dsSi').disabled=false;
 };
+/* ---------- consigli: Biblessia guarda cosa una persona ha letto e cerca libri simili nella biblioteca ---------- */
+const consNuovi=()=>dConfigured()?consMiei().filter(x=>x.ts>(D.consL||0)):[];
+const consMiei=()=>(D.cons||[]).map(x=>Object.assign({f:D.list.find(f=>f.id===x.i)},x)).filter(x=>x.f);
+/* p = segni di lettura come su Drive; tit = titolo e autore dei libri che sono qui */
+function gusti(p,uid,tit){
+  argPrepara();const L={},g={arg:{},aut:{},via:new Set(),n:0,tot:0},vicino={};
+  D.list.forEach(f=>{vicino[dKey(f)]=vicino[nomeK(f.name)]=f;});
+  const di=c=>L[c]||(L[c]={});
+  for(const k in p){const v=p[k];if(!v) continue;if(k.startsWith(uid+'||')) di(k.slice(uid.length+2)).p=v;else if(k.startsWith('f@@'+uid+'@@')) di(k.slice(uid.length+5)).f=v;}
+  for(const c in L){
+    const x=L[c].p||{},s=L[c].f||{},nome=c.slice(0,c.lastIndexOf('|')),pct=x.pct||0,done=s.done===1||s.done===true||(!(s.done===0||s.done===false)&&pct>=.97),leg=s.leggo===1||s.leggo===true||pct>0;
+    if(!done&&!leg&&!s.fav&&!s.toread) continue;
+    const f=vicino[c]||vicino[nomeK(nome)]||{name:nome,size:+c.slice(c.lastIndexOf('|')+1)||0};if(catOfName(f.name||'x.txt')!=='book') continue;
+    g.via.add(dKey(f)).add(nomeK(nome));
+    const t=tit&&tit[c]||{t:remT(f),a:remA(f)},w=(done?3:pct>.3?2:1)+(s.fav?3:0);
+    if(done||leg||s.fav) g.n++;g.tot+=w;
+    argDi(tit&&tit[c]&&tit[c].b||null,f).forEach(a=>{g.arg[a]=(g.arg[a]||0)+w;});
+    const ak=junkA(t.a)?'':autK(t.a);if(ak){const a=g.aut[ak]=g.aut[ak]||{n:t.a,w:0,t:t.t};a.w+=w;}
+  }
+  return g;
+}
+function quantiLetto(p){const r={};for(const k in p){const i=k.indexOf('||');if(i<=0||k.includes('@@')||!(p[k].pct>0)) continue;const n=nomeK(k.slice(i+2,k.lastIndexOf('|')));r[n]=(r[n]||0)+1;}return r;}
+function consTrova(g,uid,pop,tu){
+  const m=Object.entries(g.arg).sort((a,b)=>b[1]-a[1]),per={},visti=new Set();
+  return D.list.filter(f=>catOfName(f.name)==='book'&&!g.via.has(dKey(f))&&!g.via.has(nomeK(f.name))&&(!f.p||(f.q||[]).some(x=>x.u===uid))).map(f=>{
+    const a=g.aut[junkA(remA(f))?'':autK(remA(f))],ar=argDi(null,f).filter(k=>g.arg[k]).sort((x,y)=>g.arg[y]-g.arg[x])[0],q=(pop||{})[nomeK(f.name)]||0;
+    return {f,v:(a?3+Math.min(a.w,6)/2:0)+(ar?g.arg[ar]/g.tot*4:0)+Math.min(q,6)*.3,
+      p:a?(tu?'Hai':'Ha')+' letto «'+a.t+'» dello stesso autore':ar?(tu?'Leggi':'Legge')+' libri come questo: '+argNome(ar).toLowerCase():q?(q===1?'Lo sta leggendo un’altra persona':'Lo leggono in '+q):''};
+  }).filter(x=>x.v>0&&x.p).sort((x,y)=>y.v-x.v||remT(x.f).localeCompare(remT(y.f),'it')).filter(x=>{
+    const a=autK(remA(x.f))||x.f.id,t=argNorma(remT(x.f));if(visti.has(t)) return false;visti.add(t);per[a]=(per[a]||0)+1;return per[a]<3;
+  }).slice(0,8);
+}
+const consRiga=(f,sotto,bt)=>`<div class="cnr" data-cf="${esc(f.id)}"><img alt="" loading="lazy" src="${remCover(dTitle(f.name),remT(f),remA(f))}"><div><b>${esc(remT(f))}</b>${remA(f)?`<small>${esc(remA(f))}</small>`:''}${sotto}<div class="gbt">${bt}</div></div></div>`;
+/* i segni di chi sta usando il telefono: quelli di Drive più quelli dei libri che sono qui */
+function mieiSegni(){
+  prCarica();const p=Object.assign({},PR),tit={},u=U&&U.id;
+  for(const b of books){if(catOf(b)!=='book') continue;const k=b.key;tit[k]={t:b.title,a:b.author||'',b};const x=P(b);if(x.pct>0) p[u+'||'+k]=x;const s=b.flags&&b.flags[u];if(s) p['f@@'+u+'@@'+k]=s;}
+  return [p,tit];
+}
+function openCons(){
+  const nu=new Set(consNuovi().map(x=>x.k)),ri=dConfigured()?consMiei():[],[p,tit]=mieiSegni(),g=gusti(p,U&&U.id,tit),l=dConfigured()?consTrova(g,U&&U.id,null,true):[];
+  const fin=f=>{const b=books.find(x=>dFileOf(x)===f);return b?isDone(b):RS(f).done;},da=f=>{const b=books.find(x=>dFileOf(x)===f);return b?F(b,'toread'):RS(f).toread;};
+  const bt=f=>`<button class="btn" data-cs="apri">Leggilo</button>${da(f)?'':'<button class="btn2" data-cs="dopo">Da leggere</button>'}`,rr=ri.filter(x=>nu.has(x.k)||!fin(x.f));
+  $('#csB').innerHTML=(rr.length?'<h3>Scelti per te dal bibliotecario</h3>'+rr.map(x=>consRiga(x.f,(nu.has(x.k)?' '+pall('nuovo'):'')+(x.m?`<p>«${esc(x.m)}»</p>`:'')+(x.da?`<small>L’idea è di ${esc(x.da)}</small>`:''),bt(x.f))).join(''):'')
+    +(l.length?'<h3>Forse ti piacciono</h3>'+l.map(x=>consRiga(x.f,`<small>${esc(x.p)}</small>`,bt(x.f))).join(''):`<h3>Forse ti piacciono</h3><p class="muted">${!dConfigured()?'I consigli nascono dai libri di una biblioteca: entra in una biblioteca e torna qui.':g.n?'Per ora non trovo altri libri simili a quelli che leggi.':'Comincia a leggere un libro: da quello capisco cosa ti piace.'}</p>`)
+    +(dConfigured()&&!D.capo&&D.v>=21?'<h3>Chiedi al bibliotecario</h3><input id="csM" type="text" maxlength="300" placeholder="Per esempio: qualcosa di breve sui santi" aria-label="Cosa ti piacerebbe leggere"><div class="gbt"><button class="btn2" data-cs="chiedi">Chiedi un consiglio</button></div>':'');
+  if(ri.length){D.consL=Math.max(D.consL||0,...ri.map(x=>x.ts));saveD();}
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetCons');$('#sheetCons').scrollTop=0;
+}
+$('#csB').onclick=async e=>{
+  const b=e.target.closest('[data-cs]');if(!b) return;const a=b.dataset.cs;
+  if(a==='chiedi'){b.disabled=true;try{await dPost({a:'consigliami',m:$('#csM').value.trim()});closeSheets();toast('Richiesta mandata: la risposta la trovi qui');}catch(x){b.disabled=false;toast('Non riuscito: '+x.message);}return;}
+  const f=D.list.find(x=>x.id===b.closest('[data-cf]').dataset.cf);if(!f) return;const q=books.find(x=>dFileOf(x)===f);
+  if(a==='apri'){closeSheets();if(q) openBook(q.id);else dDownload(f);return;}
+  if(q) await setF(q,'toread',true);else remSegna(f,{toread:true});b.remove();renderLib();toast('Messo in Da leggere');
+};
+/* il creatore: a chi consigliare */
+let perT=null;
+async function openPerChi(){
+  const d=D,dis=()=>{$('#cpB').innerHTML='<p class="muted">Scegli una persona: guardo cosa legge e ti propongo i libri adatti.</p>'+(ordP(G.persone.filter(x=>x.u)).map(x=>`<button class="lrow" data-cp="${esc(x.u)}" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><small>${x.st&&(x.st.f||x.st.l)?x.st.f+(x.st.f===1?' finito, ':' finiti, ')+x.st.l+' in lettura':'Non ha ancora letto'}</small></button>`).join('')||'<p class="muted">Non c’è ancora nessuno nella biblioteca.</p>');};
+  perT=null;$('#cpT').textContent='Consiglia un libro';if(gMem()) dis();else $('#cpB').innerHTML=barra('Leggo le persone…');
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetPer');
+  try{await gLeggi();if(D===d&&!perT&&aperto('#sheetPer')) dis();}catch(e){if(!G) $('#cpB').textContent='Non riuscito: '+e.message;}
+}
+async function openPer(u,n,k,m){
+  const t=perT={u,n,k:k||'',m:m||'',d:D};$('#cpT').textContent='Consigli per '+n;$('#cpB').innerHTML=barra('Guardo cosa legge…');
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetPer');$('#sheetPer').scrollTop=0;
+  try{const p=(await dCall({a:'progress'})).progress||{};if(perT!==t||D!==t.d) return;t.g=gusti(p,u);t.l=consTrova(t.g,u,quantiLetto(p));perDis();}
+  catch(e){if(perT===t) $('#cpB').textContent='Non riuscito: '+e.message;}
+}
+function perDis(){
+  const t=perT,g=t.g,ar=Object.entries(g.arg).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>argNome(x[0]).toLowerCase()),au=Object.values(g.aut).sort((a,b)=>b.w-a.w).slice(0,3).map(x=>x.n);
+  $('#cpB').innerHTML=(t.m?`<p>Ti chiede: «${esc(t.m)}»</p>`:'')
+    +`<p class="muted">${g.n?(g.n===1?'Ha aperto 1 libro.':'Ha aperto '+g.n+' libri.')+(ar.length?' Legge soprattutto: '+esc(ar.join(', '))+'.':'')+(au.length?' Autori: '+esc(au.join(', '))+'.':''):'Non ha ancora letto niente: qui sotto trovi i libri più letti dagli altri.'}</p>`
+    +'<h3>Nella biblioteca</h3>'+(t.l.map(x=>consRiga(x.f,`<small>${esc(x.p)}</small>`,'<button class="btn" data-cp1="manda">Consiglia</button>')).join('')||'<p class="muted">Non trovo libri adatti: sceglilo tu qui sotto.</p>')
+    +'<h3>Scegline un altro</h3><input id="cpQ" type="text" placeholder="Titolo o autore" aria-label="Cerca un libro della biblioteca"><div id="cpR"></div>'
+    +`<h3>Da comprare</h3><p class="muted">Cerco nel negozio di Apple Libri altri titoli ${au.length?'dei suoi autori':'sui suoi argomenti'} che qui non ci sono. Comprare un ebook non dà il permesso di condividerlo: quello lo dà l’editore.</p><div id="cpC"><div class="gbt"><button class="btn2" data-cp1="cerca">Cerca libri da comprare</button></div></div>`;
+}
+$('#cpB').addEventListener('input',e=>{
+  if(e.target.id!=='cpQ') return;const q=argNorma(e.target.value);
+  $('#cpR').innerHTML=q.length<2?'':D.list.filter(f=>catOfName(f.name)==='book'&&q.split(' ').every(w=>argNorma(remT(f)+' '+remA(f)).includes(w))).slice(0,12).map(f=>consRiga(f,perT.g.via.has(dKey(f))?'<small>L’ha già aperto o messo da parte</small>':f.p?'<small>È solo tuo: se lo consigli, lo vedrà anche '+esc(perT.n)+'</small>':'','<button class="btn" data-cp1="manda">Consiglia</button>')).join('')||'<p class="muted">Nessun libro con queste parole.</p>';
+});
+const CERCA_ARG={p:'preghiera cristiana',s:'vite dei santi',r:'romanzi classici',i:'filosofia cristiana',c:'educazione adolescenti'};
+async function consCompra(t){
+  const au=Object.values(t.g.aut).sort((a,b)=>b.w-a.w).slice(0,3).map(x=>x.n),ar=Object.entries(t.g.arg).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>CERCA_ARG[x[0]]).filter(Boolean);
+  const ho=new Set(D.list.map(f=>argNorma(senzaS(remT(f))))),out=[];let ok=0;
+  for(const q of au.length?au:ar.length?ar:['vite dei santi']){
+    try{
+      const j=await (await attendi(fetch('https://itunes.apple.com/search?media=ebook&country=it&limit=25&term='+encodeURIComponent(au.length?autTit(q):q)),10000)).json();ok++;let n=0;
+      for(const x of j.results||[]){
+        const k=argNorma(senzaS(x.trackName));if(!k||n>=4||ho.has(k)||(au.length&&!autStesso(autP(x.artistName),autP(q)))||!/^https:/.test(x.trackViewUrl||'')) continue;
+        ho.add(k);n++;out.push({t:x.trackName,a:x.artistName,p:x.formattedPrice||'',u:x.trackViewUrl,i:/^https:/.test(x.artworkUrl100||'')?x.artworkUrl100:''});
+      }
+    }catch(e){}
+  }
+  if(!ok) throw new Error('il negozio non risponde');return out;
+}
+const senzaS=t=>String(t||'').split(/[:(\[]| - /)[0];
+$('#cpB').onclick=async e=>{
+  const c=e.target.closest('[data-cp]');if(c){openPer(c.dataset.cp,c.dataset.n);return;}
+  const b=e.target.closest('[data-cp1]'),t=perT;if(!b||!t) return;const a=b.dataset.cp1;
+  if(a==='manda'){const f=D.list.find(x=>x.id===b.closest('[data-cf]').dataset.cf);if(f) openGente({m:'cons',f,k:t.k,pre:[t.u]});return;}
+  if(a==='perm'){const x=t.c[+b.dataset.i],n=((G&&G.persone)||[]).length;document.querySelectorAll('.sheet').forEach(y=>y.classList.add('hidden'));manda('Buongiorno,\nmi chiamo '+((U&&U.name)||'')+' e gestisco «'+D.nome+'», una piccola biblioteca digitale gratuita'+(n>1?' con '+n+' lettori':'')+'.\n\nVorrei acquistare l’ebook «'+x.t+'» di '+x.a+' e metterlo a disposizione dei nostri lettori. Potete darmi il permesso di farlo, e a quali condizioni?\n\nGrazie per l’attenzione.');return;}
+  if(a==='cerca'){
+    $('#cpC').innerHTML=barra('Cerco…');
+    try{t.c=await consCompra(t);if(perT!==t) return;$('#cpC').innerHTML=t.c.map((x,i)=>`<div class="cnr">${x.i?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(x.i)}">`:''}<div><b>${esc(x.t)}</b><small>${esc(x.a)}${x.p?' · '+esc(x.p):''}</small><div class="gbt"><a class="btn2" style="text-decoration:none" href="${esc(x.u)}" target="_blank" rel="noopener">Vedi</a><button class="btn2" data-cp1="perm" data-i="${i}">Chiedi il permesso all’editore</button></div></div></div>`).join('')||'<p class="muted">Non ho trovato altri titoli.</p>';}
+    catch(x){if(perT===t) $('#cpC').innerHTML='<p class="muted">Non riuscito: '+esc(x.message)+'</p><div class="gbt"><button class="btn2" data-cp1="cerca">Riprova</button></div>';}
+  }
+};
+/* scegliere le persone: per far vedere un libro mio (vede), per consigliarlo (cons); chi legge scrive solo il messaggio (segn) */
+let geT=null;
+async function openGente(t){
+  geT=t;const f=t.f,n=f?'«'+remT(f)+'»':'';t.su=new Set(t.m==='vede'?(f.q||[]).map(x=>x.u):t.tutti?['tutti']:t.pre||[]);
+  $('#geT').textContent=t.m==='msg'?'Scrivi a più persone':t.m==='vede'?'A chi lo fai vedere?':'Consiglia '+n;
+  $('#geS').textContent=t.m==='msg'?'Ognuno lo trova nella sua conversazione con te. Le risposte le leggi solo tu.':t.m==='vede'?n+' resta nascosto a tutti gli altri.':t.m==='segn'?'Arriva al bibliotecario di '+D.nome+': se vuole, lo consiglia anche agli altri.':(t.da?'L’idea è di '+t.da+'. ':'')+(f.p?'È solo tuo: lo vedrà anche chi scegli.':'Lo trova quando apre Biblessia.');
+  $('#geM').value='';$('#geM').maxLength=t.m==='msg'?1000:300;$('#geM').placeholder=t.m==='msg'?'Scrivi il messaggio':'Un messaggio (facoltativo)';$('#geM').classList.toggle('hidden',t.m==='vede');$('#geSi').textContent=t.m==='vede'?'Salva':'Manda';$('#geSi').disabled=false;
+  $('#geL').innerHTML=t.m==='segn'?'':G&&gMem()?'':barra('Leggo le persone…');if(t.m!=='segn'&&gMem()) geDis();
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetGente');
+  if(t.m!=='segn') try{await gLeggi();if(geT===t&&aperto('#sheetGente')) geDis();}catch(e){if(geT===t&&!G) $('#geL').textContent='Non riuscito: '+e.message;}
+}
+function geDis(){
+  const t=geT,y=$('#geL').scrollTop,r=(u,n,s)=>`<button class="lrow canr" data-ge="${esc(u)}" role="checkbox" aria-checked="${t.su.has(u)}"><span><b>${esc(n)}</b>${s?`<small>${s}</small>`:''}</span><i class="sw" aria-checked="${t.su.has(u)}"></i></button>`;
+  const l=ordP(G.persone.filter(x=>x.u&&x.u!==t.no)).sort((a,b)=>(t.pre||[]).includes(b.u)-(t.pre||[]).includes(a.u));
+  $('#geL').innerHTML=(t.m==='msg'?r('tutti','Tutti','Tutti quelli che ci sono adesso'):t.m==='cons'&&!t.f.p?r('tutti','Tutti','Anche chi entra dopo'):'')+(l.map(x=>r(x.u,x.n)).join('')||'<p class="muted">Non c’è ancora nessuno nella biblioteca.</p>');$('#geL').scrollTop=y;
+}
+$('#geL').onclick=e=>{const b=e.target.closest('[data-ge]');if(!b||!geT) return;const u=b.dataset.ge,s=geT.su;if(s.has(u)) s.delete(u);else if(u==='tutti'){s.clear();s.add(u);}else{s.delete('tutti');s.add(u);}geDis();const n=document.querySelector('[data-ge="'+CSS.escape(u)+'"]');if(n) n.focus({preventScroll:true});};
+$('#geNo').onclick=()=>closeSheets();
+$('#geSi').onclick=async()=>{
+  const t=geT,b=$('#geSi'),f=t&&t.f;if(!t) return;if(t.m!=='vede'&&t.m!=='segn'&&!t.su.size){toast('Scegli almeno una persona');return;}
+  b.disabled=true;
+  try{
+    if(t.m==='segn'){await dPost({a:'segnala',id:f.id,titolo:remT(f),m:$('#geM').value.trim()});closeSheets();toast('Mandato al bibliotecario. Grazie!');return;}
+    const per=[...t.su],nomi=per.map(u=>(G.persone.find(x=>x.u===u)||{n:''}).n).filter(Boolean),chi=nomi.length>3?nomi.length+' persone':nomi.join(', ');
+    if(t.m==='msg'){const x=$('#geM').value.trim();if(!x) throw new Error('scrivi il messaggio');const j=await dPost({a:'scrivi',per:t.su.has('tutti')?'tutti':per,testo:x,n:(U&&U.name)||''});closeSheets();toast('Mandato a '+(j.n===1?'una persona':j.n+' persone'));dSync(true);return;}
+    if(t.m==='vede'){
+      const tolti=(f.q||[]).filter(x=>!t.su.has(x.u)).length;
+      if(!f.p){if(!confirm('Adesso «'+remT(f)+'» lo vedono tutti. Lo faccio vedere solo a chi hai scelto?')){b.disabled=false;return;}await dPost({a:'privato',id:f.id,si:true});f.p=1;}
+      f.q=(await dPost({a:'fallovedere',id:f.id,per})).q;saveD();closeSheets();renderLib();toast(per.length?'Lo vedi tu e '+chi:'Lo vedi solo tu'+(tolti?'. Chi l’aveva già scaricato tiene la sua copia':''));
+    }else{
+      const j=await dPost({a:'consiglia',id:f.id,per:t.su.has('tutti')?'tutti':per,m:$('#geM').value.trim(),k:t.k||'',da:t.da||''});if(f.p) f.q=j.q;saveD();closeSheets();renderLib();toast('Consigliato a '+(t.su.has('tutti')?'tutti':chi));gLeggi().catch(()=>{});
+    }
+  }catch(e){toast('Non riuscito: '+e.message);b.disabled=false;}
+};
 /* toccando l'etichetta sul libro si cambia chi lo vede */
 let chiT=null;
+const chiOra=t=>!t.f?'tel':!t.f.p?'tutti':(t.f.q||[]).length?'alc':'mio';
+/* le cose nuove dello script 21 */
+const ci21=()=>{if(D.v>=21) return true;toast(D.capo?'Serve lo script nuovo: lo trovi in Gestisci':'In questa biblioteca non si può ancora: il bibliotecario deve aggiornare lo script');return false;};
 function openChi(t){
-  if(!t.b&&!t.f) return;chiT=t;const ora=!t.f?'tel':t.f.p?'mio':'tutti';
+  if(!t.b&&!t.f) return;chiT=t;const ora=chiOra(t);$('#chiAlc').textContent=ora==='alc'?'Adesso: '+t.f.q.map(x=>x.n).join(', ')+'. Tocca per cambiare.':'Lo vedi tu e le persone che scegli.';
   $('#chiTit').textContent=t.b?t.b.title:remT(t.f);
   $('#chiPer').textContent=t.f?'':t.b.corr?'È la copia corretta che stai provando: per questo sta solo su questo telefono. Se va bene, scegli chi la può vedere.':t.b.kind==='text'?'È un testo incollato: resta solo qui.':'Nella biblioteca adesso non c’è: è stato tolto, oppure il salvataggio su Drive non è riuscito.';
-  document.querySelectorAll('#sheetChi [data-chv]').forEach(b=>{const v=b.dataset.chv;b.classList.toggle('on',v===ora);b.setAttribute('aria-pressed',v===ora);b.disabled=false;b.classList.toggle('hidden',v==='tel'?!!t.f:!!(t.b&&t.b.kind==='text'&&!t.f)||(v==='mio'&&D.v<9));});
+  document.querySelectorAll('#sheetChi [data-chv]').forEach(b=>{const v=b.dataset.chv;b.classList.toggle('on',v===ora);b.setAttribute('aria-pressed',v===ora);b.disabled=false;b.classList.toggle('hidden',v==='tel'?!!t.f:!!(t.b&&t.b.kind==='text'&&!t.f)||((v==='mio'||v==='alc')&&D.v<9));});
   openSheet('#sheetChi');
 }
 $('#sheetChi').addEventListener('click',async e=>{
   const b=e.target.closest('[data-chv]'),t=chiT;if(!b||!t) return;
-  const v=b.dataset.chv,ora=!t.f?'tel':t.f.p?'mio':'tutti';
+  const v=b.dataset.chv,ora=chiOra(t);
+  if(v==='alc'){
+    if(!ci21()) return;
+    if(!t.f){document.querySelectorAll('#sheetChi [data-chv]').forEach(x=>{x.disabled=true;});if(!await inBiblioteca(t.b,true)||!(t.f=dFileOf(t.b))){document.querySelectorAll('#sheetChi [data-chv]').forEach(x=>{x.disabled=false;});return;}}
+    openGente({m:'vede',f:t.f});return;
+  }
   if(v===ora||v==='tel'){closeSheets();return;}
   if(t.f){closeSheets();mettiPriv(t,v==='mio');return;}
   document.querySelectorAll('#sheetChi [data-chv]').forEach(x=>{x.disabled=true;});
@@ -4584,6 +4908,7 @@ async function inBiblioteca(m,mio){
     nuoSegna(m.key,1);if(da) nuoSegna(da,1);
     const f=da&&D.list.find(x=>dKey(x)===da);
     if(f&&f.arg&&(D.v||0)>=20){const n=D.list.find(x=>dKey(x)===m.key);if(n) try{await dPost({a:'argomento',id:n.id,arg:f.arg});n.arg=f.arg;}catch(e){}}
+    if(f&&f.p&&(f.q||[]).length&&D.v>=21){const n=D.list.find(x=>dKey(x)===m.key);if(n&&n.p) try{n.q=(await dPost({a:'fallovedere',id:n.id,per:f.q.map(x=>x.u)})).q;}catch(e){}}   // chi vedeva il vecchio vede il nuovo
     if(f&&confirm('Butto il vecchio «'+remT(f)+'»?\n\nVa nel cestino del tuo Google Drive, per 30 giorni lo puoi recuperare. Chi lo sta leggendo lo tiene e può finirlo.')) try{
       await dPost({a:'trash',id:f.id});D.list=D.list.filter(x=>x!==f);if(BB.k===D.k&&BB.files) BB.files=BB.files.filter(x=>x.id!==f.id);saveD();
       const v=books.find(x=>x.key===da);if(v){   // segni e sottolineature del vecchio passano al nuovo
@@ -4595,7 +4920,7 @@ async function inBiblioteca(m,mio){
   return true;
 }
 async function mettiPriv(t,si){
-  try{await dPost({a:'privato',id:t.f.id,si});t.f.p=si?1:0;saveD();renderLib();toast(si?'Ora lo vedi solo tu':'Ora è nella biblioteca, lo vedono tutti');}
+  try{if((t.f.q||[]).length&&D.v>=21){await dPost({a:'fallovedere',id:t.f.id,per:[]});delete t.f.q;}await dPost({a:'privato',id:t.f.id,si});t.f.p=si?1:0;saveD();renderLib();toast(si?'Ora lo vedi solo tu':'Ora è nella biblioteca, lo vedono tutti');}
   catch(e){toast('Non riuscito: '+e.message);}
 }
 $('#cmPriv').onclick=()=>{const t=tgt;if(!t||!t.f) return;closeSheets();mettiPriv(t,!t.f.p);};
@@ -4843,7 +5168,7 @@ function renderBib(){
 /* il creatore vede subito, su ogni libro, chi lo può leggere */
 function chiVede(f){
   if(!D.capo||!dConfigured()) return '';
-  const [k,ic,t]=!f?['tel','M17 1H7a2 2 0 0 0-2 2v18c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14z','Solo su questo telefono']:f.p?['mio',IC.lock,'Solo mio']:['tutti','M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05A4.2 4.2 0 0 1 17 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z','Per tutti'];
+  const [k,ic,t]=!f?['tel','M17 1H7a2 2 0 0 0-2 2v18c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14z','Solo su questo telefono']:f.p?(f.q||[]).length?['alc',IC.lock,f.q.length===1?'Tu e '+esc(f.q[0].n):'Tu e altri '+f.q.length]:['mio',IC.lock,'Solo mio']:['tutti','M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5C15 14.17 10.33 13 8 13zm8 0c-.29 0-.62.02-.97.05A4.2 4.2 0 0 1 17 16.5V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z','Per tutti'];
   return `<button class="chiv ${k}" data-chi aria-label="${t}: cambia chi lo vede"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ic}"/></svg>${t} ▾</button>`;
 }
 const pesoF=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round((n||0)/1e3))+' kB';

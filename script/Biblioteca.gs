@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 20;
+const VERSIONE = 21;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
@@ -129,11 +129,11 @@ function gestisci(p) {
   if (a === '') {
     const files = [];
     const sc = scelte(bib);
-    const presi = {}, arg = conPrefisso('a:' + bib.id + ':');
+    const presi = {}, arg = conPrefisso('a:' + bib.id + ':'), amici = io.capo ? lasciatiA(bib) : {};
     tuttiFile(bib, sc).forEach(function (f) {
       if (!visibile(f, sc, io)) return;
       const x = { id: f.id, name: f.name, size: f.size };
-      if (io.capo && sc.priv.indexOf(f.id) >= 0) x.p = 1;
+      if (io.capo && sc.priv.indexOf(f.id) >= 0) { x.p = 1; if (amici[f.id]) x.q = amici[f.id]; }   // q: le persone che lo vedono lo stesso
       if (!io.capo && !visibile(f, sc, NESSUNO)) x.s = 1;      // tolto agli altri, lasciato a questa persona
       if (arg[f.id]) x.arg = arg[f.id];                          // argomento scelto a mano; gli altri li divide l'app
       presi[f.id] = 1; files.push(x);
@@ -143,8 +143,8 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     if (io.capo && p.me) segnaCapo(bib, p.me);
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io) };
-    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length : 0);
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid) };
+    if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length + richiesteConsigli(bib).length : 0);
     return r;
   }
   if (a === 'progress' && !p.items) return { progress: visibili(leggiProgresso(bib), io, p.me) };
@@ -155,11 +155,13 @@ function gestisci(p) {
     return { name: f.getName(), size: bytes.length, data: Utilities.base64Encode(bytes) };
   }
   if (a === 'chat') return chat(p, bib, io);
-  if (a === 'scrivi') return scriviChat(p, bib, io);
+  if (a === 'scrivi') return p.per && io.capo ? scriviAPiu(p, bib) : scriviChat(p, bib, io);
   if (a === 'cancella') return cancellaChat(p, bib, io);
   if (a === 'tempo') return contaTempo(p, bib);
   if (a === 'desidera') return desidera(p, bib, io);
   if (a === 'desideri') return { lista: desideri(bib, io) };
+  if (a === 'consigliami') return consigliami(p, bib, io);
+  if (a === 'segnala') return segnala(p, bib, io);
   if (a === 'esci') return conBlocco(function () {
     if (io.k) {
       const u = leggi('u:' + bib.id + ':' + io.k);
@@ -209,6 +211,7 @@ function gestisci(p) {
       inviti: inviti(bib),
       tempo: io.capo ? leggi('t:' + bib.id) || { tot: 0, g: {} } : null,
       tenere: io.capo ? chiedonoDiTenere(bib) : [],
+      consigli: io.capo ? richiesteConsigli(bib) : [],
       nuove: io.capo && CENTRALE ? daApprovare() : [],
       chieste: io.capo && CENTRALE ? bibChieste() : [],
       bib: io.capo ? biblioteche().map(function (b) { return { id: b.id, nome: b.nome, desc: b.desc }; }) : [],
@@ -266,6 +269,9 @@ function gestisci(p) {
   if (a === 'scegli') return conBlocco(function () { return conAvvisi(bib, true, function () { return scegli(p, bib); }); });
   if (a === 'metti') return conBlocco(function () { return conAvvisi(bib, false, function (files) { return metti(p, bib, files); }, p.via); });
   if (a === 'tieni') return conBlocco(function () { return tieni(p, bib); });
+  if (a === 'fallovedere') return conBlocco(function () { return falloVedere(p, bib); });
+  if (a === 'consiglia') return conBlocco(function () { return consiglia(p, bib, io); });
+  if (a === 'viaconsiglio') { P.deleteProperty('y:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'viainvito') { P.deleteProperty('i:' + bib.id + ':' + p.k); return { ok: true }; }
   if (a === 'premia') return conBlocco(function () {
     const k = 'u:' + bib.id + ':' + p.k, u = leggi(k);
@@ -453,6 +459,27 @@ function scriviChat(p, bib, io) {
   }
   return { ok: true, v: v };
 }
+/* lo stesso messaggio a più persone: ognuno lo trova nella sua conversazione, e risponde solo al proprietario */
+function scriviAPiu(p, bib) {
+  const t = String(p.testo || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1000), us = conPrefisso('u:' + bib.id + ':'), chi = {};
+  if (!t) return { error: 'scrivi qualcosa' };
+  for (const k in us) if (p.per === 'tutti' || (Array.isArray(p.per) && p.per.indexOf(us[k].uid) >= 0)) chi[us[k].uid] = 1;
+  const l = Object.keys(chi);
+  if (!l.length) return { error: 'scegli almeno una persona' };
+  freno('chat-capo', 100);
+  conBlocco(function () {
+    const f = fileChat(bib), j = leggiChat(f), nuove = {}, ts = Date.now(), n = nomeLettore(p.n) || bib.nome;
+    l.forEach(function (u) {
+      const k = filo(u), q = chiaveChat(bib, u), m = leggi(q) || { v: 0 };
+      j[k] = (j[k] || []).concat({ i: Utilities.getUuid().slice(0, 12), u: 'capo', n: n, t: t, ts: ts, b: 1 }).slice(-200);
+      m.v++; m.ts = ts; m.u = 'capo'; m.n = n; nuove[q] = m;
+    });
+    const s = JSON.stringify(j);
+    if (f) f.setContent(s); else DriveApp.getFolderById(bib.cartella).createFile(FILE_CHAT, s, 'application/json');
+    for (const q in nuove) scrivi(q, nuove[q]);
+  });
+  return { ok: true, n: l.length };
+}
 function cancellaChat(p, bib, io) {
   const con = conChi(p, bib, io), io1 = io.capo ? 'capo' : io.uid, tutto = io.capo || (con === 'tutti' && io.ruolo === 'bibliotecario');
   return conBlocco(function () {
@@ -507,6 +534,7 @@ function entra(bib, k, n, prima, d, ruolo) {
   if (prima && prima.sl) u.sl = prima.sl;
   if (String(d || '').length >= 32) u.d = impronta(d);
   scrivi('u:' + bib.id + ':' + k, u);
+  if (!leggi('g:' + bib.id) && quantiSono(bib) >= 50) { scrivi('g:' + bib.id, 1); avvisaCapo('In ' + bib.nome + ' siete arrivati a 50 lettori! È il momento di aprire il Club del libro.'); }
   const os = conPrefisso('o:' + bib.id + ':');
   for (const x in os) if (x === k || (u.d && os[x].d === u.d && os[x].uid === u.uid)) P.deleteProperty('o:' + bib.id + ':' + x);
   return scheda(bib, u);
@@ -704,7 +732,7 @@ function chiLegge(bib, files) {
 function quantiLeggono(bib, files) { const l = chiLegge(bib, files), r = {}; for (const id in l) r[id] = l[id].length; return r; }
 function lasciati(bib) {
   const us = conPrefisso('u:' + bib.id + ':'), r = {};
-  for (const k in us) (us[k].sl || []).forEach(function (x) { (r[x.i] = r[x.i] || []).push(us[k].n); });
+  for (const k in us) (us[k].sl || []).forEach(function (x) { r[x.i] = r[x.i] || []; if (r[x.i].indexOf(us[k].n) < 0) r[x.i].push(us[k].n); });
   return r;
 }
 /* esegue un cambio e poi avvisa chi stava leggendo un libro che non si vede più */
@@ -783,7 +811,8 @@ function tieni(p, bib) {
   u.sl = (u.sl || []).filter(function (y) { return y.i !== p.id; });
   if (p.si) { if (u.sl.length >= 60) return { error: 'questa persona ha già troppi libri lasciati' }; u.sl.push({ i: p.id, n: x.n }); }
   x.st = p.si ? 'si' : 'no'; x.ts = Date.now();
-  scrivi(ku, u); scriviAvvisi(bib, p.k, l);
+  gemelli(bib, p.k).forEach(function (k) { const v = leggi('u:' + bib.id + ':' + k); v.sl = u.sl; scrivi('u:' + bib.id + ':' + k, v); });   // anche sugli altri suoi dispositivi
+  scriviAvvisi(bib, p.k, l);
   return { ok: true };
 }
 
@@ -810,6 +839,94 @@ function desideri(bib, io) {
   const d = conPrefisso('d:' + bib.id + ':'), r = [];
   for (const k in d) if (io.ruolo === 'bibliotecario' ? d[k].st === 'attesa' : d[k].uid === io.uid) r.push({ k: k, n: d[k].n, t: d[k].t, a: d[k].a, m: d[k].m, st: d[k].st, ts: d[k].ts });
   return r.sort(function (a, b) { return b.ts - a.ts; });
+}
+// ---------- libri miei mostrati solo ad alcuni ----------
+function quantiSono(bib) { const us = conPrefisso('u:' + bib.id + ':'), v = {}; for (const k in us) v[us[k].uid] = 1; return Object.keys(v).length; }
+function lasciatiA(bib) {
+  const us = conPrefisso('u:' + bib.id + ':'), r = {};
+  for (const k in us) (us[k].sl || []).forEach(function (x) { const l = r[x.i] = r[x.i] || []; if (!l.some(function (y) { return y.u === us[k].uid; })) l.push({ u: us[k].uid, n: us[k].n }); });
+  return r;
+}
+/* aggiunge (o toglie) un libro a una persona, su tutti i suoi dispositivi */
+function daiLibro(bib, us, uid, id, nome, si) {
+  for (const k in us) {
+    if (us[k].uid !== uid) continue;
+    const l = (us[k].sl || []).filter(function (x) { return x.i !== id; });
+    if (si) { if (l.length >= 60) throw new Error(us[k].n + ' ha già troppi libri solo suoi'); l.push({ i: id, n: nome }); }
+    us[k].sl = l; scrivi('u:' + bib.id + ':' + k, us[k]);
+  }
+}
+function falloVedere(p, bib) {
+  const f = libro(p.id, bib, { capo: true, sl: [] }), us = conPrefisso('u:' + bib.id + ':'), chi = (Array.isArray(p.per) ? p.per : []).map(String), visti = {};
+  if (scelte(bib).priv.indexOf(f.getId()) < 0 && chi.length) return { error: 'prima il libro deve essere «Solo mio»' };
+  for (const k in us) {
+    const u = us[k].uid;
+    if (visti[u]) continue;
+    visti[u] = 1;
+    const ha = (us[k].sl || []).some(function (x) { return x.i === f.getId(); }), si = chi.indexOf(u) >= 0;
+    if (ha !== si) daiLibro(bib, us, u, f.getId(), f.getName(), si);
+  }
+  return { ok: true, q: lasciatiA(bib)[f.getId()] || [] };
+}
+// ---------- consigli ----------
+/* w:<bib>:<k> = { per: persona o 'tutti', i: libro, m: messaggio, ts }     y:<bib>:<k> = quello che chi legge chiede o consiglia al bibliotecario */
+function consigliPer(bib, uid) {
+  const w = conPrefisso('w:' + bib.id + ':'), r = [];
+  for (const k in w) if (w[k].per === 'tutti' || w[k].per === uid) r.push({ k: k, i: w[k].i, m: w[k].m, ts: w[k].ts, da: w[k].da || '' });
+  return r.sort(function (a, b) { return b.ts - a.ts; }).slice(0, 30);
+}
+function richiesteConsigli(bib) {
+  const y = conPrefisso('y:' + bib.id + ':'), r = [];
+  for (const k in y) r.push({ k: k, u: y[k].uid, n: y[k].n, i: y[k].i || '', t: y[k].t || '', m: y[k].m, ts: y[k].ts });
+  return r.sort(function (a, b) { return a.ts - b.ts; });
+}
+function nuovaK() { return Utilities.getUuid().slice(0, 13).replace(/-/g, ''); }
+function consigliami(p, bib, io) {
+  const m = pulito(p.m, 300), q = 'y:' + bib.id + ':';
+  if (io.capo) return { error: 'il bibliotecario sei tu' };
+  freno('consigliami', 40);
+  conBlocco(function () {
+    const y = conPrefisso(q);
+    for (const k in y) if (y[k].uid === io.uid && !y[k].i) P.deleteProperty(q + k);      // vale l'ultima richiesta
+    if (Object.keys(y).length >= 150) throw new Error('ci sono già molte richieste: riprova più avanti');
+    scrivi(q + nuovaK(), { uid: io.uid, n: io.n, m: m, ts: Date.now() });
+  });
+  avvisaCapo(io.n + ' ti chiede un consiglio su cosa leggere, da ' + bib.nome + (m ? ':\n"' + m + '"' : '.'));
+  return { ok: true };
+}
+function segnala(p, bib, io) {
+  if (io.capo) return { error: 'il bibliotecario sei tu' };
+  const f = libro(p.id, bib, io), m = pulito(p.m, 300), t = pulito(p.titolo, 160) || f.getName().replace(/\.\w{2,5}$/, ''), q = 'y:' + bib.id + ':';
+  freno('consigliami', 40);
+  const r = conBlocco(function () {
+    const y = conPrefisso(q);
+    let miei = 0;
+    for (const k in y) if (y[k].uid === io.uid && y[k].i) { miei++; if (y[k].i === f.getId()) return { error: 'lo hai già consigliato' }; }
+    if (miei >= 5 || Object.keys(y).length >= 150) return { error: 'ne hai già consigliati altri: aspetta una risposta' };
+    scrivi(q + nuovaK(), { uid: io.uid, n: io.n, i: f.getId(), t: t, m: m, ts: Date.now() });
+    return { ok: true };
+  });
+  if (r.ok) avvisaCapo(io.n + ' consiglia un libro di ' + bib.nome + ': "' + t + '"' + (m ? '\n"' + m + '"' : ''));
+  return r;
+}
+function consiglia(p, bib, io) {
+  const f = libro(p.id, bib, { capo: true, sl: [] }), id = f.getId(), sc = scelte(bib), us = conPrefisso('u:' + bib.id + ':'), q = 'w:' + bib.id + ':', w = conPrefisso(q);
+  const libero = visibile({ id: id, name: f.getName() }, sc, NESSUNO), tutti = p.per === 'tutti', ci = {};
+  if (tutti && !libero) return { error: 'questo libro lo vedi solo tu: scegli le persone, oppure mettilo per tutti' };
+  for (const k in us) ci[us[k].uid] = us[k];
+  const chi = tutti ? ['tutti'] : (Array.isArray(p.per) ? p.per : []).map(String).filter(function (u) { return ci[u]; });
+  if (!chi.length) return { error: 'scegli almeno una persona' };
+  for (const k in w) if (Date.now() - w[k].ts > 1555e7 || (w[k].i === id && chi.indexOf(w[k].per) >= 0)) { P.deleteProperty(q + k); delete w[k]; }   // dopo sei mesi non serve più
+  const vive = Object.keys(w).sort(function (a, b) { return w[a].ts - w[b].ts; });
+  while (vive.length + chi.length > 300) P.deleteProperty(q + vive.shift());
+  chi.forEach(function (u) {
+    if (!tutti && !libero && !(ci[u].sl || []).some(function (x) { return x.i === id; })) daiLibro(bib, us, u, id, f.getName(), true);
+    const x = { per: u, i: id, m: pulito(p.m, 300), ts: Date.now() };
+    if (p.da) x.da = nomeLettore(p.da);                                       // l'idea è di un altro lettore
+    scrivi(q + nuovaK(), x);
+  });
+  if (p.k) P.deleteProperty('y:' + bib.id + ':' + p.k);
+  return { ok: true, n: chi.length, q: lasciatiA(bib)[id] || [] };
 }
 function radici(sc, bib) { return sc.cartelle.length ? sc.cartelle : [bib.cartella]; }
 function nomiCartelle(sc, bib) {
@@ -1000,6 +1117,10 @@ function modificaMeta(b, bib, io) {
     if (ar) { scrivi('a:' + bib.id + ':' + n, ar); P.deleteProperty('a:' + bib.id + ':' + v); }
     const us = conPrefisso('u:' + bib.id + ':');
     for (const k in us) if ((us[k].sl || []).some(function (x) { return x.i === v; })) { us[k].sl.forEach(function (x) { if (x.i === v) x.i = n; }); scrivi('u:' + bib.id + ':' + k, us[k]); }
+    ['w:', 'y:'].forEach(function (q) {
+      const c = conPrefisso(q + bib.id + ':');
+      for (const k in c) if (c[k].i === v) { c[k].i = n; scrivi(q + bib.id + ':' + k, c[k]); }
+    });
   });
   f.setTrashed(true);
   return { ok: true, id: nuovo.getId(), name: nuovo.getName(), size: nuovo.getSize() };
