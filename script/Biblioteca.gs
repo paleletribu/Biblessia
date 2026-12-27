@@ -8,9 +8,10 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 21;
+const VERSIONE = 22;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
+const FILE_AUTORI = '_autori-biblessia.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
 
@@ -143,7 +144,7 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     if (io.capo && p.me) segnaCapo(bib, p.me);
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid) };
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid), au: leggi('f:' + bib.id) || 0 };
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length + richiesteConsigli(bib).length : 0);
     return r;
   }
@@ -161,6 +162,7 @@ function gestisci(p) {
   if (a === 'desidera') return desidera(p, bib, io);
   if (a === 'desideri') return { lista: desideri(bib, io) };
   if (a === 'consigliami') return consigliami(p, bib, io);
+  if (a === 'autori') return { v: leggi('f:' + bib.id) || 0, m: leggiAutori(fileAutori(bib)) };
   if (a === 'segnala') return segnala(p, bib, io);
   if (a === 'esci') return conBlocco(function () {
     if (io.k) {
@@ -195,6 +197,7 @@ function gestisci(p) {
     if (l.length) scrivi('a:' + bib.id + ':' + f.getId(), l); else P.deleteProperty('a:' + bib.id + ':' + f.getId());
     return { ok: true };
   });
+  if (a === 'autore') return scriviAutore(p, bib);
   if (a === 'meta') return modificaMeta(p, bib, io);
   if (a === 'desfatto') return conBlocco(function () {
     const k = 'd:' + bib.id + ':' + p.k, d = leggi(k);
@@ -839,6 +842,24 @@ function desideri(bib, io) {
   const d = conPrefisso('d:' + bib.id + ':'), r = [];
   for (const k in d) if (io.ruolo === 'bibliotecario' ? d[k].st === 'attesa' : d[k].uid === io.uid) r.push({ k: k, n: d[k].n, t: d[k].t, a: d[k].a, m: d[k].m, st: d[k].st, ts: d[k].ts });
   return r.sort(function (a, b) { return b.ts - a.ts; });
+}
+// ---------- immagini degli autori scelte dal bibliotecario: le vedono tutti ----------
+/* m: { autore: 'data:image/...' piccola, indirizzo di Wikipedia, 'sim:nome' di una figura, oppure '' = solo le iniziali } */
+function fileAutori(bib) { const it = DriveApp.getFolderById(bib.cartella).getFilesByName(FILE_AUTORI); return it.hasNext() ? it.next() : null; }
+function leggiAutori(f) { try { return f ? JSON.parse(f.getBlob().getDataAsString()) : {}; } catch (e) { return {}; } }
+function scriviAutore(p, bib) {
+  const k = pulito(p.k, 120), u = String(p.u || '');
+  if (!k) return { error: 'manca l\'autore' };
+  if (u && (u.length > 24000 || !/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+|https:\/\/upload\.wikimedia\.org\/[\w\-.~%\/!$&'()*+,;=:@?]+|sim:[a-z]+)$/.test(u))) return { error: 'questa immagine non va bene' };
+  return conBlocco(function () {
+    const f = fileAutori(bib), m = leggiAutori(f);
+    if (p.via) delete m[k]; else m[k] = u;
+    if (Object.keys(m).length > 1500) return { error: 'ci sono già troppe immagini' };
+    const s = JSON.stringify(m), v = (leggi('f:' + bib.id) || 0) + 1;
+    if (f) f.setContent(s); else DriveApp.getFolderById(bib.cartella).createFile(FILE_AUTORI, s, 'application/json');
+    scrivi('f:' + bib.id, v);
+    return { ok: true, v: v };
+  });
 }
 // ---------- libri miei mostrati solo ad alcuni ----------
 function quantiSono(bib) { const us = conPrefisso('u:' + bib.id + ':'), v = {}; for (const k in us) v[us[k].uid] = 1; return Object.keys(v).length; }
