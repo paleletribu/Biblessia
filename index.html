@@ -343,7 +343,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.7</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.8</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -1533,7 +1533,7 @@ let NVB=null;
 function manto(){
   const m=$('#manto'),bar=$('#tabs');if(NVB||!m||!bar) return;
   const c=document.createElement('canvas'),x=c.getContext('2d'),P=4,SU=170,fermo=matchMedia('(prefers-reduced-motion:reduce)').matches;m.append(c);
-  const N=NVB={h:[],mx:[],f:[],g:[],w:0,H:0,ax:0,tocco:null};
+  const N=NVB={h:[],mx:[],f:[],g:[],w:0,H:0,ax:0,base:null,tocco:null};
   const cima=i=>13+4*Math.sin(i*.21)+3*Math.sin(i*.083+1)+2.5*Math.sin(i*.47+2);
   const fiocco=(f,su)=>Object.assign(f,{x:Math.random()*(N.w+40)-20,y:su?-6:Math.random()*SU,r:1.3+Math.random()*1.7,v:.55+Math.random()*.6,o:Math.random()*6});
   const misura=()=>{
@@ -1549,11 +1549,12 @@ function manto(){
       for(let k=Math.min(3,Math.ceil(q/5));k--&&N.g.length<420;) N.g.push({x:i*P+Math.random()*P,y:SU-Math.random()*q,r:1.4+Math.random()*2.6,vx:(vx||0)+(Math.random()-.5)*1.1,vy:-Math.random()*.9});}
   };
   const passo=()=>{
-    const d=N.ax,sto=Math.abs(d)<.2;      // l'inclinazione vera: finché è storto (più di 11 gradi) la neve non si ferma
+    const d=N.base===null?0:N.ax-N.base,sto=Math.abs(d)<.2;
+    if(N.base!==null) N.base+=(N.ax-N.base)*.012;      // conta quanto lo inclini rispetto a come lo tenevi
     if(!sto) for(let k=0;k<Math.ceil(N.w/130);k++) N.stacca(Math.random()*N.w,16+Math.abs(d)*50,d*5);
     for(const f of N.f){
       f.o+=.03;f.y+=f.v;f.x+=Math.sin(f.o)*.3+d*2.5;const i=Math.round(f.x/P);
-      if(f.y>=SU-(N.h[i]||0)){if(sto) for(let k=-3;k<=3;k++){const j=i+k;if(N.h[j]<N.mx[j]) N.h[j]=Math.min(N.mx[j],N.h[j]+f.r*1.7*(1-Math.abs(k)/4));}else N.g.push({x:f.x,y:SU-1,r:f.r,vx:d*3,vy:.4});fiocco(f,true);}
+      if(f.y>=SU-(N.h[i]||0)){if(sto) for(let k=-3;k<=3;k++){const j=i+k;if(N.h[j]<N.mx[j]) N.h[j]=Math.min(N.mx[j],N.h[j]+f.r*1.7*(1-Math.abs(k)/4));}fiocco(f,true);}
       else if(f.x<-30||f.x>N.w+30) fiocco(f,true);
     }
     for(let i=1;i<N.h.length;i++){const q=N.h[i]-N.h[i-1];if(Math.abs(q)>2.6){N.h[i]-=q*.12;N.h[i-1]+=q*.12;}}      // i mucchi si assestano
@@ -1585,7 +1586,7 @@ function manto(){
   document.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch') tocca(e);},{capture:true,passive:true});
   addEventListener('devicemotion',e=>{
     const a=e.accelerationIncludingGravity;if(!a||a.x===null) return;const g=((screen.orientation&&screen.orientation.angle)||0)%360,v=(g===90?a.y:g===270?-a.y:g===180?a.x:-a.x)/9.8;
-    N.ax+=(v-N.ax)*.25;
+    N.ax=N.base===null?v:N.ax+(v-N.ax)*.25;if(N.base===null) N.base=v;
   });
 }
 let tt;
