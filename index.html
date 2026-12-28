@@ -337,7 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 82</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 83</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -504,7 +504,7 @@ body.eink .seg button.on{outline:3px solid #000}
 </div>
 <div id="sheetGru" class="sheet hidden"><h2>Gruppi</h2><div id="grB"></div></div>
 <div id="sheetTrama" class="sheet hidden"><div class="cnr" style="padding-top:0"><img id="trI" alt=""><div><h2 id="trT" style="margin:0"></h2><small id="trA"></small><small id="trG"></small></div></div><p id="trP" style="line-height:1.55;white-space:pre-line"></p><textarea id="trM" class="hidden" rows="8" maxlength="1500" aria-label="Di cosa parla"></textarea><div class="gbt" id="trB"></div></div>
-<div id="sheetTrame" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Trame e argomenti</h2><p>Biblessia cerca di cosa parla ogni libro, prima dentro il file e poi su internet, e sceglie l’argomento.</p><div id="tmL"></div></div>
+<div id="sheetTrame" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Trame e argomenti</h2><p>Biblessia prende la trama solo quando è sicura: se è scritta nel file, o se la trova con l’ISBN. Le altre le può fare Claude leggendo qualche pagina.</p><div id="tmL"></div></div>
 <div id="sheetGente" class="sheet hidden">
   <h2 id="geT"></h2><p id="geS" class="muted"></p><div id="geL"></div>
   <textarea id="geM" rows="2" maxlength="300" aria-label="Messaggio"></textarea>
@@ -2311,8 +2311,7 @@ async function trCerca(f){
   const buono=(tt,aa)=>titSim(tt,o.t)>.72&&(junkA(o.a)||!aa||autStesso(autP(o.a),autP(aa))),prendi=(tt,aa,d,ge)=>{if(!buono(tt,aa)) return;if(!t) t=trPulita(d);g=g.concat(ge||[]);};
   const prova=async q=>{try{await q();rete++;}catch(e){giu++;}},GB='https://www.googleapis.com/books/v1/volumes?maxResults=5&fields=items(volumeInfo(title,authors,description,categories))&q=',gb=j=>(j.items||[]).forEach(x=>{const v=x.volumeInfo||{};prendi(v.title,(v.authors||[])[0],v.description,v.categories);}),it=j=>(j.results||[]).forEach(x=>prendi(x.trackName,x.artistName,x.description,x.genres)),basta=()=>t&&argGenere(g,t);
   for(const i of is) if(!basta()) await prova(async()=>gb(await titJ(GB+'isbn:'+i,7000)));
-  const q=senzaS(o.t)+(junkA(o.a)?'':' '+autTit(o.a));
-  if(!junkT(o.t)){if(!basta()) await prova(async()=>gb(await titJ(GB+encodeURIComponent(q)+'&langRestrict=it',7000)));if(!t) await prova(async()=>it(await itunes('search?media=ebook&country=it&limit=8&term='+encodeURIComponent(q))));}
+  for(const i of is.slice(0,1)) if(!t) await prova(async()=>it(await itunes('lookup?country=it&isbn='+i)));   // solo ISBN: con il titolo si rischia un altro libro
   if(!t&&!rete&&giu){const e=new Error('internet non risponde');e.rete=true;throw e;}
   return {t,g};
 }
@@ -2328,7 +2327,39 @@ function tmDis(msg){
   const l=trManca(),nu=l.filter(f=>!trBib().no[trK(f.name)]),no=l.filter(f=>TRB.no[trK(f.name)]),bt=(a,t,p)=>`<button class="btn${p?'':'2'}" data-tm="${a}">${t}</button>`;
   $('#tmL').innerHTML=(msg||'')+((D.v||0)<23?'<p class="muted">Per farle vedere a tutti serve lo script nuovo: lo trovi in Gestisci. Intanto le vedi solo tu, poi partono da sole.</p>':'')
     +(nu.length?`<div class="gbt">${bt('via',nu.length===1?'Trova la trama di 1 libro':'Trova le trame di '+nu.length+' libri',1)}</div><p class="muted">Tieni aperta questa finestra. Puoi fermarti: riprende da dove eri.</p>`:l.length?'':'<p>Tutti i libri hanno la trama.</p>')+'<div id="tmP"></div>'
-    +(no.length?`<h3>Non le ho trovate (${no.length})</h3><div class="gbt">${bt('ancora','Riprova')}</div>`+no.map(f=>`<div class="dpr" data-mk="${esc(f.id)}"><div>${esc(titOra(f).t)}<small>${esc(titOra(f).a||'')}</small></div>${bt('mano','La scrivo io')}</div>`).join(''):'');
+    +(no.length?`<h3>Da far fare a Claude (${no.length})</h3><div class="gcard"><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Tocca qui sotto e scegli <b>Claude</b>: gli arriva un file con l’inizio dei libri. Incolla il messaggio e invia.</li><li>Quando risponde, copia la risposta e torna qui.</li></ol><div class="gbt">${bt('claude',no.length===1?'Falla fare a Claude':'Falle fare a Claude'+(no.length>CLMAX?' (le prime '+CLMAX+')':''),1)}${bt('incolla','Incolla la risposta')}</div><div id="tmI" class="hidden"><textarea id="tmT" rows="6" aria-label="Risposta di Claude" placeholder="Incolla qui la risposta di Claude" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;font:inherit;border:1px solid var(--bd);border-radius:12px;background:transparent;color:inherit"></textarea><div class="gbt">${bt('metti','Metti le trame',1)}</div></div></div>`+no.map(f=>`<div class="dpr" data-mk="${esc(f.id)}"><div>${esc(titOra(f).t)}<small>${esc(titOra(f).a||'')}</small></div>${bt('uno','A Claude')}${bt('mano','La scrivo io')}</div>`).join('')+`<div class="gbt">${bt('ancora','Ricerca con l’ISBN')}</div>`:'');
+}
+/* le trame che Biblessia non trova le fa Claude: gli si manda l'inizio e un pezzo del mezzo di ogni libro */
+const CLMAX=15;
+async function clPezzo(f){
+  const o=titOra(f),bl=await nuoBlob(f),ep=await parseEpub(await bl.arrayBuffer()),C=[];
+  for(const p of ep.spine){const d=await ep.zip.get(p);if(!d) continue;const b=parseMarkup(new TextDecoder().decode(d)).getElementsByTagName('body')[0],t=b?b.textContent.replace(/\s+/g,' ').trim():'';if(t) C.push(t);}
+  const capi=C.filter(t=>t.length>1500&&!/©|isbn|tutti i diritti/i.test(t.slice(0,1500))),l=capi.length?capi:C.filter(t=>!/©|isbn/i.test(t)),taglia=(t,n)=>t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t,m=l[Math.floor(l.length/2)]||'';
+  return '=== '+trK(f.name)+' ===\nTitolo: '+o.t+'\nAutore: '+(o.a||'non lo so')+'\n'+(ep.toc.length>1?'Indice: '+taglia(ep.toc.slice(0,20).map(x=>x.label).join(' / '),500)+'\n':'')+'Inizio: '+taglia(l.slice(0,2).join(' '),2200)+(l.length>2?'\nDal mezzo: '+taglia(m.slice(Math.floor(m.length/3)),900):'')+'\n';
+}
+const CLMSG='Nel file ci sono dei libri della mia biblioteca, ognuno con un codice, il titolo e qualche pezzo del testo. Per ogni libro scrivi tu, con parole tue, una breve presentazione in italiano: 3 o 4 frasi semplici che dicano di cosa parla, senza svelare il finale e senza giudizi. Se conosci il libro usa quello che sai, altrimenti basati sui pezzi. Se non sei sicuro di cosa parla, scrivi solo: non lo so.\nRispondi solo così, senza altro, con il codice uguale a quello del file:\n\n=== codice ===\npresentazione';
+async function clManda(l){
+  const pz=[];lavoro('cl','Preparo i libri per Claude…',.05);
+  try{for(let i=0;i<l.length;i++){lavoro('cl','Preparo i libri per Claude… '+(i+1)+' di '+l.length,(i+.5)/l.length);try{pz.push(await clPezzo(l[i]));}catch(e){console.error(e);if(e.rete) throw e;}}}
+  finally{lavoro('cl');}
+  if(!pz.length) throw new Error('non riesco a leggere questi libri');
+  return new File([CLMSG+'\n\n'+pz.join('\n')],'Libri senza trama.txt',{type:'text/plain'});
+}
+/* la risposta: === codice === e sotto la trama */
+function clLeggi(t){
+  const o={},re=/^[ \t>*#`]*={2,}\s*\**\s*(t[a-z0-9]{6,20})\s*\**\s*={2,}[^\n]*$/gim;let m,pre=null;t=String(t||'').replace(/\r/g,'');
+  const chiudi=f=>{if(!pre) return;const x=t.slice(pre.i,f).replace(/```/g,'').replace(/\*\*/g,'').replace(/^\s*(titolo|autore):.*$/gim,'').replace(/\n{2,}/g,'\n').trim();if(x&&!/^non lo so\b/i.test(x)) o[pre.k]=x.slice(0,1500);};
+  while((m=re.exec(t))){chiudi(m.index);pre={k:m[1].toLowerCase(),i:m.index+m[0].length};}chiudi(t.length);return o;
+}
+let clF=null;
+async function clInvia(){
+  const f=clF;if(!f) return;copyText(CLMSG);
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Libri senza trama'});toast('Messaggio copiato: incollalo in Claude');}catch(e){if(e.name!=='AbortError') toast('Tocca di nuovo per inviarlo');}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();window.open('https://claude.ai/new','_blank','noopener');toast('File scaricato e messaggio copiato: allega il file e incolla');}
+}
+async function clMetti(t){
+  const o=clLeggi(t),l=trManca().filter(f=>o[trK(f.name)]);if(!l.length) throw new Error('non riconosco le trame: copia tutta la risposta di Claude, con i codici');
+  l.forEach(f=>trMetti(f,o[trK(f.name)]));renderLib();return l.length;
 }
 const TMF={sh:'#sheetTrame',p:'#tmP',l:'#tmL',ferma:'data-tm',dis:m=>tmDis((trN.t||trN.a?`<div class="gcard"><b>${trN.t===1?'Trovata 1 trama':'Trovate '+trN.t+' trame'}</b>${trN.a?`<p>${trN.a===1?'Sistemato 1 argomento':'Sistemati '+trN.a+' argomenti'}.</p>`:''}</div>`:'')+(m||'')),conta:()=>trN.t,che:'Trame trovate: '};
 $('#tmL').onclick=async e=>{
@@ -2336,6 +2367,20 @@ $('#tmL').onclick=async e=>{
   if(a==='ferma'){titFerma=true;b.disabled=true;b.textContent='Mi fermo…';return;}
   if(a==='ancora'){trBib().no={};trSalva();tmDis();return;}
   if(a==='mano'){const f=D.list.find(x=>x.id===b.closest('[data-mk]').dataset.mk);if(f){openTrama(f);trScrivi();}return;}
+  if(a==='claude'||a==='uno'){
+    const l=a==='uno'?[D.list.find(x=>x.id===b.closest('[data-mk]').dataset.mk)].filter(Boolean):trManca().filter(f=>TRB.no[trK(f.name)]).slice(0,CLMAX),k=l.map(f=>f.id).join();
+    if(clF&&clF.k===k){clInvia();return;}
+    const tx=b.textContent;b.disabled=true;b.textContent='Preparo…';
+    try{clF=await clManda(l);clF.k=k;b.textContent='Invia a Claude';b.className='btn';b.disabled=false;b.focus({preventScroll:true});toast('Pronto: tocca Invia a Claude');}catch(x){b.textContent=tx;b.disabled=false;toast('Non riuscito: '+x.message);}return;
+  }
+  if(a==='incolla'){
+    let t='';try{t=window.BibApp&&BibApp.appunti?BibApp.appunti()||'':await navigator.clipboard.readText();}catch(x){}
+    if(!Object.keys(clLeggi(t)).length){$('#tmI').classList.remove('hidden');$('#tmT').focus();return;}
+    $('#tmI').classList.remove('hidden');$('#tmT').value=t;
+  }
+  if(a==='metti'||a==='incolla'){
+    try{const n=await clMetti($('#tmT').value);tmDis(`<div class="gcard"><b>${n===1?'Messa 1 trama':'Messe '+n+' trame'}</b></div>`);$('#sheetTrame').scrollTop=0;await trManda();}catch(x){toast('Non riuscito: '+x.message);}return;
+  }
   if(a==='via'){
     trN={t:0,a:0};argPrepara();let n=0;
     await titGiro(trManca().filter(f=>!trBib().no[trK(f.name)]),'Cerco la trama',async f=>{const x=await trCerca(f);if(x.t){trMetti(f,x.t);trN.t++;}else{TRB.no[trK(f.name)]=1;trSalva();}try{if(await trArg(f,x.g,x.t)) trN.a++;}catch(e){}if(++n%12===0) trManda().catch(()=>{});},4,TMF);
