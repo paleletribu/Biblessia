@@ -243,6 +243,8 @@ body.paged .chnav{display:none}
 .argt,.argb{border:0;border-radius:16px;overflow:hidden;color:#fff;text-align:left;padding:0;cursor:pointer;font:16px system-ui;display:block;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .argt .argf{display:block;width:100%;height:auto;aspect-ratio:3/2}.argt span,.argb span{display:block;padding:8px 12px 11px;background:rgba(0,0,0,.22)}.argt b,.argb b{display:block;font-size:16px;line-height:1.2}.argt small,.argb small{font-size:13px;opacity:.92}
 .argb{grid-column:1/-1;display:flex;align-items:stretch;margin:4px 0 10px}.argb .argf{width:min(38%,190px);flex:none;aspect-ratio:3/2}.argb span{flex:1;padding:12px 16px}.argb b{font-size:20px}.argb em{display:block;font:600 14px system-ui;margin-top:8px}
+.sugt{grid-column:span 2;display:flex;align-items:stretch;background:#5b2a6e}.sugt .argf{width:44%;flex:none;aspect-ratio:auto;min-height:128px;height:auto;max-height:190px}.sugt span{flex:1;padding:16px 14px;display:flex;flex-direction:column;justify-content:center}.sugt b{font-size:21px}.sugt small{font-size:14.5px;margin-top:5px}
+.sgq{display:flex;gap:5px;margin:2px 0 14px}.sgq i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.sgq i.on{background:var(--acc)}#sgB h3.dom{font-size:20px;line-height:1.3;margin:0 0 12px}#sgB .lrow b{font-size:17px}
 .argf.pic{width:54px;height:36px;border-radius:8px;vertical-align:middle;margin-right:12px}
 body.eink .argt,body.eink .argb{border:2px solid #000}
 .aut{grid-column:1/-1;display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:14px;padding:9px 12px;font:16px system-ui;cursor:pointer}
@@ -339,7 +341,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.2</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.3</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -512,6 +514,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <textarea id="geM" rows="2" maxlength="300" aria-label="Messaggio"></textarea>
   <div class="gbt"><button class="btn" id="geSi"></button><button class="btn2" id="geNo">Annulla</button></div>
 </div>
+<div id="sheetSug" class="sheet hidden"><h2>Suggeriscimi un libro</h2><div id="sgB"></div></div>
 <div id="sheetCons" class="sheet hidden"><h2>Consigli per te</h2><div id="csB"></div></div>
 <div id="sheetPer" class="sheet hidden"><h2 id="cpT"></h2><div id="cpB"></div></div>
 <div id="sheetInc" class="sheet hidden">
@@ -1856,7 +1859,7 @@ function renderLib(){
     const ks=ARG.map(x=>x[0]).concat('').filter(k=>g[k]),nm=k=>k?argNome(k):canEdit()?'Da sistemare':'Altri libri',sel=ks.includes(S.arg)?S.arg:null;
     const nl=k=>g[k].length===1?'1 libro':g[k].length+' libri';
     if(sel!==null) html=`<button class="argb" data-arc="tutti" style="background:${ARGF[sel][0]}">${argFig(sel)}<span><b>${nm(sel)}</b><small>${nl(sel)}</small><em>‹ Tutti gli argomenti</em></span></button>`;
-    else if(ks.length) html='<div class="argg">'+ks.map(k=>`<button class="argt" data-arc="${k}" style="background:${ARGF[k][0]}">${argFig(k)}<span><b>${nm(k)}</b><small>${nl(k)}</small></span></button>`).join('')+'</div>';
+    else html='<div class="argg">'+sugTile()+ks.map(k=>`<button class="argt" data-arc="${k}" style="background:${ARGF[k][0]}">${argFig(k)}<span><b>${nm(k)}</b><small>${nl(k)}</small></span></button>`).join('')+'</div>';
     html+=(sel===null?ks:[sel]).map(k=>`<div class="grp">${nm(k)} (${g[k].length})</div>`+g[k].map(f=>f()).join('')).join('');
   }else if(V==='authors'){
     const v=list.map(b=>[b.author||'',()=>card(b),b.title,false]).concat(remote.map(r=>{const c=RC[dTitle(r[0].name)];return [remA(r[0])||'',()=>remCard(r),remT(r[0]),!!(c&&c.m===3)];}));
@@ -1928,6 +1931,7 @@ $('#grid').addEventListener('click',e=>{
   const an=e.target.closest('[data-auti]');
   if(an){openAut(an.dataset.auti);return;}
   const arc=e.target.closest('[data-arc]');
+  if(arc&&arc.dataset.arc==='sug'){openSug();return;}
   if(arc){S.arg=arc.dataset.arc;saveS();renderLib();$('#main').scrollTop=0;return;}
   const arb=e.target.closest('[data-argb]');
   if(arb){e.stopPropagation();const k=arb.closest('.card'),b=k.dataset.id&&books.find(x=>x.id===k.dataset.id);openArg({b:b||null,f:b?dFileOf(b):D.list.find(f=>f.id===k.dataset.rid)});return;}
@@ -5458,6 +5462,163 @@ $('#csB').onclick=async e=>{
   const f=D.list.find(x=>x.id===b.closest('[data-cf]').dataset.cf);if(!f) return;const q=books.find(x=>dFileOf(x)===f);
   if(a==='apri'){closeSheets();if(q) openBook(q.id);else dDownload(f);return;}
   if(q) await setF(q,'toread',true);else remSegna(f,{toread:true});b.remove();renderLib();toast('Messo in Da leggere');
+};
+/* ---------- suggeriscimi un libro: cinque domande, poi i libri della biblioteca e altri conosciuti. Le risposte restano sul telefono ---------- */
+const SGQ=[
+  ['chi','Chi lo legge?',[['1','Un ragazzo','fino ai 14 anni'],['2','Un giovane','dai 15 anni'],['3','Un adulto','']]],
+  ['arg','Che cosa ti va di leggere?',[['r','Una bella storia','romanzi e racconti'],['s','La vita di qualcuno','santi e persone vere'],['p','Qualcosa che mi avvicini a Dio','fede e preghiera'],['i','Qualcosa che faccia pensare','idee e cultura'],['c','Qualcosa per capirmi meglio','crescere']]],
+  ['tono','Come lo vorresti?',[['l','Leggero','che faccia anche sorridere'],['a','Avvincente','avventura e mistero'],['c','Calmo e profondo','da gustare piano'],['d','Che faccia discutere','anche se non sono d’accordo']]],
+  ['tema','Che cosa ti sta a cuore adesso?',[['a','L’amicizia e l’amore',''],['s','Una scelta da fare',''],['d','Un momento difficile',''],['f','La mia fede',''],['v','Voglio solo staccare un po’','']]],
+  ['lun','Quanto lungo?',[['1','Breve','si finisce in fretta'],['2','Medio',''],['3','Lungo','una storia che dura'],['','È uguale','']]]
+];
+/* libri conosciuti: parole del titolo | titolo | autore | argomenti | com'è | temi | lunghezza | da che età (1 ragazzi, 2 giovani, 3 adulti) | di cosa parla */
+const SGL=`hobbit|Lo Hobbit|J.R.R. Tolkien|r|al|av|2|1|Un hobbit tranquillo trascinato in un’avventura con nani e draghi.
+signore degli anelli|Il Signore degli Anelli|J.R.R. Tolkien|r|ac|ads|3|2|Un anello da distruggere, e degli amici che non si lasciano soli.
+narnia|Le cronache di Narnia|C.S. Lewis|r|al|avf|3|1|Quattro fratelli, un armadio e un grande leone.
+berlicche|Le lettere di Berlicche|C.S. Lewis|rp|ld|fs|1|2|Un diavolo spiega al nipote come si tenta un uomo.
+quattro amori|I quattro amori|C.S. Lewis|i|c|a|1|2|Affetto, amicizia, innamoramento, carità.
+don camillo|Don Camillo|Giovannino Guareschi|r|l|avf|2|1|Il parroco e il sindaco comunista: litigano sempre e si vogliono bene.
+canto di natale|Canto di Natale|Charles Dickens|r|ac|ds|1|1|Un vecchio avaro e tre spiriti in una notte.
+guida galattica|Guida galattica per autostoppisti|Douglas Adams|r|la|v|1|2|La Terra viene demolita, e il viaggio comincia.
+lupin|Arsenio Lupin, ladro gentiluomo|Maurice Leblanc|r|al|v|1|1|Il ladro più elegante di Francia si prende gioco di tutti.
+orgoglio e pregiudizio|Orgoglio e pregiudizio|Jane Austen|r|lc|a|2|2|Due persone che si giudicano troppo in fretta.
+padre brown|I racconti di padre Brown|G.K. Chesterton|r|al|v|2|1|Un prete piccolo e distratto che risolve i delitti.
+uomovivo|Uomovivo|G.K. Chesterton|r|ld|da|2|2|Un uomo troppo felice finisce sotto processo.
+sfera e la croce|La sfera e la croce|G.K. Chesterton|ri|ad|fa|2|2|Un cattolico e un ateo vogliono battersi, e nessuno li lascia fare.
+uomo che fu giovedi|L’uomo che fu Giovedì|G.K. Chesterton|r|ad|v|1|2|Un poliziotto si infiltra tra gli anarchici, ma niente è come sembra.
+ortodossia|Ortodossia|G.K. Chesterton|i|dl|f|1|3|Come Chesterton è arrivato alla fede, ragionando.
+sapienza di un povero|La sapienza di un povero|Éloi Leclerc|s|c|df|1|2|San Francesco in un momento buio ritrova la pace.
+mente adolescente|La mente adolescente|Daniel J. Siegel|c|c|as|2|2|Che cosa succede nel cervello tra i 12 e i 24 anni.
+pellegrino russo|Racconti di un pellegrino russo|Anonimo|p|c|f|1|2|Un contadino in cammino impara a pregare sempre.
+amicizia spirituale|L’amicizia spirituale|Aelredo di Rievaulx|p|c|af|1|2|Che cos’è un amico vero, e come si custodisce.
+via dell artista|La via dell’artista|Julia Cameron|c|c|sd|2|3|Dodici settimane per ritrovare la creatività.
+corpo dice no|Quando il corpo dice no|Gabor Maté|c|cd|d|2|3|Il legame tra le emozioni tenute dentro e la malattia.
+surfista|Il santo, il surfista e l’amministratore delegato|Robin Sharma|c|cl|sd|2|2|Un uomo che dentro si sente vuoto incontra tre maestri.
+elogio della follia|Elogio della follia|Erasmo da Rotterdam|i|ld|v|1|3|La Follia fa l’elogio di se stessa e prende in giro tutti.
+dio la scienza|Dio. La scienza, le prove|M.-Y. Bolloré, O. Bonnassies|i|d|f|3|2|Gli argomenti di due autori per l’esistenza di Dio.
+gesu di nazaret|Gesù di Nazaret|Joseph Ratzinger|p|c|f|3|3|Chi è davvero Gesù, dal battesimo alla Trasfigurazione.
+fiamma inestinguibile|Una fiamma inestinguibile|Louis de Wohl|sr|a|sf|2|2|La vita di sant’Agostino raccontata come un romanzo.
+filo d oro|Il filo d’oro|Louis de Wohl|sr|a|sf|2|2|Sant’Ignazio, da soldato a fondatore dei gesuiti.
+lancia di longino|La lancia di Longino|Louis de Wohl|r|a|df|3|2|Il romanzo del soldato romano sotto la croce.
+giovanna la fanciulla|Giovanna, la fanciulla guerriera|Louis de Wohl|s|a|sf|1|1|Una ragazza di campagna alla testa di un esercito.
+gloriosa follia|La gloriosa follia|Louis de Wohl|sr|a|sf|3|2|Il romanzo di san Paolo e dei primi cristiani.
+camera chiusa|I misteri della camera chiusa|Rino Cammilleri|r|al|v|2|2|Racconti gialli, sempre in una stanza chiusa.
+manuale di demonologia|Manuale di demonologia|Salvatore Iuliano|p|d|f|1|3|Chi è il diavolo secondo la fede, e come difendersi.
+mondo al contrario|Il mondo al contrario|Roberto Vannacci|i|d||3|3|Le idee del generale sulla società, che hanno fatto molto discutere.
+piccolo principe|Il piccolo principe|Antoine de Saint-Exupéry|r|cl|a|1|1|Un bambino venuto da un asteroide spiega che cosa conta.
+promessi sposi|I promessi sposi|Alessandro Manzoni|r|ac|adf|3|2|Due ragazzi vogliono sposarsi, e un potente lo impedisce.
+isola del tesoro|L’isola del tesoro|Robert Louis Stevenson|r|a|v|2|1|Una mappa, una nave, i pirati.
+giro del mondo|Il giro del mondo in 80 giorni|Jules Verne|r|al|v|2|1|Una scommessa e una corsa contro il tempo.
+ventimila leghe|Ventimila leghe sotto i mari|Jules Verne|r|a|v|3|1|A bordo del Nautilus con il capitano Nemo.
+sherlock|Le avventure di Sherlock Holmes|Arthur Conan Doyle|r|a|v|2|1|Dodici casi per il detective più famoso.
+dieci piccoli indiani|E non ne rimase nessuno|Agatha Christie|r|a|v|1|2|Dieci persone su un’isola, e nessuno può andarsene.
+storia infinita|La storia infinita|Michael Ende|r|ac|dv|3|1|Un ragazzo solo entra nel libro che sta leggendo.
+momo|Momo|Michael Ende|r|cl|a|2|1|Una bambina che sa ascoltare e i ladri del tempo.
+pinocchio|Le avventure di Pinocchio|Carlo Collodi|r|al|sv|1|1|Il burattino che voleva diventare un ragazzo.
+libro cuore|Cuore|Edmondo De Amicis|r|c|a|2|1|Un anno di scuola e tante storie di coraggio.
+marcovaldo|Marcovaldo|Italo Calvino|r|l|v|1|1|Un manovale cerca la natura in mezzo alla città.
+barone rampante|Il barone rampante|Italo Calvino|r|la|s|2|1|Un ragazzo sale su un albero e non scende più.
+ragazzi della via pal|I ragazzi della via Pál|Ferenc Molnár|r|a|a|1|1|Due bande di ragazzi si contendono un campo.
+piccole donne|Piccole donne|Louisa May Alcott|r|cl|a|2|1|Quattro sorelle crescono mentre il padre è in guerra.
+otto montagne|Le otto montagne|Paolo Cognetti|r|c|ad|2|2|Due amici, una montagna e tutta una vita.
+vecchio e il mare|Il vecchio e il mare|Ernest Hemingway|r|c|d|1|2|Un pescatore, un pesce enorme e la voglia di non arrendersi.
+fattoria degli animali|La fattoria degli animali|George Orwell|ri|d||1|2|Gli animali cacciano il padrone, ma poi qualcuno comanda.
+fahrenheit|Fahrenheit 451|Ray Bradbury|ri|ad|s|1|2|Un mondo dove i pompieri bruciano i libri.
+1984|1984|George Orwell|ri|d|d|2|3|Un uomo sotto gli occhi di un potere che controlla tutto.
+miserabili|I miserabili|Victor Hugo|r|ac|ds|3|2|Un ex galeotto cambia vita per un gesto di bontà.
+delitto e castigo|Delitto e castigo|Fëdor Dostoevskij|ri|cd|ds|3|3|Un delitto, la coscienza e una via d’uscita.
+fratelli karamazov|I fratelli Karamazov|Fëdor Dostoevskij|ri|cd|fd|3|3|Tre fratelli, un padre ucciso e le grandi domande su Dio.
+notti bianche|Le notti bianche|Fëdor Dostoevskij|r|c|a|1|2|Un sognatore, una ragazza e quattro notti.
+padrone del mondo|Il padrone del mondo|Robert H. Benson|r|ad|f|2|3|Un romanzo del 1907 su un mondo che ha dimenticato Dio.
+diario di un curato|Diario di un curato di campagna|Georges Bernanos|r|c|fd|2|3|Un giovane prete malato in una parrocchia difficile.
+storia di un anima|Storia di un’anima|Santa Teresa di Lisieux|s|c|f|2|2|La piccola via, raccontata da chi l’ha vissuta.
+fioretti|I fioretti di san Francesco|Anonimo|s|cl|fa|1|1|Piccole storie di Francesco e dei suoi frati.
+confessioni|Le confessioni|Sant’Agostino|sp|c|fsd|3|3|Un uomo racconta a Dio la sua vita e i suoi errori.
+imitazione di cristo|L’imitazione di Cristo|Anonimo|p|c|fd|2|2|Brevi pensieri per la vita interiore.
+abbraccio|L’abbraccio benedicente|Henri J.M. Nouwen|p|c|df|2|2|Il figlio prodigo, letto davanti a un quadro di Rembrandt.
+filotea|Filotea|San Francesco di Sales|p|c|fs|2|3|Come vivere la fede restando nella vita di tutti i giorni.
+esercizi spirituali|Esercizi spirituali|Sant’Ignazio di Loyola|p|c|sf|1|3|Un cammino di preghiera per scegliere bene. Meglio con una guida.
+uno psicologo nei lager|Uno psicologo nei lager|Viktor Frankl|ci|c|ds|1|2|Un medico sopravvissuto cerca che cosa dà senso alla vita.
+arte di amare|L’arte di amare|Erich Fromm|ci|c|a|1|3|L’amore non è solo un sentimento: si impara.
+diario di anna frank|Diario|Anne Frank|s|c|d|2|1|Una ragazza ebrea nascosta scrive ad Amsterdam.
+se questo e un uomo|Se questo è un uomo|Primo Levi|s|cd|d|1|2|Un anno ad Auschwitz, raccontato da chi c’era.
+bianca come il latte|Bianca come il latte, rossa come il sangue|Alessandro D’Avenia|rc|c|ad|2|2|Un ragazzo di sedici anni, l’amore e il dolore.
+cio che inferno non e|Ciò che inferno non è|Alessandro D’Avenia|rs|c|ds|2|2|Un ragazzo di Palermo e don Pino Puglisi.
+wonder|Wonder|R.J. Palacio|rc|cl|ad|2|1|Un bambino con il viso diverso va a scuola per la prima volta.
+gabbiano jonathan|Il gabbiano Jonathan Livingston|Richard Bach|rc|c|s|1|1|Un gabbiano che non si accontenta di volare come gli altri.
+apologia di socrate|Apologia di Socrate|Platone|i|dc|s|1|2|Socrate si difende davanti ai giudici di Atene.
+lettera a una professoressa|Lettera a una professoressa|Scuola di Barbiana|i|d|s|1|2|I ragazzi di don Milani accusano la scuola.
+mondo di sofia|Il mondo di Sofia|Jostein Gaarder|ir|ca|s|3|2|Una ragazza scopre la filosofia attraverso lettere misteriose.`.split('\n').map(x=>{const [q,t,a,g,o,m,l,e,d]=x.split('|');return {q,t,a,g,o,m,l:+l,e:+e,d};});
+let SGR={},sgP=0,sgN=0;
+const sgC='biblessia.sug',sgFig='<svg class="argf" viewBox="0 0 120 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="background:#5b2a6e"><circle cx="60" cy="42" r="34" fill="#ffd95e" opacity=".22"/><path d="M60 78c-10-8-25-10-42-8v17c17-2 32 0 42 7 10-7 25-9 42-7V70c-17-2-32 0-42 8z" fill="#fffaf0"/><path d="M60 78v15M27 77c10-1 19 1 27 5M93 77c-10-1-19 1-27 5" stroke="#b9a887" stroke-width="2" fill="none"/><path d="M60 12l7.600 17.400 18.900 1.800-14.300 12.500 4.200 18.500L60 52.500l-16.400 9.700 4.200-18.500-14.300-12.500 18.900-1.800z" fill="#ffd95e"/><path d="M24 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM98 14l1.500 5 5 1.500-5 1.500-1.500 5-1.500-5-5-1.500 5-1.500zM101 48l1.300 4 4 1.300-4 1.300-1.300 4-1.300-4-4-1.300 4-1.300z" fill="#ffe9b8"/></svg>';
+const sugTile=()=>`<button class="argt sugt" data-arc="sug">${sgFig}<span><b>Suggeriscimi un libro</b><small>Cinque domande veloci e ti dico cosa leggere</small></span></button>`;
+/* com'è un libro della biblioteca: se è tra quelli conosciuti lo so, se no lo capisco dall'argomento e dalla trama */
+const SGK={
+  o:{l:/ironi|umoris|divert|comic|allegr|sorris/,a:/avventur|guerr|battagl|fuga|\bfugg|mister|ladr|indag|viaggi|pericol|drag|segret|giall/,c:/preghier|silenzi|meditaz|anima\b|cuore|profond|raccogl|interior/,d:/polemic|critic|denunci|discut|accus|contesta|\btesi\b|dibattit/},
+  m:{a:/amici|amore|innamor|famigli|fratell|sposa|affett/,s:/scelt|sceglier|vocazion|discern|decision|cambia vita|\bstrada\b|chiamat/,d:/dolor|malatt|malat|\bbui|paur|crisi|ferit|perdon|solitudin|difficil|perdit/,f:/\bdio\b|\bfede\b|preghier|\bgesu|vangel|sant[oaie]\b|chiesa|cristian/}
+};
+const SGA=/pornograf|\bporno|demonolog|esorcis|inquisizion|somma teologica|millenari|vannacci|sessual|celibat|seminari/;
+function sgLibro(f,b){
+  const t=argNorma(f?titOra(f).t:b.title),a=f?titOra(f).a:b.author,tt=t.replace(/ /g,''),k=SGL.find(x=>((' '+t+' ').includes(' '+x.q+' ')||(x.q.length>8&&tt.includes(x.q.replace(/ /g,''))))&&(!a||junkA(a)||x.a==='Anonimo'||x.a.includes(', ')||autStesso(autP(x.a),autP(a)))),tr=(f&&trDi(f))||'',z=argNorma(t+' '+tr),g=argDi(b||null,f||null).join('');
+  if(k) return Object.assign({},k,{g:k.g+g});
+  let o='',m='';for(const i in SGK.o) if(SGK.o[i].test(z)) o+=i;for(const i in SGK.m) if(SGK.m[i].test(z)) m+=i;if(/r/.test(g)) m+='v';
+  return {g,o,m,l:/\bbrev|poche pagine/.test(z)?1:/grande opera|raccolta grande|ciclo/.test(z)?3:0,e:SGA.test(z)?3:/r|s|p/.test(g)?1:2,x:1};
+}
+function sgVoto(x,g,f){
+  const A=SGR,v={n:0,p:[]};if(x.e>+A.chi) return null;
+  if(x.g.includes(A.arg)){v.n+=x.g[0]===A.arg?4:3;v.p.push({r:'è una bella storia',s:'racconta una vita',p:'parla di fede e preghiera',i:'fa pensare',c:'aiuta a crescere'}[A.arg]);}
+  if(x.o.includes(A.tono)){v.n+=x.o[0]===A.tono?3:2;v.p.push({l:'è leggero',a:'è avvincente',c:'è calmo e profondo',d:'fa discutere'}[A.tono]);}
+  if(x.m.includes(A.tema)){v.n+=2;v.p.push({a:'parla di amicizia e amore',s:'c’è di mezzo una scelta',d:'fa compagnia nei momenti difficili',f:'tocca la fede',v:'fa staccare un po’'}[A.tema]);}
+  if(A.lun&&x.l){if(x.l===+A.lun){v.n+=2;v.p.push({1:'è breve',2:'non è troppo lungo',3:'è bello lungo'}[x.l]);}else if(Math.abs(x.l-A.lun)>1) v.n-=2;}
+  if(A.chi==='1'&&x.e===1&&!x.x) v.n+=1;
+  if(g&&f&&g.tot){const a=g.aut[junkA(remA(f))?'':autK(remA(f))];if(a){v.n+=1.5;v.p.push('hai letto «'+a.t+'» dello stesso autore');}}
+  return v.n>=4&&v.p.length>1?v:null;
+}
+function sgTrova(){
+  argPrepara();const [p,tit]=mieiSegni(),g=dConfigured()?gusti(p,U&&U.id,tit):null,qui=[],visti=new Set(),pr=new Set();
+  const dentro=(x,v,o)=>{const t=argNorma(senzaS(o.t));if(!visti.has(t)){visti.add(t);qui.push(Object.assign({v},o));}};
+  if(dConfigured()) for(const f of D.list){
+    if(catOfName(f.name)!=='book'||(f.p&&!D.capo&&!(f.q||[]).some(x=>x.u===D.uid))) continue;const x=sgLibro(f,null);if(x.q) pr.add(x.q);
+    const b=books.find(y=>dFileOf(y)===f);if(b?isDone(b)||P(b).pct>0:RS(f).done||g.via.has(dKey(f))&&!RS(f).toread) continue;const v=sgVoto(x,g,f);if(v) dentro(x,v,{t:titOra(f).t,f});
+  }
+  for(const b of books){if(catOf(b)!=='book'||dFileOf(b)) continue;const x=sgLibro(null,b);if(x.q) pr.add(x.q);if(isDone(b)||P(b).pct>0) continue;const v=sgVoto(x,null,null);if(v) dentro(x,v,{t:b.title,b});}
+  const ho=new Set((dConfigured()?D.list.map(f=>titOra(f).t):[]).concat(books.map(b=>b.title)).map(t=>argNorma(senzaS(t))));
+  const ord=l=>l.sort((x,y)=>y.v.n-x.v.n||x.t.localeCompare(y.t,'it'));
+  return {qui:ord(qui),fuori:ord(SGL.filter(x=>!pr.has(x.q)&&!ho.has(argNorma(x.t))).map(x=>({v:sgVoto(x),t:x.t,x})).filter(x=>x.v))};
+}
+const sgPerche=v=>{const t=v.p.slice(0,3).join(', ');return t[0].toUpperCase()+t.slice(1)+'.';};
+function openSug(){
+  try{SGR=JSON.parse(localStorage.getItem(sgC)||'{}');}catch(e){SGR={};}
+  sgN=0;sgP=SGQ.every(q=>SGR[q[0]]!==undefined&&q[2].some(o=>o[0]===SGR[q[0]]))?SGQ.length:0;if(!sgP) SGR={};
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));sgDis();openSheet('#sheetSug');
+}
+function sgDis(){
+  const B=$('#sgB');
+  if(sgP<SGQ.length){
+    const [k,q,o]=SGQ[sgP];
+    B.innerHTML=`<div class="sgq" aria-label="Domanda ${sgP+1} di ${SGQ.length}">${SGQ.map((_,i)=>`<i${i<=sgP?' class="on"':''}></i>`).join('')}</div><h3 class="dom">${esc(q)}</h3>`+o.map(([v,t,d])=>`<button class="lrow" data-sg="ris" data-v="${v}"${SGR[k]===v?' style="border-color:var(--acc)"':''}><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</button>`).join('')
+      +(sgP?'<div class="gbt"><button class="btn2" data-sg="prima">‹ Domanda prima</button></div>':'<p class="muted">Le risposte restano solo su questo telefono.</p>');
+  }else{
+    const r=sgTrova(),n=3,da=l=>{const m=l.length?sgN*n%Math.max(1,Math.ceil(l.length/n)*n):0;return l.slice(m,m+n);},Q=da(r.qui),Z=da(r.fuori),let1=o=>o.f?consRiga(o.f,`<small>${esc(sgPerche(o.v))}</small>`,`${trDi(o.f)?'<button class="btn" data-sg="trama">Di cosa parla</button>':'<button class="btn" data-sg="apri">Leggilo</button>'}${(b=>b?F(b,'toread'):RS(o.f).toread)(books.find(x=>dFileOf(x)===o.f))?'':'<button class="btn2" data-sg="dopo">Da leggere</button>'}`):`<div class="cnr"><div><b>${esc(o.b.title)}</b>${o.b.author?`<small>${esc(o.b.author)}</small>`:''}<small>${esc(sgPerche(o.v))}</small><div class="gbt"><button class="btn" data-sg="mio" data-b="${esc(o.b.id)}">Leggilo</button></div></div></div>`;
+    const chiede=dConfigured()&&!D.capo&&(D.v||0)>=9;
+    B.innerHTML='<h3>'+(dConfigured()?'Nella biblioteca':'Tra i tuoi libri')+'</h3>'+(Q.map(let1).join('')||'<p class="muted">Qui non ne trovo uno adatto. Guarda sotto, o cambia qualche risposta.</p>')
+      +(Z.length?'<h3>Altri libri che potrebbero piacerti</h3><p class="muted">Questi non sono qui.</p>'+Z.map(o=>`<div class="cnr"><div><b>${esc(o.x.t)}</b><small>${esc(o.x.a)}</small><p>${esc(o.x.d)}</p><small>${esc(sgPerche(o.v))}</small>${chiede?`<div class="gbt"><button class="btn2" data-sg="chiedi" data-q="${esc(o.x.q)}">Chiedilo al bibliotecario</button></div>`:''}</div></div>`).join(''):'')
+      +`<div class="gbt" style="margin-top:16px">${r.qui.length>n||r.fuori.length>n?'<button class="btn" data-sg="altri">Mostrami altri</button>':''}<button class="btn2" data-sg="rifai">Rifai il test</button></div>`;
+  }
+  $('#sheetSug').scrollTop=0;
+}
+$('#sgB').onclick=async e=>{
+  const x=e.target.closest('[data-sg]');if(!x) return;const a=x.dataset.sg;
+  if(a==='ris'){SGR[SGQ[sgP][0]]=x.dataset.v;sgP++;if(sgP===SGQ.length){sgN=0;try{localStorage.setItem(sgC,JSON.stringify(SGR));}catch(q){}}sgDis();return;}
+  if(a==='prima'){sgP--;sgDis();return;}
+  if(a==='rifai'){SGR={};sgP=0;sgDis();return;}
+  if(a==='altri'){sgN++;sgDis();return;}
+  if(a==='mio'){closeSheets();openBook(x.dataset.b);return;}
+  if(a==='chiedi'){const l=SGL.find(q=>q.q===x.dataset.q);closeSheets();await openDes();$('#dsT').value=l.t;$('#dsA').value=l.a==='Anonimo'?'':l.a;return;}
+  const f=D.list.find(q=>q.id===x.closest('[data-cf]').dataset.cf);if(!f) return;const b=books.find(q=>dFileOf(q)===f);
+  if(a==='trama') openTrama(f);
+  else if(a==='apri'){closeSheets();if(b) openBook(b.id);else dDownload(f);}
+  else if(a==='dopo'){if(b) await setF(b,'toread',true);else remSegna(f,{toread:true});x.remove();renderLib();toast('Messo in Da leggere');}
 };
 /* il creatore: a chi consigliare */
 let perT=null;
