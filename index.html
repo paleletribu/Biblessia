@@ -28,7 +28,8 @@ body.t-natale:not(.eink) #lib>.top{--bar:#17502f;--fg:#fff;--mut:#d6e6da;--card:
 .luci{display:none}body.t-natale:not(.eink) .luci{display:block;height:24px;margin:0 0 -6px;overflow:hidden;flex:none;pointer-events:none;position:relative;z-index:2}
 #neve{display:none}body.t-natale:not(.eink) #neve{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}#neve i{position:absolute;top:-30px;color:#8fb4c4;opacity:.55;font-style:normal;animation:cade linear infinite}@keyframes cade{to{transform:translate(26px,110vh) rotate(200deg)}}
 .luci .l1{animation:luce 2.4s ease-in-out infinite}.luci .l2{animation:luce 2.4s ease-in-out 1.2s infinite}@keyframes luce{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){#neve i,.luci g{animation:none}body.t-natale #neve{display:none!important}}
+#manto{display:none}body.t-natale:not(.eink) #manto{display:block;position:relative;height:0;flex:none;pointer-events:none;z-index:4}#manto b{position:absolute;left:0;right:0;bottom:-10px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%2236%22 viewBox=%220 0 300 36%22%3E%3Cpath d=%22M0 17C6 9 20 7 32 11 40 4 58 1 72 7 80 11 88 14 100 13 112 6 126 6 136 10 146 2 166 0 180 6 190 10 200 12 212 12 224 9 236 13 246 11 256 5 272 3 284 9 292 12 296 15 300 17V25C295 29 288 30 283 26 278 23 272 24 268 27 262 32 254 31 250 26 243 23 232 24 226 25 220 30 212 31 207 26 198 23 186 24 178 25 173 33 163 33 159 26 150 23 140 24 132 25 127 29 119 30 114 26 104 23 92 24 84 25 79 31 70 32 66 26 56 23 44 24 36 26 31 30 23 30 19 26 12 23 5 23 0 25Z%22 transform=%22translate(0 1.800)%22 fill=%22%239dbccd%22/%3E%3Cpath d=%22M0 17C6 9 20 7 32 11 40 4 58 1 72 7 80 11 88 14 100 13 112 6 126 6 136 10 146 2 166 0 180 6 190 10 200 12 212 12 224 9 236 13 246 11 256 5 272 3 284 9 292 12 296 15 300 17V25C295 29 288 30 283 26 278 23 272 24 268 27 262 32 254 31 250 26 243 23 232 24 226 25 220 30 212 31 207 26 198 23 186 24 178 25 173 33 163 33 159 26 150 23 140 24 132 25 127 29 119 30 114 26 104 23 92 24 84 25 79 31 70 32 66 26 56 23 44 24 36 26 31 30 23 30 19 26 12 23 5 23 0 25Z%22 fill=%22%23fff%22 stroke=%22%23bcd3df%22 stroke-width=%221%22/%3E%3Cg fill=%22%23dce9f0%22%3E%3Ccircle cx=%2252%22 cy=%2213%22 r=%221.500%22/%3E%3Ccircle cx=%2262%22 cy=%2218%22 r=%221.200%22/%3E%3Ccircle cx=%22118%22 cy=%2216%22 r=%221.400%22/%3E%3Ccircle cx=%22160%22 cy=%2211%22 r=%221.600%22/%3E%3Ccircle cx=%22171%22 cy=%2217%22 r=%221.200%22/%3E%3Ccircle cx=%22231%22 cy=%2218%22 r=%221.300%22/%3E%3Ccircle cx=%22270%22 cy=%2214%22 r=%221.500%22/%3E%3Ccircle cx=%2218%22 cy=%2217%22 r=%221.200%22/%3E%3C/g%3E%3C/svg%3E") repeat-x 50% 100%/300px 36px;transform-origin:50% 72%;animation:posa 45s ease-out both}#manto i{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:#e3eff5;box-shadow:0 0 2px 1px #a9c6d6;opacity:0;animation:fiocca linear infinite}@keyframes posa{from{transform:scaleY(.3)}to{transform:none}}@keyframes fiocca{0%{transform:translate(-14px,-150px);opacity:0}15%{opacity:.95}92%{opacity:.95}to{transform:translate(8px,0);opacity:0}}
+@media (prefers-reduced-motion:reduce){#manto b{animation:none}#manto i{display:none}#neve i,.luci g{animation:none}body.t-natale #neve{display:none!important}}
 .temi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.temi button{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 10px;border:2px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--fg);font:600 15px system-ui;text-align:left}.temi button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.temi span{width:44px;height:38px;flex:none;border-radius:8px;border:1px solid rgba(128,128,128,.5);display:flex;align-items:center;justify-content:center;font:700 17px Georgia,serif;position:relative}.temi span:after{content:'';position:absolute;right:4px;bottom:4px;width:9px;height:9px;border-radius:50%;background:var(--p)}
 .hidden{display:none!important}
 .view{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -342,9 +343,10 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.4</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.5</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
+  <div id="manto" aria-hidden="true"></div>
   <nav id="tabs" aria-label="Pagine"></nav>
   <input type="file" id="file" accept=".epub,.txt,.fb2,.html,.htm,.pdf,.mobi,.azw,.azw3,.prc,application/epub+zip,application/pdf,text/plain" multiple hidden>
   <input type="file" id="fileDir" webkitdirectory multiple hidden>
@@ -471,6 +473,9 @@ body.eink .seg button.on{outline:3px solid #000}
 </div>
 <div id="sheetMsg" class="sheet hidden">
   <h2>Messaggi</h2><p class="muted">Tocca una persona per scriverle. Vi leggete solo voi due.</p><div id="msL"></div>
+</div>
+<div id="sheetBen" class="sheet hidden">
+  <h2>Messaggio di benvenuto</h2><p class="muted" id="bnS"></p><textarea id="bnT" rows="6" maxlength="1000" aria-label="Messaggio di benvenuto" placeholder="Per esempio: Benvenuto! Spero che questi libri ti siano utili." style="width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;border:1px solid var(--bd);border-radius:12px;background:transparent;color:inherit"></textarea><div class="gbt" id="bnB"></div>
 </div>
 <div id="sheetChat" class="sheet hidden">
   <div class="chT"><h2 id="chTit"></h2><button class="btn2" id="chX">Chiudi</button></div>
@@ -1518,6 +1523,7 @@ function addobbi(){
   for(let i=0;i<n*2;i++){filo+=` q${p/2} 13 ${p} 0`;const x=i*p+p/2;l[i%2]+=`<rect x="${x-2.5}" y="8" width="5" height="4" rx="1" fill="#17502f"/><ellipse cx="${x}" cy="16.5" rx="4.2" ry="5.6" fill="${col[i%4]}"/>`;}
   const svg=`<svg width="${n*2*p}" height="24" aria-hidden="true"><path d="${filo}" fill="none" stroke="#17502f" stroke-width="1.6"/><g class="l1">${l[0]}</g><g class="l2">${l[1]}</g></svg>`;
   $('#lib>.top').insertAdjacentHTML('afterend','<div class="luci">'+svg+'</div>');$('#start>div').insertAdjacentHTML('afterbegin','<div class="luci" style="margin:0 0 8px">'+svg+'</div>');
+  $('#manto').innerHTML='<b></b>'+Array.from({length:12},(_,i)=>`<i style="left:${(4+i*8.1+(i*37%5)).toFixed(1)}%;animation-duration:${4+i*13%5}s;animation-delay:-${(i*2.3%7).toFixed(1)}s"></i>`).join('');   // la neve che si posa sulla barra in basso
   const d=document.createElement('div');d.id='neve';d.setAttribute('aria-hidden','true');
   for(let i=0;i<13;i++) d.insertAdjacentHTML('beforeend',`<i style="left:${(i*37+5)%97}%;font-size:${11+i*5%13}px;animation-duration:${11+i*7%9}s;animation-delay:-${i*3%17}s">❄</i>`);
   $('#lib').append(d);
@@ -3024,7 +3030,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 24;
+const VERSIONE = 25;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
 const FILE_AUTORI = '_autori-biblessia.json';
@@ -3161,7 +3167,9 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     if (io.capo && p.me) segnaCapo(bib, p.me);
+    try { daiBenvenuto(bib, io); } catch (e) {}      // se non riesce adesso, ci riprova alla prossima apertura
     const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid), au: leggi('f:' + bib.id) || 0, tr: leggi('h:' + bib.id) || 0 };
+    if (io.capo) { const be = benvenuto(bib); r.ben = be ? { t: be.t, si: be.si ? 1 : 0 } : null; }
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length + richiesteConsigli(bib).length : 0);
     return r;
   }
@@ -3256,6 +3264,13 @@ function gestisci(p) {
 
   // --- solo il proprietario dello script ---
   if (!io.capo) return { error: 'solo il proprietario della biblioteca può farlo' };
+  if (a === 'benvenuto') return conBlocco(function () {
+    const t = String(p.testo || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1000), v = leggi('z:' + bib.id);
+    if (p.si && !t) return { error: 'scrivi il messaggio' };
+    const b = { t: t || (v ? v.t : ''), si: p.si ? 1 : 0, n: nomeLettore(p.n) || (v && v.n) || bib.nome, da: v && v.si && p.si ? v.da : Date.now() };
+    scrivi('z:' + bib.id, b);
+    return { ok: true, ben: { t: b.t, si: b.si } };
+  });
   if (a === 'modbib') return conBlocco(function () {
     const nome = pulito(p.nome, 40);
     if (!nomeLibero(nome, 'b:' + bib.id)) return { error: 'questo nome esiste già' };
@@ -3502,6 +3517,36 @@ function scriviAPiu(p, bib) {
     for (const q in nuove) scrivi(q, nuove[q]);
   });
   return { ok: true, n: l.length };
+}
+/* il messaggio di benvenuto: z:<bib> = { t, si, n, da }. Lo riceve una volta sola chi entra da quel momento in poi, nella sua conversazione */
+function benvenuto(bib) {
+  const b = leggi('z:' + bib.id);
+  if (b || !CENTRALE || bib.id !== biblioteche()[0].id) return b;
+  // la prima volta, in questa biblioteca, vale il primo messaggio già mandato a tutti
+  const j = leggiChat(fileChat(bib)), n = {};
+  for (const k in j) if (k !== 'tutti') j[k].forEach(function (x) { if (x.u === 'capo') { const q = x.ts + '|' + x.t; (n[q] = n[q] || { x: x, c: 0 }).c++; } });
+  const l = Object.keys(n).map(function (q) { return n[q]; }).filter(function (y) { return y.c >= 5; }).sort(function (a, c) { return a.x.ts - c.x.ts; });
+  const r = l.length ? { t: l[0].x.t, si: 1, n: l[0].x.n, da: l[0].x.ts } : { t: '', si: 0, n: bib.nome, da: 0 };
+  scrivi('z:' + bib.id, r);
+  return r;
+}
+function daiBenvenuto(bib, io) {
+  if (io.capo || !io.k) return;
+  const q = 'u:' + bib.id + ':' + io.k, u0 = leggi(q);
+  if (!u0 || u0.be) return;
+  const b = benvenuto(bib);
+  if (!b || !b.si || !b.t || u0.ts < b.da) return;
+  conBlocco(function () {
+    const u = leggi(q);
+    if (!u || u.be) return;
+    const f = fileChat(bib), j = leggiChat(f), k = filo(u.uid);
+    if (!(j[k] || []).some(function (x) { return x.w || (x.u === 'capo' && x.t === b.t); })) {      // chi rientra, o ha un altro telefono, non lo riceve due volte
+      const x = { i: Utilities.getUuid().slice(0, 12), u: 'capo', n: b.n || bib.nome, t: b.t, ts: Date.now(), b: 1, w: 1 };
+      j[k] = (j[k] || []).concat(x).slice(-200);
+      salvaChat(bib, f, j, u.uid, x);
+    }
+    u.be = 1; scrivi(q, u);
+  });
 }
 function cancellaChat(p, bib, io) {
   const con = conChi(p, bib, io), io1 = io.capo ? 'capo' : io.uid, tutto = io.capo || (con === 'tutti' && io.ruolo === 'bibliotecario');
@@ -4502,7 +4547,7 @@ async function dSync(quiet){
     {let c=0;for(const f of D.list){const q=RC[dTitle(f.name)];if(!q||q.i===f.id) continue;if(q.i) q.m=0;q.i=f.id;c=1;}if(c) saveRC();}
     if(!D.visti) D.visti=D.list.map(f=>f.id);   // prima volta: niente avviso
     {const v=D.premi||[],l=j.premi||[],nu=l.filter(x=>!v.some(y=>y.t===x.t&&y.ts===x.ts));D.premi=l;if(nu.length&&!cur) setTimeout(()=>{if(!cur&&$('#back').classList.contains('hidden')) festa(nu);},700);}
-    D.cons=j.cons||[];D.avvisi=j.avvisi||[];D.via=j.via||[];D.chat=j.chat||null;ricordaChiave(D);if(!D.capo&&!D.tel&&j.v>=19&&telefono()){D.tel=true;dPost({a:'telefono',d:telefono()}).catch(()=>{D.tel=false;});}
+    D.cons=j.cons||[];D.avvisi=j.avvisi||[];D.via=j.via||[];D.chat=j.chat||null;D.ben=j.ben||null;ricordaChiave(D);if(!D.capo&&!D.tel&&j.v>=19&&telefono()){D.tel=true;dPost({a:'telefono',d:telefono()}).catch(()=>{D.tel=false;});}
     if(typeof D.chL!=='object'||!D.chL) D.chL={};saveD();titoloBib();autAggiorna(j.au);trAggiorna(j.tr);setTimeout(()=>{avvisiTolti();if(consNuovi().length&&!cur&&$('#back').classList.contains('hidden')&&$('#who').classList.contains('hidden')) openCons();},900);
     const pr=j.progress||{};sgRicevi(pr);
     prPrendi(Object.assign({},pr,pend));
@@ -4553,13 +4598,24 @@ function openChat(con,nome){
 async function openMsg(){
   const d=D,dis=g=>{
     const m=u=>(D.chat.pp||{})[u]||{},l=g.persone.filter(x=>x.u).sort((a,b)=>(m(b.u).ts||0)-(m(a.u).ts||0)||a.n.localeCompare(b.n,'it'));
-    $('#msL').innerHTML=(l.length>1?'<button class="lrow" data-ms="" data-mt="1"><b>Scrivi a più persone</b><small>A tutti o a chi scegli: ognuno lo riceve da solo</small></button>':'')+(D.chat.g?`<button class="lrow" data-ms="tutti"><b>Chat di tutti ${nuovo('tutti',D.chat.g)?pall('nuovi'):''}</b><small>La leggono tutti</small></button>`:'')+(l.map(x=>{const q=m(x.u);return `<button class="lrow" data-ms="${esc(x.u)}" data-n="${esc(x.n)}"><b>${esc(x.n)} ${nuovo(x.u,q)?pall('nuovo'):''}</b><small>${q.ts?'Ultimo messaggio: '+new Date(q.ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nessun messaggio'}</small></button>`;}).join('')||'<p class="muted">Non c’è ancora nessuno nella biblioteca.</p>');
+    $('#msL').innerHTML=(D.capo?`<button class="lrow" data-ms="" data-mb="1"><b>Messaggio di benvenuto</b><small>${D.ben&&D.ben.si?'Acceso: arriva da solo a chi entra':'Spento'}</small></button>`:'')+(l.length>1?'<button class="lrow" data-ms="" data-mt="1"><b>Scrivi a più persone</b><small>A tutti o a chi scegli: ognuno lo riceve da solo</small></button>':'')+(D.chat.g?`<button class="lrow" data-ms="tutti"><b>Chat di tutti ${nuovo('tutti',D.chat.g)?pall('nuovi'):''}</b><small>La leggono tutti</small></button>`:'')+(l.map(x=>{const q=m(x.u);return `<button class="lrow" data-ms="${esc(x.u)}" data-n="${esc(x.n)}"><b>${esc(x.n)} ${nuovo(x.u,q)?pall('nuovo'):''}</b><small>${q.ts?'Ultimo messaggio: '+new Date(q.ts).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nessun messaggio'}</small></button>`;}).join('')||'<p class="muted">Non c’è ancora nessuno nella biblioteca.</p>');
   };
   if(gMem()) dis(G);else $('#msL').innerHTML='<p class="muted"><span class="spin"></span> Leggo le persone…</p>';
   openSheet('#sheetMsg');
   try{await gLeggi();if(D!==d||!aperto('#sheetMsg')) return;dis(G);}catch(e){if(!G) $('#msL').textContent='Non riuscito: '+e.message;}
 }
-$('#msL').onclick=e=>{const b=e.target.closest('[data-ms]');if(b&&b.dataset.mt){if(ci21()) openGente({m:'msg',tutti:true});return;}if(b) openChat(b.dataset.ms,b.dataset.n);};
+function openBen(){
+  if((D.v||0)<25){toast('Serve lo script nuovo: lo trovi in Gestisci');return;}
+  const si=!!(D.ben&&D.ben.si);$('#bnT').value=D.ben&&D.ben.t||'';$('#bnS').textContent=(si?'È acceso. ':'È spento. ')+'Arriva da solo, una volta sola, a chi entra nella biblioteca da adesso in poi. Se risponde, lo leggi solo tu.';
+  $('#bnB').innerHTML=`<button class="btn" data-bn="si">${si?'Salva':'Accendi'}</button>${si?'<button class="btn2" data-bn="no">Spegni</button>':''}`;
+  document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetBen');
+}
+$('#bnB').onclick=async e=>{
+  const b=e.target.closest('[data-bn]');if(!b) return;const si=b.dataset.bn==='si',t=$('#bnT').value.trim(),d=D;if(si&&!t){toast('Scrivi il messaggio');return;}
+  b.disabled=true;try{const j=await dPost({a:'benvenuto',testo:t,si,n:U&&U.name||''});d.ben=j.ben;saveD();toast(si?'Salvato: arriva a chi entra':'Spento');if(D===d) openMsg0();}catch(x){b.disabled=false;toast('Non riuscito: '+x.message);}
+};
+const openMsg0=()=>{document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));return openMsg();};
+$('#msL').onclick=e=>{const b=e.target.closest('[data-ms]');if(b&&b.dataset.mb){openBen();return;}if(b&&b.dataset.mt){if(ci21()) openGente({m:'msg',tutti:true});return;}if(b) openChat(b.dataset.ms,b.dataset.n);};
 async function chLeggi(giu){
   clearTimeout(CH.t);const c=CH;if(!chAperta()||c.d!==D) return;
   if(!document.hidden) try{

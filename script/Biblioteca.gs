@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 24;
+const VERSIONE = 25;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
 const FILE_AUTORI = '_autori-biblessia.json';
@@ -145,7 +145,9 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     if (io.capo && p.me) segnaCapo(bib, p.me);
+    try { daiBenvenuto(bib, io); } catch (e) {}      // se non riesce adesso, ci riprova alla prossima apertura
     const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid), au: leggi('f:' + bib.id) || 0, tr: leggi('h:' + bib.id) || 0 };
+    if (io.capo) { const be = benvenuto(bib); r.ben = be ? { t: be.t, si: be.si ? 1 : 0 } : null; }
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length + richiesteConsigli(bib).length : 0);
     return r;
   }
@@ -240,6 +242,13 @@ function gestisci(p) {
 
   // --- solo il proprietario dello script ---
   if (!io.capo) return { error: 'solo il proprietario della biblioteca può farlo' };
+  if (a === 'benvenuto') return conBlocco(function () {
+    const t = String(p.testo || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1000), v = leggi('z:' + bib.id);
+    if (p.si && !t) return { error: 'scrivi il messaggio' };
+    const b = { t: t || (v ? v.t : ''), si: p.si ? 1 : 0, n: nomeLettore(p.n) || (v && v.n) || bib.nome, da: v && v.si && p.si ? v.da : Date.now() };
+    scrivi('z:' + bib.id, b);
+    return { ok: true, ben: { t: b.t, si: b.si } };
+  });
   if (a === 'modbib') return conBlocco(function () {
     const nome = pulito(p.nome, 40);
     if (!nomeLibero(nome, 'b:' + bib.id)) return { error: 'questo nome esiste già' };
@@ -486,6 +495,36 @@ function scriviAPiu(p, bib) {
     for (const q in nuove) scrivi(q, nuove[q]);
   });
   return { ok: true, n: l.length };
+}
+/* il messaggio di benvenuto: z:<bib> = { t, si, n, da }. Lo riceve una volta sola chi entra da quel momento in poi, nella sua conversazione */
+function benvenuto(bib) {
+  const b = leggi('z:' + bib.id);
+  if (b || !CENTRALE || bib.id !== biblioteche()[0].id) return b;
+  // la prima volta, in questa biblioteca, vale il primo messaggio già mandato a tutti
+  const j = leggiChat(fileChat(bib)), n = {};
+  for (const k in j) if (k !== 'tutti') j[k].forEach(function (x) { if (x.u === 'capo') { const q = x.ts + '|' + x.t; (n[q] = n[q] || { x: x, c: 0 }).c++; } });
+  const l = Object.keys(n).map(function (q) { return n[q]; }).filter(function (y) { return y.c >= 5; }).sort(function (a, c) { return a.x.ts - c.x.ts; });
+  const r = l.length ? { t: l[0].x.t, si: 1, n: l[0].x.n, da: l[0].x.ts } : { t: '', si: 0, n: bib.nome, da: 0 };
+  scrivi('z:' + bib.id, r);
+  return r;
+}
+function daiBenvenuto(bib, io) {
+  if (io.capo || !io.k) return;
+  const q = 'u:' + bib.id + ':' + io.k, u0 = leggi(q);
+  if (!u0 || u0.be) return;
+  const b = benvenuto(bib);
+  if (!b || !b.si || !b.t || u0.ts < b.da) return;
+  conBlocco(function () {
+    const u = leggi(q);
+    if (!u || u.be) return;
+    const f = fileChat(bib), j = leggiChat(f), k = filo(u.uid);
+    if (!(j[k] || []).some(function (x) { return x.w || (x.u === 'capo' && x.t === b.t); })) {      // chi rientra, o ha un altro telefono, non lo riceve due volte
+      const x = { i: Utilities.getUuid().slice(0, 12), u: 'capo', n: b.n || bib.nome, t: b.t, ts: Date.now(), b: 1, w: 1 };
+      j[k] = (j[k] || []).concat(x).slice(-200);
+      salvaChat(bib, f, j, u.uid, x);
+    }
+    u.be = 1; scrivi(q, u);
+  });
 }
 function cancellaChat(p, bib, io) {
   const con = conChi(p, bib, io), io1 = io.capo ? 'capo' : io.uid, tutto = io.capo || (con === 'tutti' && io.ruolo === 'bibliotecario');
