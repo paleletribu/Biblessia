@@ -337,7 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 84</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 85</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -428,7 +428,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <h2 id="cmTitle" style="font-size:17px"></h2>
   <h3>Lettura</h3><div class="hgr"><button class="htl" id="cmLeggo"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="book"></svg><span></span></button><button class="htl" id="cmFin"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="check"></svg><span></span></button></div>
   <h3>Condividi</h3><div class="hgr"><button class="htl" id="cmInv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="inv"></svg><span>Invita qualcuno a leggerlo</span></button><button class="htl" id="cmTra"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="msg"></svg><span>Di cosa parla</span></button><button class="htl" id="cmCons"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="msg"></svg><span></span></button><button class="htl" id="cmShare"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="share"></svg><span>Condividi il file</span></button><button class="htl" id="cmKin"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tele"></svg><span>Invia a Kindle</span></button><button class="htl" id="cmPriv"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lock"></svg><span></span></button></div>
-  <h3>Sistema il libro</h3><div class="hgr"><button class="htl" id="cmEdit"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="pen"></svg><span>Modifica titolo e autore</span></button><button class="htl" id="cmArg"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tag"></svg><span></span></button><button class="htl" id="cmCov"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="img"></svg><span>Cambia copertina</span></button><button class="htl" id="cmCorr"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="fix"></svg><span>Correggi il libro</span></button><button class="htl" id="cmMano"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="check"></svg><span></span></button><button class="htl" id="cmTrad"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lin"></svg><span>Traduci in italiano</span></button><button class="htl" id="cmMove"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="camb"></svg><span></span></button></div>
+  <h3>Sistema il libro</h3><div class="hgr"><button class="htl" id="cmEdit"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="pen"></svg><span>Titolo, autore e ISBN</span></button><button class="htl" id="cmArg"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tag"></svg><span></span></button><button class="htl" id="cmCov"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="img"></svg><span>Cambia copertina</span></button><button class="htl" id="cmCorr"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="fix"></svg><span>Correggi il libro</span></button><button class="htl" id="cmMano"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="check"></svg><span></span></button><button class="htl" id="cmTrad"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="lin"></svg><span>Traduci in italiano</span></button><button class="htl" id="cmMove"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="camb"></svg><span></span></button></div>
   <h3>Elimina</h3><div class="hgr"><button class="htl" id="cmDel"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="tele"></svg><span>Elimina dal telefono</span></button><button class="htl" id="cmDrv" style="color:#dc2626"><svg viewBox="0 0 24 24" aria-hidden="true" data-ic="cest"></svg><span></span></button></div>
 </div>
 <div id="sheetInv" class="sheet hidden">
@@ -584,9 +584,10 @@ body.eink .seg button.on{outline:3px solid #000}
   <input type="file" id="cvFile" accept="image/*" hidden>
 </div>
 <div id="sheetEdit" class="sheet hidden">
-  <h2 style="font-size:17px">Titolo e autore</h2>
+  <h2 style="font-size:17px">Titolo, autore e ISBN</h2>
   <div class="row2"><input id="edTitle" type="text" placeholder="Titolo" style="width:100%"></div>
   <div class="row2"><input id="edAuthor" type="text" placeholder="Autore" style="width:100%"></div>
+  <div class="row2" id="edI"><input id="edIsbn" type="text" inputmode="numeric" autocomplete="off" placeholder="ISBN (13 numeri dietro il libro)" aria-label="ISBN" style="width:100%"></div>
   <div class="row2" id="edNote" style="font-size:13px;opacity:.7"></div>
   <div class="gbt"><button class="btn" id="edSave">Salva</button><button class="btn2" id="edCerca">Cercalo su internet</button></div>
   <div id="edL"></div>
@@ -929,6 +930,7 @@ async function parseEpub(buf){
     return out;
   };
   const isbn=async()=>{
+    const mio=[...opf.getElementsByTagNameNS('*','identifier')].find(e=>e.getAttribute('id')==='isbn-biblessia'),im=mio?isbnTutti(mio.textContent):[];if(im.length) return im;   // quello scritto a mano vale per tutti
     let t=[...opf.getElementsByTagNameNS('*','identifier')].map(e=>e.textContent).join(' ; ');
     for(const sp of [...new Set([...spine.slice(0,6),...spine.slice(-3)])]){const x=await text(sp);if(x) t+=' ; '+x.slice(0,60000).replace(/<[^>]+>/g,' ');}
     return isbnTutti(t);
@@ -2073,9 +2075,15 @@ $('#cmEdit').onclick=()=>{
   const t=tgt;if(!t) return;if(t.b&&!t.f) t.f=dFileOf(t.b)||t.f;edDopo=null;
   $('#edTitle').value=t.b?t.b.title:remT(t.f);
   $('#edAuthor').value=t.b?(t.b.author||''):remA(t.f);$('#edL').innerHTML='';
-  $('#edNote').textContent=t.f?(canEdit()?'Il titolo e l’autore vengono scritti dentro il file su Drive: li vedono tutti.':'Cambia solo qui.'):'Il libro non è su Drive: cambia solo su questo dispositivo.';
-  closeSheets();openSheet('#sheetEdit');
+  $('#edNote').textContent=t.f?(canEdit()?'Tutto viene scritto dentro il file su Drive: lo vedono tutti.':'Cambia solo qui.'):'Il libro non è su Drive: cambia solo su questo dispositivo.';
+  closeSheets();openSheet('#sheetEdit');edIsbnDi(t);
 };
+/* l'ISBN che c'è già nel libro */
+let edIs='';
+async function edIsbnDi(t){
+  const i=$('#edIsbn'),si=!!t.f&&canEdit()&&fmtOf(t.f.name)==='epub'&&+t.f.size<=30e6;edIs='';i.value='';$('#edI').classList.toggle('hidden',!si);if(!si) return;
+  try{const v=(await (await parseEpub(await (await nuoBlob(t.f)).arrayBuffer())).isbn())[0]||'';if(tgt===t&&v&&!i.value){edIs=v;i.value=v;}}catch(e){}
+}
 /* scrive titolo, autore e copertina dentro l'EPUB */
 async function scriviDentro(blob,m){
   const ep=await parseEpub(await blob.arrayBuffer()),zip=ep.zip,dec=new TextDecoder('utf-8'),leggi=async n=>dec.decode(await zip.get(n)).replace(/^\uFEFF/,''),cambi=new Map(),DC='http://purl.org/dc/elements/1.1/';
@@ -2088,6 +2096,11 @@ async function scriviDentro(blob,m){
     via(e);l.slice(1).forEach(x=>{if(n==='title'||!/^(?!aut)\w/.test(x.getAttribute('opf:role')||'')){via(x);x.remove();}});
   };
   if(m.title) metti('title',m.title);if(m.title){if(m.author) metti('creator',m.author);else [...md.getElementsByTagNameNS(DC,'creator')].forEach(x=>x.remove());}
+  if(m.isbn){
+    let e=[...md.getElementsByTagNameNS(DC,'identifier')].find(x=>x.getAttribute('id')==='isbn-biblessia');
+    if(!e){e=d.createElementNS(DC,'dc:identifier');e.setAttribute('id','isbn-biblessia');md.appendChild(e);}
+    e.textContent='urn:isbn:'+m.isbn;
+  }
   if(m.cover){
     const im=await createImageBitmap(m.cover),q=Math.min(1,1000/im.width,1600/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*q);c.height=Math.round(im.height*q);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
     const dati=async t=>new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,t,.88))).arrayBuffer()),it=[...d.getElementsByTagNameNS('*','item')],perc=i=>resolveFull(dir,i.getAttribute('href')).path,mc=[...md.getElementsByTagNameNS('*','meta')].find(x=>x.getAttribute('name')==='cover');
@@ -2099,7 +2112,7 @@ async function scriviDentro(blob,m){
   }
   cambi.set(op,scriviDoc(d));
   const nuovo=await scriviZip(zip,cambi),e2=await parseEpub(await nuovo.arrayBuffer());
-  if(e2.spine.length!==ep.spine.length||(m.title&&e2.title!==m.title.trim())) throw new Error('il controllo non torna, non ho cambiato niente');
+  if(e2.spine.length!==ep.spine.length||(m.title&&e2.title!==m.title.trim())||(m.isbn&&(await e2.isbn())[0]!==m.isbn)) throw new Error('il controllo non torna, non ho cambiato niente');
   return nuovo;
 }
 /* cambia il libro nella biblioteca (e la copia che è qui). m = {title, author, cover} */
@@ -2117,15 +2130,20 @@ async function salvaMeta(t,m){
 $('#edSave').onclick=async()=>{
   const t=tgt,b=$('#edSave');if(!t) return;const title=$('#edTitle').value.replace(/\s+/g,' ').trim(),author=$('#edAuthor').value.replace(/\s+/g,' ').trim();
   if(!title){toast('Scrivi il titolo');return;}
-  const k=t.f&&dKey(t.f),dopo=edDopo;closeSheets();lavoro('meta','Salvo titolo e autore nel libro…',null);
-  try{await salvaMeta(t,{title,author});if(k&&t.f) titFatto(k,dKey(t.f));renderLib();toast(t.f&&canEdit()?'Salvato dentro il libro':'Salvato');if(t.f) dSync(true);if(dopo) openTit();}
+  const sI=$('#edI').classList.contains('hidden')?'':$('#edIsbn').value.trim(),nI=sI&&sI!==edIs?isbnDi(sI):'';if(sI&&sI!==edIs&&!nI){toast('L’ISBN non torna: ricontrolla i numeri. Sono 13 e cominciano per 978 o 979');$('#edIsbn').focus();return;}
+  const k=t.f&&dKey(t.f),dopo=edDopo;closeSheets();lavoro('meta','Salvo nel libro…',null);
+  try{await salvaMeta(t,Object.assign({title,author},nI?{isbn:nI}:{}));if(nI) edTrama(t.f);if(k&&t.f) titFatto(k,dKey(t.f));renderLib();toast(t.f&&canEdit()?'Salvato dentro il libro':'Salvato');if(t.f) dSync(true);if(dopo==='tm') openTrame();else if(dopo) openTit();}
   catch(e){console.error(e);toast('Non riuscito: '+e.message);}finally{lavoro('meta');}
 };
+/* con l'ISBN nuovo si cerca subito la trama, se manca */
+async function edTrama(f){
+  if(!f||trDi(f)) return;try{const x=await trCerca(f);if(x.t&&!trDi(f)){trMetti(f,x.t);renderLib();if(aperto('#sheetTrame')) tmDis();await trManda();toast('Trovata anche la trama');}else if(!x.t) toast('ISBN salvato. Con questo codice la trama non c’è');}catch(e){}
+}
 $('#edCerca').onclick=async()=>{
   const t=tgt,b=$('#edCerca');if(!t) return;b.disabled=true;$('#edL').innerHTML=barra('Leggo il libro e lo cerco…');
   try{
     let bl=null;if(t.f&&fmtOf(t.f.name)==='epub'&&+t.f.size<3e7) bl=await nuoBlob(t.f);else if(t.b&&(t.b.fmt||'epub')==='epub'&&t.b.kind!=='text') bl=await rq(store('files').get(t.b.id));
-    const x=await titCerca($('#edTitle').value,$('#edAuthor').value,bl,t.f?t.f.name:'');if(tgt!==t||!aperto('#sheetEdit')) return;
+    const x=await titCerca($('#edTitle').value,$('#edAuthor').value,bl,t.f?t.f.name:''),iS=$('#edI').classList.contains('hidden')?'':isbnDi($('#edIsbn').value),mI=iS&&await isbnMeta(iS);if(tgt!==t||!aperto('#sheetEdit')) return;if(mI) x.l=[{t:mI.title,a:mI.author,d:'dal codice ISBN'},...x.l.filter(c=>argNorma(c.t)!==argNorma(mI.title))];
     $('#edL').innerHTML=x.l.length?'<p class="muted">Tocca quello giusto, poi Salva.</p>'+x.l.slice(0,8).map((c,i)=>`<button class="lrow" data-ed="${i}"><b>${esc(c.t)}</b><small>${esc(c.a||'')}${c.a?' · ':''}${esc(c.d)}</small></button>`).join(''):`<p class="muted">${x.rete?'Non l’ho trovato. Prova a scrivere qualche parola del titolo o l’autore e cerca di nuovo.':'Internet non risponde: riprova più tardi.'}</p>`;
     $('#edL').onclick=e=>{const q=e.target.closest('[data-ed]');if(!q) return;const c=x.l[+q.dataset.ed];$('#edTitle').value=c.t;if(c.a) $('#edAuthor').value=c.a;$('#sheetEdit').scrollTop=0;};
   }catch(e){$('#edL').innerHTML='<p class="muted">Non riuscito: '+esc(e.message)+'</p>';}
@@ -2273,9 +2291,10 @@ const trSalva=()=>{try{const {v,m,da,no,pv}=TRB;localStorage.setItem('biblessia.
 const trDi=f=>{const m=trBib().m,k=f&&trK(f.name);return f&&Object.prototype.hasOwnProperty.call(m,k)?String(m[k]):'';};
 const trBt=f=>f&&trDi(f)?`<button class="chiv" data-tra="${esc(f.id)}">Di cosa parla</button>`:'';
 const trManca=()=>dConfigured()?D.list.filter(f=>catOfName(f.name)==='book'&&!trDi(f)):[];
+let trVista='';
 async function trAggiorna(v){
-  const d=D;trBib();
-  if(v&&TRB.v!==v) try{const j=await dCall({a:'trame'});if(D!==d) return;const mie={};for(const k in Object.assign({},TRB.da,TRB.pv)) if(TRB.m[k]) mie[k]=TRB.m[k];TRB.v=j.v;TRB.m=Object.assign({},j.m||{},mie);trSalva();if(libVisible()) renderLib();}catch(e){return;}
+  const d=D,cerca=canEdit()&&(D.v||0)>=23&&trVista!==D.k;trBib();   // Claude può metterle da solo nel file su Drive: chi è bibliotecario guarda una volta per apertura
+  if((v&&TRB.v!==v)||cerca) try{const j=await dCall({a:'trame'});if(D!==d) return;if(cerca) trVista=D.k;const nuova=cerca&&Object.keys(j.m||{}).find(k=>TRB.m[k]!==j.m[k]&&!TRB.da[k]&&!TRB.pv[k]);const mie={};for(const k in Object.assign({},TRB.da,TRB.pv)) if(TRB.m[k]) mie[k]=TRB.m[k];TRB.v=j.v;TRB.m=Object.assign({},j.m||{},mie);if(nuova) TRB.da[nuova]=1;trSalva();if(libVisible()) renderLib();}catch(e){return;}
   if(D!==d) return;
   if(canEdit()&&Object.keys(TRB.pv).length) for(const f of D.list){const k=trK(f.name);if(TRB.pv[k]&&(!f.p||(f.q||[]).length)){delete TRB.pv[k];TRB.da[k]=1;}}   // non è più solo mio
   trManda().catch(()=>{});
@@ -2330,7 +2349,7 @@ function tmDis(msg){
   const l=trManca(),nu=l.filter(f=>!trBib().no[trK(f.name)]),no=l.filter(f=>TRB.no[trK(f.name)]),bt=(a,t,p)=>`<button class="btn${p?'':'2'}" data-tm="${a}">${t}</button>`;
   $('#tmL').innerHTML=(msg||'')+((D.v||0)<23?'<p class="muted">Per farle vedere a tutti serve lo script nuovo: lo trovi in Gestisci. Intanto le vedi solo tu, poi partono da sole.</p>':'')
     +(nu.length?`<div class="gbt">${bt('via',nu.length===1?'Trova la trama di 1 libro':'Trova le trame di '+nu.length+' libri',1)}</div><p class="muted">Tieni aperta questa finestra. Puoi fermarti: riprende da dove eri.</p>`:l.length?'':'<p>Tutti i libri hanno la trama.</p>')+'<div id="tmP"></div>'
-    +(no.length?`<h3>Da far fare a Claude (${no.length})</h3><div class="gcard"><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Tocca qui sotto e scegli <b>Claude</b>: gli arriva un file con l’inizio dei libri. Incolla il messaggio e invia.</li><li>Quando risponde, copia la risposta e torna qui.</li></ol><div class="gbt">${bt('claude',no.length===1?'Falla fare a Claude':'Falle fare a Claude'+(no.length>CLMAX?' (le prime '+CLMAX+')':''),1)}${bt('incolla','Incolla la risposta')}</div><div id="tmI" class="hidden"><textarea id="tmT" rows="6" aria-label="Risposta di Claude" placeholder="Incolla qui la risposta di Claude" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;font:inherit;border:1px solid var(--bd);border-radius:12px;background:transparent;color:inherit"></textarea><div class="gbt">${bt('metti','Metti le trame',1)}</div></div></div>`+no.map(f=>`<div class="dpr" data-mk="${esc(f.id)}"><div>${esc(titOra(f).t)}<small>${esc(titOra(f).a||'')}</small></div>${bt('uno','A Claude')}${bt('mano','La scrivo io')}</div>`).join('')+`<div class="gbt">${bt('ancora','Ricerca con l’ISBN')}</div>`:'');
+    +(no.length?`<h3>Da far fare a Claude (${no.length})</h3><div class="gcard"><p style="margin:0 0 6px"><b>Il modo più facile:</b> scrivi a Claude, nella chat dove fate Biblessia, <b>«Fai le trame dei libri nuovi»</b>. Legge i libri su Drive e le mette qui da solo.</p></div><div class="gcard"><p style="margin:0 0 6px"><b>Oppure da qui:</b></p><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Tocca qui sotto e scegli <b>Claude</b>: gli arriva un file con l’inizio dei libri. Incolla il messaggio e invia.</li><li>Quando risponde, copia la risposta e torna qui.</li></ol><div class="gbt">${bt('claude',no.length===1?'Falla fare a Claude':'Falle fare a Claude'+(no.length>CLMAX?' (le prime '+CLMAX+')':''),1)}${bt('incolla','Incolla la risposta')}</div><div id="tmI" class="hidden"><textarea id="tmT" rows="6" aria-label="Risposta di Claude" placeholder="Incolla qui la risposta di Claude" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;font:inherit;border:1px solid var(--bd);border-radius:12px;background:transparent;color:inherit"></textarea><div class="gbt">${bt('metti','Metti le trame',1)}</div></div></div>`+no.map(f=>`<div class="dpr" style="flex-wrap:wrap" data-mk="${esc(f.id)}"><div style="flex:1 1 100%">${esc(titOra(f).t)}<small>${esc(titOra(f).a||'')}</small></div>${bt('uno','A Claude')}${bt('mano','La scrivo io')}${fmtOf(f.name)==='epub'?bt('isbn','Metti l’ISBN'):''}</div>`).join('')+`<div class="gbt">${bt('ancora','Ricerca con l’ISBN')}</div>`:'');
 }
 /* le trame che Biblessia non trova le fa Claude: gli si manda l'inizio e un pezzo del mezzo di ogni libro */
 const CLMAX=15;
@@ -2370,6 +2389,7 @@ $('#tmL').onclick=async e=>{
   if(a==='ferma'){titFerma=true;b.disabled=true;b.textContent='Mi fermo…';return;}
   if(a==='ancora'){trBib().no={};trSalva();tmDis();return;}
   if(a==='mano'){const f=D.list.find(x=>x.id===b.closest('[data-mk]').dataset.mk);if(f){openTrama(f);trScrivi();}return;}
+  if(a==='isbn'){const f=D.list.find(x=>x.id===b.closest('[data-mk]').dataset.mk);if(f){tgt={b:books.find(x=>x.key===dKey(f))||null,f};$('#cmEdit').onclick();edDopo='tm';$('#edIsbn').focus();}return;}
   if(a==='claude'||a==='uno'){
     const l=a==='uno'?[D.list.find(x=>x.id===b.closest('[data-mk]').dataset.mk)].filter(Boolean):trManca().filter(f=>TRB.no[trK(f.name)]).slice(0,CLMAX),k=l.map(f=>f.id).join();
     if(clF&&clF.k===k){clInvia();return;}
@@ -2581,6 +2601,8 @@ function covShow(txt,key){
   covKey=key||null;covTxtNow=txt||'';
 }
 /* copertine su internet: con l'ISBN da IBS, Amazon, Open Library e Google; con titolo e autore da Apple Libri e Open Library */
+/* da quello che si scrive a 13 cifre; '' se i numeri non tornano */
+const isbnDi=t=>{const x=String(t||'').toUpperCase().replace(/^\s*(URN:)?ISBN[-:\s]*(1[03][:\s])?/,'').replace(/[\s\-–.]/g,'');if(isbnOk(x)) return x;if(!/^\d{9}[\dX]$/.test(x)||[...x].reduce((s,c,k)=>s+(10-k)*(c==='X'?10:+c),0)%11) return '';const y='978'+x.slice(0,9),q=[...y].reduce((s,c,k)=>s+c*(k%2?3:1),0)%10;return y+(10-q)%10;};
 const isbnOk=i=>/^97[89]\d{10}$/.test(i)&&[...i].reduce((s,c,k)=>s+c*(k%2?3:1),0)%10===0;
 function isbnTutti(t){
   const o=new Set();

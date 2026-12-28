@@ -1,6 +1,7 @@
 {
- "mk": 84,
+ "mk": 85,
  "novita": [
+  "Puoi scrivere l’ISBN di un libro: entra nel file e trova la trama",
   "Titoli: non segnala più come tagliati quelli già giusti",
   "Le trame che Biblessia non trova le può fare Claude",
   "Di cosa parla: la trama di ogni libro, prima di scaricarlo",
