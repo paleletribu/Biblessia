@@ -60,6 +60,8 @@ footer{margin-top:auto;padding:28px 0 6px;text-align:center;font-size:12px;color
 #page .b{outline:none}
 #page,.mispg{max-width:44rem;margin:0 auto;padding:12px 18px 28px}.misura{position:absolute;left:-99999px;top:0;overflow:hidden;visibility:hidden;contain:layout style}
 .b{font-family:var(--font);font-size:var(--fs);line-height:var(--lh);margin:0 0 .7em;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;border-radius:6px}
+.lgq{border:1px solid var(--bd);border-radius:12px;padding:4px 14px;margin-bottom:12px}.lgq summary{font-weight:700;font-size:16px;padding:11px 0;cursor:pointer}.lgq div{padding:8px 0;border-top:1px solid var(--bd)}.lgq small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+::highlight(frase){background-color:var(--hl)}body.eink ::highlight(frase){background-color:transparent;text-decoration:underline 2px}body.frasi .b.reading{background:none;box-shadow:none}
 .b.reading{background:var(--hl);box-shadow:0 0 0 5px var(--hl)}
 .b.t-h1,.b.t-h2,.b.t-h3,.b.t-h4,.b.t-h5,.b.t-h6{text-align:center;font-weight:700;margin:1.1em 0 .8em;line-height:1.3;hyphens:manual}
 .b.t-h1{font-size:1.55em}.b.t-h2{font-size:1.35em}.b.t-h3{font-size:1.2em}.b.t-h4,.b.t-h5,.b.t-h6{font-size:1.05em}
@@ -343,7 +345,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.8</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.9</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -962,6 +964,18 @@ function eNota(a){
   if(/\bnoteref\b/.test(a.getAttribute('epub:type')||'')) return true;
   return /^[\[(]?\s*(\d{1,3}|[*†‡]{1,3})\s*[\])]?$/.test(a.textContent)&&!!(a.querySelector('sup')||(a.closest&&a.closest('sup')));
 }
+/* segni che non vogliono dire niente: «§§§§ - » messi al posto dei titoli, simboli di Word, accenti finiti su lettere rumene */
+const SEGNI={'\uf0b7':'•','\uf0a7':'•','\uf0d8':'•','\uf0fc':'•','\uf02d':'–','ȃ':'à','ȇ':'è','ȋ':'ì','ȏ':'ò','ȗ':'ù'},SEGNI_R=/§{3,}|[\uf0b7\uf0a7\uf0d8\uf0fc\uf02dȃȇȋȏȗ]/;
+const segniTesto=t=>t.replace(/\s*§{3,}\s*(?:[-–—]\s*)?/g,' ').replace(/[\uf0b7\uf0a7\uf0d8\uf0fc\uf02dȃȇȋȏȗ]/g,c=>SEGNI[c]);
+function viaSegni(el){
+  if(!SEGNI_R.test(el.textContent)) return 0;let n=0,dopo=null;
+  for(const t of nodiTesto(el)){
+    if(dopo&&t.nodeValue.trim()){if(dopo===t.parentNode.closest('p,div,h1,h2,h3,h4,h5,h6,li')) t.nodeValue=t.nodeValue.replace(/^\s*[-–—]\s*/,'');if(t.nodeValue.trim()) dopo=null;}
+    if(!SEGNI_R.test(t.nodeValue)) continue;
+    const p=/§{3,}\s*$/.test(t.nodeValue);n+=(t.nodeValue.match(new RegExp(SEGNI_R.source,'g'))||[]).length;t.nodeValue=segniTesto(t.nodeValue);if(p) dopo=t.parentNode.closest('p,div,h1,h2,h3,h4,h5,h6,li');
+  }
+  return n;
+}
 function testoVoce(el){
   const n=[...el.querySelectorAll('a')].filter(eNota);if(!n.length) return el.textContent;
   const segna=new Set(n);let t='';
@@ -987,6 +1001,7 @@ async function chapterBlocks(html,path,zip,urls){
   const body=doc.getElementsByTagName('body')[0];
   const out=[];
   if(!body) return out;
+  if(!tieni) viaSegni(body);
   const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')+1):'';
   cleanDir=dir;cleanPath=path;
   let pending=[];
@@ -6387,9 +6402,9 @@ function tagliata(a,b,sa){
 async function esaminaLibro(ep){
   let tag=0;
   const tr=[],sp=spazStat();let camp='',sa=null;try{sa=await dizionario();}catch(e){}
-  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];let nb=0,divise=0,mezzo=0,scambi=0,brutti=0,tot=0,img=0,pre=null,acc=null,dn=false;const rot=[],nu=[];
+  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];let sgn=0,nb=0,divise=0,mezzo=0,scambi=0,brutti=0,tot=0,img=0,pre=null,acc=null,dn=false;const rot=[],nu=[];
   for(let c=0;c<ep.spine.length;c++){
-    const d=await ep.zip.get(ep.spine[c]);if(!d) continue;const html=dec.decode(d);img+=(html.match(/<(?:img|image)\b/gi)||[]).length;pre=acc=null;dn=false;
+    const d=await ep.zip.get(ep.spine[c]);if(!d) continue;const html=dec.decode(d);sgn+=(html.match(new RegExp(SEGNI_R.source,'g'))||[]).length;img+=(html.match(/<(?:img|image)\b/gi)||[]).length;pre=acc=null;dn=false;
     for(const b of await chapterBlocks(html,ep.spine[c],nullo,[])){
       if(!b.text) continue;const t=b.text;tot+=t.length;
       if(b.type==='p'&&/^\d{1,4}$/.test(t)){nu.push(+t);dn=true;continue;}
@@ -6423,6 +6438,7 @@ async function esaminaLibro(ep){
   if(sonoPagine(nu,mezzo)) g.push('numeri di pagina in mezzo al testo ('+nu.length+')');
   if(scambi>6) g.push('lettere scambiate, come «lnferno» o «I’anima» (circa '+scambi+' volte)');
   if(brutti>2) g.push('lettere accentate rovinate');
+  if(sgn) g.push('segni senza senso, come «§§§§» ('+sgn+')');
   return g;
 }
 /* l'indice stampato spezzato in tante pagine: file di fila con dentro solo un collegamento */
@@ -6454,6 +6470,7 @@ async function correggiEpub(blob){
   let n=0;const guasti=[];for(const x of D0) for(const t of nodiTesto(x.b)) if(sembraRotto(t.nodeValue)) guasti.push([x,t]);
   if(guasti.length>2) for(const [x,t] of guasti){const v=raddrizza(t.nodeValue);if(v!==t.nodeValue){t.nodeValue=v;x.mod=true;n++;}}
   if(n) fatto.push('lettere accentate rimesse a posto ('+n+')');
+  {let k=0;for(const x of D0){const c=viaSegni(x.b);if(c){k+=c;x.mod=true;}}if(k) fatto.push('segni senza senso tolti ('+k+')');}
   const prima=D0.reduce((a,x)=>a+LET(x.b.textContent),0);
   /* pezzi di testo, nell'ordine in cui si leggono */
   const S1='p,div,h1,h2,h3,h4,h5,h6,li,blockquote,pre,dt,dd,td,th,figcaption,caption,hr,img,image',tx=e=>e.textContent.replace(/\s+/g,' ').trim();
@@ -6959,7 +6976,7 @@ $('#clipGo').onclick=async()=>{
   openBook(id);
 };
 let cur=null,userScrolled=false;
-const tts={playing:false,bi:0,si:0,token:0,err:0};
+const tts={playing:false,bi:0,si:0,token:0,err:0,riserva:null,u:null,giri:[]};
 
 async function openBook(id){
   const meta=books.find(b=>b.id===id);
@@ -6990,7 +7007,7 @@ async function openBook(id){
     mostraBarre();
     history.pushState({r:1},'');
     await goChapter(Math.min(P(meta).ch||0,cur.spine.length-1),P(meta).idx||0);
-    backupBook(meta);sistemaIndice(cur,ep);
+    backupBook(meta);sistemaIndice(cur,ep);nvPrima(cur);
     if(!localStorage.getItem('lettoreEpub.tourR')) setTimeout(()=>tour(TOUR_R,'lettoreEpub.tourR'),500);
   }catch(err){console.error(err);toast('Impossibile aprire il libro: '+err.message);}
   finally{lavoro('apri');}
@@ -7394,7 +7411,7 @@ function chapterLabel(){
   let on=-1;   // l'ultima voce già passata, anche quando in un file ci sono più capitoli
   cur.tocList.forEach((t,k)=>{if(t.ch!==cur.ch) return;const p=t.frag?trovaFrag(cur.blocks,t.frag):0;if(on<0||p<=cur.idx) on=k;});
   if(on<0) cur.tocList.forEach((t,k)=>{if(t.ch<cur.ch) on=k;});
-  return {on,label:on>=0?cur.tocList[on].label:''};
+  return {on,label:on>=0?segniTesto(cur.tocList[on].label||'').trim():''};
 }
 function updHead(){
   if(!cur) return;
@@ -7462,7 +7479,7 @@ function closeSheets(){$('#back').classList.add('hidden');document.querySelector
 $('#back').onclick=closeSheets;
 $('#btnToc').onclick=()=>{
   const {on}=chapterLabel();
-  $('#tocList').innerHTML=cur.tocList.map((t,k)=>`<div class="toci${k===on?' on':''}" data-k="${k}" style="padding-left:${8+t.depth*16}px">${esc(t.label||'—')}</div>`).join('');
+  $('#tocList').innerHTML=cur.tocList.map((t,k)=>`<div class="toci${k===on?' on':''}" data-k="${k}" style="padding-left:${8+t.depth*16}px">${esc(segniTesto(t.label||'').trim()||'—')}</div>`).join('');
   openSheet('#sheetToc');
   const o=$('#tocList .on');if(o) o.scrollIntoView({block:'center'});
 };
@@ -7689,20 +7706,48 @@ function splitSentences(text){
   const parts=text.match(/[^.!?…]+[.!?…]*["»”')\]]*\s*/g)||[text];
   const out=[];let buf='';
   for(const p of parts){
-    if(!buf||(buf+p).length<=220) buf+=p; else {out.push(buf);buf=p;}
+    if(!buf||(buf+p).length<=170) buf+=p; else {out.push(buf);buf=p;}
   }
   if(buf) out.push(buf);
   const res=[];
   for(let s of out){
-    while(s.length>260){
-      let k=Math.max(...[...',;:—–'].map(x=>s.lastIndexOf(x+' ',240)))+1;if(k<80) k=s.lastIndexOf(' ',240);if(k<80) k=240;
+    while(s.length>210){
+      let k=Math.max(...[...',;:—–'].map(x=>s.lastIndexOf(x+' ',195)))+1;if(k<80) k=s.lastIndexOf(' ',195);if(k<80) k=195;
       res.push(s.slice(0,k));s=s.slice(k);
     }
     if(s.trim()) res.push(s);
   }
   return res;
 }
+/* parole straniere: come si leggono, scritto all'italiana con l'accento. Le voci italiane così non dicono «kesterton» */
+const LESS=Object.fromEntries('chesterton=cèsterton gilbert=ghìlbert keith=kit cecil=sèsil belloc=bellòk lewis=lùis clive=clàiv staples=stéipols tolkien=tòlkin narnia=nàrnia wright=ràit shakespeare=scèkspir dickens=dìkens charles=ciàrls scrooge=scrùge austen=òsten jane=géin darcy=dàrsi bennet=bènnet bingley=bìnglei wickham=uìkam elizabeth=elìsabet orwell=òruel huxley=àcsli bradbury=brèdberi shaw=sciò wells=uèls wilde=uàild oscar=òscar twain=tuéin kipling=kìpling stevenson=stìvenson doyle=dòil conan=cònan sherlock=scèrlok holmes=hòlms watson=uòtson agatha=àgata christie=crìsti poirot=puarò marple=màrpol carroll=chèrol joyce=giòis eliot=èliot byron=bàiron keats=kits blake=bléik milton=mìlton newton=niùton darwin=dàruin hawking=hòking stephen=stìven newman=niùman wiseman=uàisman benson=bènson merton=mèrton moore=mur john=gion jack=gèk james=géims jim=gim jimmy=gìmmi joe=giò george=giòrge mike=màik michael=màikol peter=pìter paul=pòl william=uìlliam williams=uìlliams bill=bil billy=bìlli richard=rìciard henry=hènri harry=hèrri thomas=tòmas tommy=tòmmi arthur=àrtur edward=èduard edmund=èdmund edwin=èduin frank=frènk philip=fìlip charlie=ciàrli andrew=èndriu andy=èndi matthew=mètiu luke=lùk steve=stiv steven=stìven brian=bràian ryan=ràian kevin=kèvin jason=géison jeremy=gèremi jeffrey=gèfri geoffrey=gèfri gregory=grègori anthony=èntoni tony=tòni donald=dònald ronald=rònald walter=uòlter wallace=uòllas wilson=uìlson howard=hàuard hugh=hiù graham=gréam gordon=gòrdon nelson=nèlson roger=ròger rupert=rùpert basil=bèsil allan=àlan alan=àlan raymond=réimond joseph=giòsef jonathan=giònatan joshua=giòsciua johnson=giònson jackson=gèkson mary=mèri margaret=màrgaret catherine=chèterin kathleen=kètlin kate=kéit alice=àlis rachel=réicel sarah=sàra susan=sùsan lucy=lùsi emily=èmili jenny=gènni jill=gil helen=hèlen edith=ìdit ellen=èlen betty=bètti nelly=nèlli rosamund=ròsamund judy=giùdi julia=giùlia charlotte=sciarlòt claire=clèr grace=gréis joy=giòi hope=hóp ashley=èscli wendy=uèndi smith=smit brown=bràun jones=giòns taylor=téilor miller=mìller davis=dévis lee=li hill=hil scott=scot green=grin adams=èdams baker=béiker white=uàit black=blèk young=iàng parker=pàrker morgan=mòrgan cooper=cùper stone=stóun chapman=cèpman armstrong=àrmstrong churchill=cìrcil roosevelt=rùsvelt washington=uòscinton lincoln=lìncon franklin=frènklin kennedy=kènnedi reagan=réigan nixon=nìcson bush=bush clinton=clìnton obama=obàma trump=tramp thatcher=tàcer einstein=àinstain cameron=chèmeron sharma=sciàrma robin=ròbin turnbull=tòrnbul macian=mechìan braintree=bréintri innocent=ìnnosent murrel=mìurrel drake=dréik halsey=hòlsi spruance=sprùans nimitz=nìmiz farragut=fèragat jervis=gèrvis hood=hud jellicoe=gèlico beatty=bìti london=lòndon york=iòrk new=niù oxford=òcsford cambridge=chéimbrige canterbury=chènterberi westminster=uèstminster manchester=mènciester liverpool=lìverpul birmingham=bìrmingam england=ìngland ireland=àirland wales=uéils boston=bòston chicago=scicàgo hollywood=hòlliuud harvard=hàrvard princeton=prìnston yale=iéil stanford=stènford portsmouth=pòrzmut plymouth=plìmut trafalgar=trafàlgar midway=mìduei pearl=perl harbor=hàrbor washingtoniano=uoscintoniàno wellington=uèllinton cumberland=càmberland norfolk=nòrfok essex=èssecs sussex=sàssecs broadway=bròduei wall=uòl street=strit square=squèr bridge=brìge times=tàims post=póst daily=déili news=niùs journal=giòrnal university=iunivèrsiti press=près college=còllege school=scul church=cerch company=còmpani navy=névi royal=ròial army=àrmi lady=lédi sir=ser miss=mis mister=mìster missis=mìssis bang=beng game=ghéim yes=iès okay=ochéi ok=ochéi bye=bài love=lav happy=hèppi day=déi life=làif time=tàim boy=bòi boys=bòis girl=gherl good=gud house=hàus book=buk books=buks story=stòri the=de with=uìt leadership=lìderscip leader=lìder manager=mènager mindfulness=màindfulnes mindsight=màindsait insight=ìnsait feedback=fìdbek stress=stres shock=sciòk show=sciòu shopping=sciòpping weekend=uìkend week=uìk web=uèb wifi=uaifài email=iméil mail=méil online=onlàin offline=offlàin computer=compiùter smartphone=smàrtfon software=sòftuer hardware=hàrduer file=fàil files=fàils download=dàunlod google=gùgol youtube=iutiùb facebook=féisbuk whatsapp=uotsàp twitter=tuìtter instagram=ìnstagram iphone=aifòn apple=èppol amazon=àmazon microsoft=màicrosoft netflix=nètflics coach=cóch coaching=cócing surfista=serfìsta surf=serf surfing=sèrfing skateboard=skéitbord skate=skéit jeans=gìns jeep=gip jet=get jazz=gez rock=rok blues=blùs hobby=òbbi baby=béibi babysitter=bebisìtter gay=ghéi privacy=pràivasi copyright=còpirait team=tim training=tréining trailer=tréiler thriller=trìller killer=chìller clown=clàun cowboy=càuboi cocktail=còkteil whisky=uìschi whiskey=uìschi sandwich=sènduich hamburger=ambùrgher yacht=iòt boom=bum lockdown=lòkdaun network=nètuork browser=bràuser highlander=hàilander brexit=brècsit welfare=uèlfer business=bìsnes design=disàin designer=disàiner outlet=àutlet budget=bàget target=tàrghet marketing=màrcheting light=làit flash=flèsh playboy=pléiboi penny=pènni mainstream=méinstrim gender=gènder politically=polìticalli correct=corrèct woke=uók jean=gian jacques=giàk pierre=pièr louis=luì françois=fransuà francois=fransuà henri=anrì georges=giòrsh jules=giùl josé=osé michel=miscèl philippe=filìp alexandre=alecsàndr antoine=antuàn étienne=etièn etienne=etièn gérard=geràr gerard=geràr bernard=bernàr bertrand=bertràn laurent=loràn vincent=vansàn victor=victòr gaston=gastón maurice=morìs marcel=marsèl albert=albèr arsène=arsèn arsene=arsèn lupin=lupèn leblanc=leblàn ganimard=ganimàr sholmès=sciolmès sholmes=sciòlms herlock=erlòk béchoux=besciù marescal=marescàl daubrecq=dobrèk véronique=veronìk barnett=bàrnet beautrelet=botrelé isidore=isidòr aurélie=orelì rénine=renìn siméon=simeón mazeroux=maserù félicien=felisièn desmalions=demalión gorgeret=gorgeré beaumagnan=bomagnàn lenormand=lenormàn jérôme=geròm joséphine=giosefìn sauverand=soveràn mélamare=melamàr stéphane=stefàn léonard=leonàr goussot=gussó sûreté=surté geneviève=genevièv élisabeth=elisabèt elisabeth=elìsabet régine=regìn rodolphe=rodòlf angélique=angelìk joséphin=giosefèn thérèse=terès therese=terès jeanne=giàn joan=giòan clarisse=clarìs raoul=raùl andrésy=andresì cagliostro=cagliòstro yvonne=ivòn raymonde=remònd monsieur=mesiè madame=madàm mademoiselle=madmuasèl messieurs=mesiè bonjour=bongiùr merci=mersì oui=uì château=sciató chateau=sciató champs=sciàn élysées=elisé étoile=etuàl eiffel=eifèl louvre=lùvr paris=parì versailles=versài marseille=marsèi lyon=liòn rouen=ruàn reims=rèns lourdes=lurd lisieux=lisiè orléans=orleàn orleans=orleàn bordeaux=bordó calais=calé caen=càn cluny=clunì chartres=sciàrtr tours=tùr amiens=amièn dieppe=dièp étretat=etretà etretat=etretà havre=avr saint=sen sainte=sent notre=nòtr rue=ru boulevard=bulvàr hôtel=otèl opéra=operà rousseau=russó voltaire=voltèr descartes=decàrt pascal=pascàl diderot=dideró sartre=sartr camus=camiù hugo=ugó balzac=balzàk flaubert=flobèr baudelaire=bodelèr proust=prust verne=vern dumas=dumà zola=zolà maupassant=mopassàn péguy=peghì peguy=peghì bernanos=bernanós claudel=clodèl mauriac=moriàk maritain=maritèn daniélou=danielù lubac=lubàk bloy=bluà guitton=ghitón blondel=blondèl teilhard=teiàr chardin=sciardèn exupéry=ecsuperì eloi=eluà éloi=eluà leclerc=leclèr bollore=bolloré bonnassies=bonnassì renan=renàn lemaître=lemètr poincaré=puencaré pasteur=pastèr curie=curì napoléon=napoleón bonaparte=bonapàrt suffren=suffrèn villeneuve=vilnèv foch=fòsh gaulle=gòl richelieu=riscelié mirabeau=mirabó robespierre=robespièr mitterrand=mitteràn chirac=sciràk macron=macrón baudricourt=bodricùr cauchon=cosciòn vianney=vianné alacoque=alacòk paray=paré monial=monià bernadette=bernadèt soubirous=subirù chantal=sciantàl françoise=fransuàs atelier=atelié dossier=dossié chef=scef élite=elìt elite=elìt garage=garàsh champagne=sciampàgn cognac=cognàk boutique=butìk toilette=tualèt bouquet=buché ballet=balé cabaret=cabaré cliché=clisé collage=collàsh menu=menù parquet=parché purè=puré routine=rutìn souvenir=suvenìr tour=tur juan=huàn iñigo=ìgnigo inigo=ìnigo loyola=loiòla íñigo=ìgnigo xavier=csavièr javier=havièr francisco=fransìsco pedro=pédro diego=diégo jaime=hàime jorge=hòrhe jesús=hesùs ángel=ànhel miguel=mighèl manuel=manuèl rodrigo=rodrìgo rodríguez=rodrìghes rodriguez=rodrìghes fernández=fernàndes fernandez=fernàndes gonzález=gonsàles gonzalez=gonsàles hernández=ernàndes hernandez=ernàndes martínez=martìnes martinez=martìnes martín=martìn lópez=lòpes lopez=lòpes pérez=pères perez=pères sánchez=sàncies sanchez=sàncies méndez=mèndes suárez=suàres suarez=suàres gómez=gòmes gomez=gòmes laínez=laìnes laynez=làines salmeron=salmerón bobadilla=bobadìglia nájera=nàhera najera=nàhera cervantes=servàntes quijote=chihòte escrivá=escrivà escriva=escrivà opus=òpus guadalupe=guadalùpe castilla=castìglia sevilla=sevìglia madrid=madrìd barcelona=barselòna montserrat=monseràt logroño=logrògno piers=pirs jacinta=giasìnta lúcia=lùsia fátima=fàtima joão=gioàn aljustrel=algiustrèl ourém=orén cova=còva valinhos=valìgnos nietzsche=nìce goethe=ghéte schiller=scìller hegel=héghel marx=marcs engels=ènghels freud=fròid jung=iùng heidegger=hàidegher husserl=hùsserl schopenhauer=sciòpenauer wittgenstein=vìtghenstain leibniz=làibniz bach=bak beethoven=betóven mozart=mòzart wagner=vàgner schubert=sciùbert schumann=sciùman brahms=brams händel=hèndel haydn=hàidn strauss=stràus hitler=hìtler himmler=hìmler göring=ghéring goebbels=ghébels eichmann=àicman heydrich=hàidrik bismarck=bìsmark kaiser=càiser wilhelm=vìlelm friedrich=frìdrik heinrich=hàinrik ludwig=lùdvig johann=iòan johannes=ioànnes joachim=ióakim jakob=iàcob jürgen=iùrghen karl=carl fritz=friz otto=òtto rudolf=rùdolf werner=vèrner wolfgang=vòlfgang klaus=clàus günther=ghìnter schmidt=smit müller=mìller weber=véber schneider=snàider fischer=fìscer schäfer=scéfer wolf=volf ratzinger=ràzingher razinger=ràzingher guardini=guardìni balthasar=bàltasar rahner=ràner küng=ching barth=bart bonhoeffer=bònhefer luther=lùter lutero=lutéro melantone=melantóne zwingli=zvìngli münster=mìnster köln=cheln münchen=mìncen berlin=berlìn hamburg=hàmburg freiburg=fràiburg würzburg=vìrzburg auschwitz=àuscviz dachau=dàcau buchenwald=bùkenvald birkenau=bìrchenau reich=ràik führer=fìrer wehrmacht=vèrmakt gestapo=ghestàpo luftwaffe=lùftvaffe blitzkrieg=blìzkrig kriegsmarine=krìgsmarine tirpitz=tìrpiz dönitz=déniz raeder=réder spee=spé scheer=scér hipper=hìpper kesselbach=chèsselbak steinweg=stàinveg malreich=màlraik gödel=ghédel planck=plank heisenberg=hàisenberg schrödinger=scrédingher boltzmann=bòlzman wohl=vòl habsburg=hàbsburg hohenzollern=hòenzollern hohenstaufen=hòenstaufen zeitgeist=zàitgaist rottweiler=ròtvailer steiner=stàiner viktor=vìktor fromm=from siegel=sìghel selye=sélie alzheimer=àlzaimer wojtyla=voitìua wojtyła=voitìua karol=càrol kowalska=covàlska faustyna=faustìna popieluszko=popieùsko popiełuszko=popieùsko walesa=vauénsa wałęsa=vauénsa kraków=cràcuf krakow=cràcuf warszawa=varsciàva częstochowa=censtocòva czestochowa=censtocòva wilno=vìlno wadowice=vadovìze stanisław=stanìsuaf stanislaw=stanìsuaf kolbe=còlbe piotr=piòtr paweł=pàveu pawel=pàveu sopocko=sopòzco dostoevskij=dostoiévski dostoevsky=dostoiévski tolstoj=tolstói tolstoy=tolstói čechov=cècof cechov=cècof puškin=pùskin puskin=pùskin solženicyn=solgenìzin solzenicyn=solgenìzin solov=soloviòv stalin=stàlin lenin=lénin gorbačëv=gorbaciòv gorbacev=gorbaciòv chruščëv=crusciòv kruscev=crusciòv medjugorje=mediugòrie bergoglio=bergòglio kyoto=chiòto tokyo=tòchio hiroshima=hiròscima nagasaki=nagasàchi yajiro=iagìro kagoshima=cagòscima yamamoto=iamamòto tsushima=zuscìma samurai=samurài kamikaze=camicàze daimyo=dàimio kintsugi=chinzùghi yoga=iòga gandhi=gàndi bonzo=bònzo goa=gòa sancian=sanciàn beijing=beigìng shanghai=sciangài hanoi=hanòi kiev=chìev yahweh=iavé yhwh=iavé jahvè=iavé jahwe=iavé yeshua=iésciua torah=torà talmud=talmùd shalom=sciàlom shekel=scèchel kohen=cohén kippur=kippùr shabbat=sciabbàt hanukkah=hanukkà kierkegaard=chìrchegor andersen=ànnersen ibsen=ìbsen nobel=nobèl erasmus=eràsmus rotterdam=ròtterdam bruegel=bréghel rembrandt=rèmbrant rubens=rùbens gogh=gog vermeer=vermér haarlem=hàrlem leiden=làiden bruges=brùsh bruxelles=brucsèl nouwen=nàuen ruyter=ròiter huygens=hòighens spinoza=spinòza iuliano=iuliàno hobbit=hòbbit bilbo=bìlbo frodo=fròdo baggins=bègghins gandalf=gàndalf smaug=smàug gollum=gòllum aragorn=àragorn legolas=légolas gimli=ghìmli boromir=bòromir sauron=sàuron saruman=sàruman mordor=mòrdor rohan=ròhan gondor=gòndor elrond=èlrond galadriel=galàdriel arwen=àruen samvise=samvìse gamgee=ghémgi merry=mèrri pippin=pìppin thorin=tòrin moria=mòria isengard=ìsengard shire=sciàir aslan=àslan jadis=giàdis eustace=iùstas caspian=chèspian tumnus=tàmnus digory=dìgori polly=pòlli shasta=sciàsta aravis=àravis prefect=prìfect zaphod=zéfod beeblebrox=bìbolbrocs trillian=trìllian marvin=màrvin vogon=vògon wormwood=uòrmuud screwtape=scrùteip scarlett=scàrlet spanish=spènish english=ìnglish british=brìtish'.split(' ').map(x=>x.split('=')));
+/* le parole francesi che non sono nell'elenco si riconoscono dagli accenti: si applicano le regole del francese */
+function frIt(w){
+  let x=w.toLowerCase();
+  x=x.replace(/œu|oeu/g,'é').replace(/eaux?$|aux$|ault$|aud$|aut$|eau/g,'ó').replace(/au/g,'o').replace(/oî|oi/g,'uà').replace(/ou[xst]?$/,'ù').replace(/oû|ou/g,'u').replace(/eux$|eu$/,'é').replace(/eu/g,'e').replace(/ille(?=s?$)/,'ìi').replace(/ill/g,'i').replace(/(?:ain|ein|in)(?=$|s$)/,'èn').replace(/ai|ei/g,'e')
+    .replace(/ç/g,'s').replace(/ch/g,'sc#').replace(/sc#(?=[eiéèê])/g,'sc').replace(/sc#(?=[aouàòùóâô])/g,'sci').replace(/sc#/g,'sh').replace(/ph/g,'f').replace(/th/g,'t').replace(/qu/g,'k').replace(/gu(?=[eiéèê])/g,'gh').replace(/c(?=[eiéèê])/g,'s').replace(/j(?=[aouàòùâô])/g,'gi').replace(/j/g,'g').replace(/y/g,'i').replace(/h/g,'')
+    .replace(/(er|ez)$/,'é').replace(/es$|e$/,'').replace(/([aeiouéèêëîïôû])[stdxp]$/,'$1').replace(/ê|è/g,'è').replace(/ë/g,'e').replace(/î|ï/g,'i').replace(/ô/g,'ò').replace(/û|ü/g,'u').replace(/â/g,'a').replace(/ñ/g,'gn');
+  const v=[...x].map((c,i)=>/[aeiouàèéìòóù]/.test(c)?i:-1).filter(i=>i>=0),u=v[v.length-1];if(u===undefined) return w;
+  x=[...x].map((c,i)=>i===u?c:({'à':'a','è':'e','é':'e','ì':'i','ò':'o','ó':'o','ù':'u'})[c]||c).join('');
+  return x.slice(0,u)+(({a:'à',e:'é',i:'ì',o:'ó',u:'ù'})[x[u]]||x[u])+x.slice(u+1);
+}
+const paroleIt=t=>t.replace(/\p{L}+/gu,(w,i)=>{
+  if(w.length<2) return w;const k=w.toLowerCase(),q=Object.prototype.hasOwnProperty.call(LESS,k)?LESS[k]:'';
+  if(q){const prop=/[wkyjxçêâîôûéñüöä]|sh|ck|th|ph|[^aeiouàèéìòùnrls]$/.test(k);return prop||w[0]!==k[0]||w.length>5?q:w;}
+  return w.length>3&&/[çêâîôû]|[éè](?=.)|eau|œ/i.test(k)&&!/^(?:[a-zàèéìòù]+[éè])$/i.test(k)&&w[0]!==k[0]?frIt(w):w;
+});
+/* una frase intera in un'altra lingua */
+const LSTOP={it:'il la di che e per una un non sono con del della si è le i gli da in ho ha come ma lo al nel',en:'the and of to is that with for you was his her not are he she it we they have this but my at from',fr:'le la les et des du est que qui une dans pour pas je vous il elle au sur ce avec ne plus son sa',es:'el la los las y de que en un una es por para con no su se del al lo como más pero sus',de:'der die das und ist nicht ein eine zu den mit von auf für ich sie es im dem des sich auch wir',la:'et in est non ad cum qui quod ut sed ex deus dominus nobis tuum tua sicut nostris eius'};
+for(const k in LSTOP) LSTOP[k]=new Set(LSTOP[k].split(' '));
+function linguaFrase(t,base){
+  const w=t.toLowerCase().match(/\p{L}+/gu)||[];if(w.length<5) return base;let m=base,q=w.filter(x=>LSTOP[base]&&LSTOP[base].has(x)).length;const b=q;
+  for(const k in LSTOP){if(k===base) continue;const n=w.filter(x=>LSTOP[k].has(x)).length;if(n>q){q=n;m=k;}}
+  return q>=3&&q/w.length>=.25&&q>=b*2+1?m:base;
+}
+/* il testo come va detto a una voce italiana */
+const daDire=(t,l)=>l==='it'?paroleIt(t):t;
 function voiceId(){
+  if(tts.riserva!==undefined&&tts.riserva!==null) return tts.riserva;
   const m=cur&&cur.meta&&cur.meta.voice;
   if(m) return m==='auto'?'':m;
   return S.voice;
@@ -7714,7 +7759,7 @@ function pickVoice(){
   if(want){const v=vs.find(v=>v.voiceURI===want);if(v) return v;}
   const lang=((cur&&cur.lang)||'it').slice(0,2).toLowerCase();
   const m=vs.filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(lang));
-  return m.find(v=>v.default)||m[0]||null;
+  return m.find(v=>v.default&&v.localService)||m.find(v=>v.localService)||m.find(v=>v.default)||m[0]||null;   // prima quelle sul telefono: non dipendono dalla rete
 }
 const SAMPLE={it:'Ciao, questa è la mia voce. Ti piace come leggo?',en:'Hello, this is my voice. Do you like how I read?',es:'Hola, esta es mi voz.',fr:'Bonjour, voici ma voix.',de:'Hallo, das ist meine Stimme.',pt:'Olá, esta é a minha voz.',la:'Salve.'};
 let voiceFilter='book';
@@ -7736,11 +7781,21 @@ function renderVoices(){
   list.sort((a,b)=>(isBook(b)-isBook(a))||vLang(a).localeCompare(vLang(b))||a.name.localeCompare(b.name));
   const w=voiceId();
   let html=`<div class="vrow${!w?' on':''}" data-v=""><span class="ck">${!w?'✓':''}</span><span class="vn">Automatica<br><span class="vl">sceglie da sola in base alla lingua del libro</span></span></div>`;
-  html+=nvElenco(w,L)+'<div class="vgr">Voci del telefono<small>già presenti, niente da scaricare</small></div>';
+  html=lingueQui(all)+html+nvElenco(w,L)+'<div class="vgr">Voci del telefono<small>già presenti, niente da scaricare</small></div>';
   html+=list.map(v=>`<div class="vrow${w===v.voiceURI?' on':''}" data-v="${esc(v.voiceURI)}"><span class="ck">${w===v.voiceURI?'✓':''}</span><span class="vn">${esc(v.name)}<br><span class="vl">${esc(v.lang)}${v.localService?' · sul telefono':' · online'}</span></span></div>`).join('');
   if(!list.length) html+=`<div class="empty" style="margin:16px 0">${all.length?'Nessuna voce per questa lingua: tocca "Tutte le lingue".':'Nessuna voce trovata (se il telefono le sta ancora caricando, riprova tra qualche secondo).'}</div>`;
   box.innerHTML=html;
 }
+/* le lingue che questo dispositivo sa già leggere, e con quali voci */
+const nomeLingua=l=>{try{const n=new Intl.DisplayNames(['it'],{type:'language'}).of(l);return n&&n!==l?n[0].toUpperCase()+n.slice(1):l;}catch(e){return l;}};
+function lingueQui(all){
+  const m=new Map(),metti=(l,c)=>{const o=m.get(l)||{};o[c]=(o[c]||0)+1;m.set(l,o);};
+  for(const k in NVF) if(NV.ci[k]) for(const l of NVF[k].lingue.split(' ')) metti(l,k==='super'?'Biblessia, voci espressive':NVF[k].voci[0][1]);
+  for(const v of all) if(v.localService) metti(vLang(v).split('-')[0],'telefono');
+  const o=[...m].map(([l,c])=>[nomeLingua(l),c,l]).sort((a,b)=>(b[2]==='it')-(a[2]==='it')||a[0].localeCompare(b[0],'it'));
+  return `<details class="lgq"${S.lgq?' open':''}><summary>Lingue già scaricate (${o.length})</summary>${o.map(([n,c])=>`<div><b>${esc(n)}</b><small>${esc(Object.entries(c).map(([k,q])=>k==='telefono'?(q===1?'1 voce':q+' voci')+' del telefono':k).join(' · '))}</small></div>`).join('')||'<p class="muted">Ancora nessuna. Scegli una voce qui sotto: si scarica una volta sola.</p>'}</details>`;
+}
+$('#voiceList').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('lgq')){S.lgq=e.target.open;saveS();}},true);
 function openVoices(){
   nvGuarda();
   voiceFilter=('speechSynthesis' in window&&speechSynthesis.getVoices().some(v=>vLang(v).startsWith(bookLang())))||bookLang()==='it'?'book':'all';
@@ -7765,7 +7820,7 @@ $('#voiceList').addEventListener('click',async e=>{
   const r=e.target.closest('.vrow');if(!r) return;
   const val=r.dataset.v,nv=nvDi(val);
   if(nv&&!await nvScarica(nv.fam)) return;
-  S.voice=val;saveS();
+  tts.riserva=null;S.voice=val;saveS();
   if(cur){cur.meta.voice=val||'auto';rq(store('books','readwrite').put(cur.meta)).catch(()=>{});}
   renderVoices();
   if(tts.playing) restartTTS();
@@ -7785,6 +7840,7 @@ function highlight(i){
   hlEl=cur&&cur.els[i]||null;
   if(!hlEl) return;
   hlEl.classList.add('reading');
+  if(tts.playing) return;      // mentre legge ci pensa segui(), frase per frase
   const c=$('#content').getBoundingClientRect(),r=hlEl.getBoundingClientRect();
   if(S.pages){
     const cc=$('#content'),W=cc.clientWidth||1,col=Math.floor((hlEl.offsetLeft+2)/W)*W;
@@ -7792,6 +7848,48 @@ function highlight(i){
   }
   else if(r.top<c.top+10||r.bottom>c.bottom-10) hlEl.scrollIntoView({block:'center',behavior:'smooth'});
 }
+/* dove sta ogni frase dentro la pagina: si evidenzia, si porta sotto gli occhi e, se continua sulla pagina dopo, si gira al momento giusto */
+const HLF=!!(window.CSS&&CSS.highlights&&window.Highlight);if(HLF) document.body.classList.add('frasi');
+function mappaTesto(el){
+  if(el._mt&&el._mt.n.length&&el._mt.n[0].isConnected&&el._mt.n[el._mt.n.length-1].isConnected) return el._mt;
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:x=>x.parentNode.closest('.nt')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),n=[],o=[];let t='',sp=true,x;
+  while((x=w.nextNode())){const v=x.nodeValue;for(let i=0;i<v.length;i++){const b=/\s/.test(v[i]);if(b&&sp) continue;t+=b?' ':v[i];n.push(x);o.push(i);sp=b;}}
+  return el._mt={t,n,o};
+}
+function fraseIn(bi,si){
+  const b=cur&&cur.blocks[bi],el=cur&&cur.els[bi];if(!b||!el||!speakable(b)) return null;const ss=b.sent||(b.sent=splitSentences(b.text)),m=mappaTesto(el);let p=0;
+  for(let i=0;i<=si&&i<ss.length;i++){const q=ss[i].trim(),k=m.t.indexOf(q,p);if(i===si) return k<0?null:{m,a:k,z:k+q.length};if(k>=0) p=k+q.length;}
+  return null;
+}
+function rettC(f,i){const g=document.createRange();g.setStart(f.m.n[i],f.m.o[i]);g.setEnd(f.m.n[i],f.m.o[i]+1);const l=g.getClientRects();return l[0]||g.getBoundingClientRect();}
+function segui(){
+  tts.giri=[];if(!cur) return;const f=fraseIn(tts.bi,tts.si),c=$('#content'),q=c.getBoundingClientRect(),W=c.clientWidth||1,el=cur.els[tts.bi];
+  if(HLF){CSS.highlights.delete('frase');if(f){const g=document.createRange();g.setStart(f.m.n[f.a],f.m.o[f.a]);g.setEnd(f.m.n[f.z-1],f.m.o[f.z-1]+1);CSS.highlights.set('frase',new Highlight(g));}}
+  if(document.hidden||!el) return;
+  const col=i=>Math.max(0,Math.floor((rettC(f,i).left-q.left+c.scrollLeft+2)/W)*W);
+  if(S.pages){
+    const a=f?col(f.a):Math.floor((el.offsetLeft+2)/W)*W;if(Math.abs(c.scrollLeft-a)>2) c.scrollLeft=a;if(!f) return;
+    let da=f.a,qui=a;const fine=col(f.z-1);
+    for(let k=0;qui<fine&&k<6;k++){let x=da,y=f.z-1;while(y-x>1){const h=(x+y)>>1;if(col(h)>qui) y=h;else x=h;}qui=col(y);da=y;tts.giri.push({k:(y-f.a)/(f.z-f.a),col:qui});}
+    return;
+  }
+  const r=f?rettC(f,f.a):el.getBoundingClientRect(),z=f?rettC(f,f.z-1):r;
+  if(r.top<q.top+36||z.bottom>q.bottom-56) c.scrollBy({top:r.top-q.top-q.height*.25,behavior:S.eink?'auto':'smooth'});
+}
+function avanza(k){while(tts.giri[0]&&k>=tts.giri[0].k){const g=tts.giri.shift();if(S.pages&&!document.hidden) $('#content').scrollLeft=g.col;}}
+/* da dove si comincia: la prima frase che si vede nella pagina, non l'inizio del paragrafo */
+function inizioQui(){
+  const c=$('#content').getBoundingClientRect(),ve=(b,s)=>{const f=fraseIn(b,s);if(!f) return false;const r=rettC(f,f.a);return r.left>=c.left-2&&r.left<c.right-2&&r.top>=c.top-4&&r.top<c.bottom-12;};
+  if(cur.els[tts.bi]&&ve(tts.bi,tts.si)) return;let pr=null;
+  for(let b=0;b<cur.els.length;b++){
+    if(!speakable(cur.blocks[b])) continue;const l=[...cur.els[b].getClientRects()];if(!l.some(r=>r.right>c.left+2&&r.left<c.right-2&&r.bottom>c.top+4&&r.top<c.bottom-12)) continue;
+    const n=(cur.blocks[b].sent||(cur.blocks[b].sent=splitSentences(cur.blocks[b].text))).length;
+    for(let s=0;s<n;s++) if(ve(b,s)){tts.bi=b;tts.si=s;return;}
+    if(!pr) pr=[b,n-1];
+  }
+  if(pr){tts.bi=pr[0];tts.si=pr[1];}else{tts.bi=cur.idx;tts.si=0;}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tts.playing&&cur) segui();});
 function speak(){
   if(!cur||!tts.playing) return;
   const b=cur.blocks[tts.bi];
@@ -7806,25 +7904,33 @@ function speak(){
   if(tts.si>=ss.length){tts.bi++;tts.si=0;speak();return;}
   if(nvDi(voiceId())){nvParla();return;}
   if(!('speechSynthesis' in window)){pauseTTS();toast('Qui manca la voce del telefono: scegli una voce di Biblessia');openVoices();return;}
-  const u=new SpeechSynthesisUtterance(ss[tts.si]);
-  const v=pickVoice();
+  const base=bookLang(),lf=linguaFrase(ss[tts.si],base),vb=pickVoice(),alt=lf!==base&&lf!=='la'&&speechSynthesis.getVoices().filter(x=>vLang(x).startsWith(lf)&&x.localService)[0],v=alt||vb;
+  const testo=v&&vLang(v).startsWith('it')||!v&&base==='it'?paroleIt(ss[tts.si]):ss[tts.si],u=tts.u=new SpeechSynthesisUtterance(testo);   // tts.u: se il browser la butta via, non avvisa più quando finisce
   if(v) u.voice=v;
   u.lang=(v&&v.lang)||cur.lang||'it';
-  u.rate=S.rate;
-  const my=++tts.token;
-  u.onend=()=>{if(my!==tts.token||!tts.playing) return;tts.err=0;tts.si++;speak();};
+  u.rate=S.rate;segui();
+  const my=++tts.token,t0=Date.now(),max=6000+testo.length*110/S.rate;let senteP=false;
+  const avanti=()=>{if(my!==tts.token||!tts.playing) return;clearInterval(cane);tts.si++;speak();};
+  u.onboundary=ev=>{if(my===tts.token&&ev.charIndex>0){senteP=true;avanza(ev.charIndex/testo.length);}};
+  u.onend=()=>{tts.err=0;tts.ferma=0;avanti();};
+  /* se la voce si pianta (succede: non parla e non lo dice) si riprova, e alla terza si cambia voce */
+  const cane=setInterval(()=>{
+    if(my!==tts.token||!tts.playing){clearInterval(cane);return;}
+    const p=Date.now()-t0;if(!senteP) avanza((p-300)/(testo.length*68/S.rate));
+    if(p<max&&(speechSynthesis.speaking||speechSynthesis.pending||p<3500)) return;
+    clearInterval(cane);tts.token++;zittoTel();tts.ferma=(tts.ferma||0)+1;
+    if(tts.ferma>=3){tts.ferma=0;const w=speechSynthesis.getVoices().find(x=>x!==v&&x.localService&&vLang(x).startsWith(base));if(w){tts.riserva=w.voiceURI;toast('Questa voce si blocca: continuo con un’altra');}else{pauseTTS();toast('La voce del telefono non risponde: provane una di Biblessia');return;}}
+    setTimeout(()=>{if(tts.playing) speak();},250);
+  },400);
   u.onerror=ev=>{
     if(my!==tts.token) return;
     if(ev.error==='interrupted'||ev.error==='canceled') return;
+    clearInterval(cane);
     if(ev.error==='not-allowed'){pauseTTS();toast('Tocca di nuovo play per avviare la voce');return;}
     if(++tts.err>3){pauseTTS();toast('La voce non risponde: provane un\'altra nelle impostazioni');return;}
     tts.si++;speak();
   };
   speechSynthesis.speak(u);
-}
-function inView(el){
-  const c=$('#content').getBoundingClientRect(),r=el.getBoundingClientRect();
-  return r.bottom>c.top&&r.top<c.bottom;
 }
 function setPlayIcon(){$('#btnPlay').innerHTML=tts.playing?ICON_PAUSE:ICON_PLAY;sessione();}
 /* comandi nella schermata di blocco, sulle cuffie e nella notifica */
@@ -7846,9 +7952,8 @@ function restartTTS(){
 function toggleTTS(){
   if(!cur) return;
   if(tts.playing){pauseTTS();return;}
-  const el=cur.els[tts.bi];
-  if(!(el&&inView(el))){tts.bi=cur.idx;tts.si=0;}
-  tts.playing=true;tts.err=0;
+  inizioQui();
+  tts.playing=true;tts.err=0;if(!S.ascolta){S.ascolta=true;saveS();}
   setPlayIcon();lockOn();nvSblocca();
   zittoTel();
   setTimeout(()=>{if(tts.playing) speak();},90);
@@ -7861,6 +7966,7 @@ function pauseTTS(){
 function stopTTS(){
   pauseTTS();nvVuota();
   if(hlEl){hlEl.classList.remove('reading');hlEl=null;}
+  if(HLF) CSS.highlights.delete('frase');tts.giri=[];tts.riserva=null;
 }
 function jumpTo(i){
   tts.bi=i;tts.si=0;highlight(i);
@@ -7973,7 +8079,11 @@ function nvSpegni(er){
   if(NV.w) NV.w.terminate();NV.w=null;NV.pronto=null;NV.fam=null;NV.rit=0;
   const p=NV.pend;NV.pend={};for(const i in p) p[i][1](er||new Error('voce cambiata'));
 }
-function nvChiama(m,tr){return new Promise((a,b)=>{const id=++NV.n;NV.pend[id]=[a,b];NV.w.postMessage({id,...m},tr||[]);});}
+function nvChiama(m,tr){return new Promise((a,b)=>{
+  const id=++NV.n,w=NV.w,sv=setTimeout(()=>{if(NV.pend[id]&&NV.w===w) nvSpegni(new Error('la voce si è bloccata'));},m.a==='carica'?120000:60000),f=g=>x=>{clearTimeout(sv);g(x);};
+  NV.pend[id]=[f(a),f(b)];w.postMessage({id,...m},tr||[]);});}
+/* quanti passaggi fare per frase: più sono, più la voce è curata; il telefono lento ne fa meno, così non ci si ferma ad aspettare */
+const nvPassi=()=>{if(!NV.passo) return NV.clip.size?4:3;let p=8;while(p>3&&1/((p+.7)*NV.passo)<1.35*S.rate) p--;return NV.clip.size?p:Math.min(p,4);};
 function nvPronta(k){
   if(NV.fam===k&&NV.pronto) return NV.pronto;
   nvSpegni();NV.fam=k;const F=NVF[k];
@@ -7990,6 +8100,11 @@ function nvPronta(k){
   })();
   mio.catch(()=>{if(NV.pronto===mio) nvSpegni();});
   return mio;
+}
+/* chi ascolta di solito non aspetta: la voce si carica mentre si apre il libro */
+function nvPrima(me){
+  const v=nvDi(voiceId());if(!v||!S.ascolta||(navigator.deviceMemory||4)<3) return;
+  setTimeout(async()=>{if(cur!==me||tts.playing) return;await nvGuarda();if(NV.ci[v.fam]&&cur===me) nvPronta(v.fam).catch(()=>{});},1200);
 }
 /* frasi pronte in anticipo, così la lettura non si interrompe */
 function nvDopo(bi,si){
@@ -8021,23 +8136,25 @@ async function nvPompa(){
       const v=nvDi(voiceId());if(!v||!cur||NV.libro!==nvLibro()||!tts.playing) break;
       const {s,manca}=nvScorta();
       if(!manca||s>(NV.rit&&NV.rit<1.6*S.rate?240:document.hidden?150:90)) break;
-      const giro=NV.giro,L=bookLang();
+      const giro=NV.giro,B=bookLang(),lf=linguaFrase(manca.t,B),sa=NVF[v.fam].lingue.split(' '),L=sa.includes(lf)?lf:sa.includes(B)?B:'it',pp=v.fam==='super'?nvPassi():1;
       await nvPronta(v.fam);
       const t0=performance.now();
-      const r=await nvChiama({a:'parla',testo:manca.t,lingua:NVF[v.fam].lingue.split(' ').includes(L)?L:'it',voce:v.voce,vel:v.fam==='super'?1.2:1,passi:8});
+      const r=await nvChiama({a:'parla',testo:daDire(manca.t,L),lingua:L,voce:v.voce,vel:v.fam==='super'?1.2:1,passi:pp});
       const sec=r.pcm.length/r.hz,q=sec/((performance.now()-t0)/1000);
-      if(sec>1) NV.rit=NV.rit?NV.rit*.7+q*.3:q;
+      if(sec>1){NV.rit=NV.rit?NV.rit*.7+q*.3:q;NV.passi=pp;if(v.fam==='super'){const u=1/q/(pp+.7);NV.passo=NV.passo?NV.passo*.6+u*.4:u;}}
       if(giro!==NV.giro) continue;
       NV.errori=0;
       const pausa=manca.fine?.45:.18;
-      NV.clip.set(manca.k,{sec:sec+pausa,bl:nvBlob(r.pcm,r.hz,pausa)});
+      NV.clip.set(manca.k,{sec:sec+pausa,voce:sec,bl:nvBlob(r.pcm,r.hz,pausa)});
       if(NV.attesa) nvSuona();
     }
   }catch(e){
     if(e.message!=='voce cambiata'){
       console.warn('voce',e);
       if(++NV.errori<2){setTimeout(()=>{if(tts.playing) nvPompa();},300);}
-      else{NV.errori=0;if(tts.playing) pauseTTS();toast('Questa voce non funziona qui: '+e.message.slice(0,90)+'. Provane un’altra.');}
+      else{NV.errori=0;if(tts.playing) pauseTTS();const alt=['paola','riccardo'].find(k=>NV.ci[k]&&(nvDi(voiceId())||{}).fam!==k),era=cur&&tts.riserva===null;
+        if(era&&(alt||('speechSynthesis' in window&&speechSynthesis.getVoices().length))){tts.riserva=alt?'bib:'+alt+':'+alt:'';toast('Questa voce si è bloccata: continuo con un’altra');nvVuota();tts.playing=true;setPlayIcon();lockOn();setTimeout(()=>{if(tts.playing) speak();},200);}
+        else toast('Questa voce non funziona qui: '+e.message.slice(0,90)+'. Provane un’altra.');}
     }else setTimeout(()=>{if(tts.playing&&nvDi(voiceId())) nvPompa();},50);
   }finally{NV.gira=false;}
 }
@@ -8053,13 +8170,18 @@ function nvParla(){
 function nvSuona(){
   const a=NV.attesa;if(!a||!tts.playing) return;
   const c=NV.clip.get(a.k);if(!c) {a.fila=false;return;}
-  if(!a.fila&&NV.rit&&NV.rit<1.15*S.rate){const x=nvScorta();if(x.manca&&x.s<20) return;}   // dispositivo lento: prima un po' di scorta
+  if(!a.fila&&NV.rit&&NV.rit<1.15*S.rate){const x=nvScorta();if(x.manca&&x.s<10) return;}   // dispositivo lento: prima un po' di scorta
   NV.attesa=null;
   const e=nvAud(),my=a.token;
   if(NV.url) URL.revokeObjectURL(NV.url);
   e.src=NV.url=URL.createObjectURL(c.bl);e.defaultPlaybackRate=e.playbackRate=S.rate;e.preservesPitch=true;
-  const via=()=>{if(my!==tts.token||!tts.playing) return;NV.suonava=tts.token;tts.si++;speak();};
-  e.onended=via;e.onerror=via;
+  const via=()=>{if(my!==tts.token||!tts.playing) return;clearInterval(cane);NV.suonava=tts.token;tts.si++;speak();};
+  e.onended=via;e.onerror=via;segui();
+  let fermo=0,dove=-1;const cane=setInterval(()=>{      // segue la frase, e se il suono si pianta riparte
+    if(my!==tts.token||!tts.playing){clearInterval(cane);return;}
+    const t=e.currentTime;avanza(t/c.voce);if(t!==dove){dove=t;fermo=Date.now();return;}
+    if(Date.now()-fermo>5000){fermo=Date.now();if(t>=c.voce-.3) via();else e.play().catch(()=>{});}
+  },250);
   e.play().catch(x=>{if(my===tts.token&&x.name==='NotAllowedError'){pauseTTS();toast('Tocca di nuovo play per avviare la voce');}});
 }
 function nvVel(){if(NV.aud&&tts.playing) NV.aud.defaultPlaybackRate=NV.aud.playbackRate=S.rate;}

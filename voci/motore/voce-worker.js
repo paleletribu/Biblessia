@@ -10,9 +10,26 @@ async function fonemi(testo,lingua){
   if(!fonW){const g=async f=>(await fetch(new URL(f,self.location.href))).arrayBuffer();[fonW,fonD]=await Promise.all([g('piper_phonemize.wasm'),g('piper_phonemize.data')]);}
   const out=[];
   const m=await createPiperPhonemize({wasmBinary:fonW,getPreloadedPackage:()=>fonD,print:x=>out.push(x),printErr:()=>{},locateFile:x=>x});
-  m.callMain(['-l',lingua==='en'?'en-us':'it','--input',JSON.stringify([{text:testo}]),'--espeak_data','/espeak-ng-data']);
-  const r=[];for(const x of out) try{r.push(...JSON.parse(x).phonemes);}catch(e){}
+  m.callMain(['-l',lingua==='en'?'en-us':'it','--input',JSON.stringify(Array.isArray(testo)?testo.map(text=>({text})):[{text:testo}]),'--espeak_data','/espeak-ng-data']);
+  const r=[];for(const x of out) try{const p=JSON.parse(x).phonemes;Array.isArray(testo)?r.push(p):r.push(...p);}catch(e){}
+  if(Array.isArray(testo)&&r.length!==testo.length) throw new Error('fonemi');
   return r;
+}
+/* le voci espressive non sanno dove cade l'accento («sabàto»): si chiede a espeak e lo si scrive sulla vocale */
+const ACC={},GR={a:'à',e:'é',i:'ì',o:'ó',u:'ù'},AP={'ɛ':'è','ɔ':'ò'},LIBERE=new Set('ancora subito capito principi seguito desideri nettare impari ambito compito'.split(' '));
+const tipo=c=>'aàáæɐ'.includes(c)?'a':'eèéɛə'.includes(c)?'e':'iìíɪj'.includes(c)?'i':'oòóɔ'.includes(c)?'o':'uùúʊw'.includes(c)?'u':'';
+function accenta(w,ph){
+  const v=[];let st=-1,at=false;for(const c of ph){if(c==='ˈ'){at=true;continue;}const t=tipo(c);if(!t) continue;v.push([t,c]);if(at&&c!=='j'&&c!=='w'){st=v.length-1;at=false;}}
+  if(st<0) return w;const L=[...w.toLowerCase()];let i=L.length-1;
+  for(let k=v.length-1;k>=0;k--){while(i>=0&&tipo(L[i])!==v[k][0]) i--;if(i<0) return w;if(k===st){const W=[...w];if(!/[aeiou]/i.test(W[i])) return w;const s=AP[v[k][1]]||GR[v[k][0]];W[i]=W[i]===W[i].toUpperCase()?s.toUpperCase():s;return W.join('');}i--;}
+  return w;
+}
+async function accenti(t){
+  const R=/[a-zàèéìòù]{5,}/gi,l=[...new Set((t.match(R)||[]).filter(w=>!/[àèéìòóù]/i.test(w)&&(w.match(/[aeiou]/gi)||[]).length>2).map(w=>w.toLowerCase()))].filter(w=>!(w in ACC)&&!LIBERE.has(w));
+  if(l.length) try{
+    const ph=await fonemi(l,'it');l.forEach((w,i)=>{ACC[w]=ph[i]?accenta(w,ph[i]):w;});
+  }catch(e){l.forEach(w=>{ACC[w]=w;});}
+  return t.replace(R,w=>{const a=ACC[w.toLowerCase()];return !a||a===w.toLowerCase()?w:[...a].map((c,i)=>w[i]===w[i].toUpperCase()&&w[i]!==w[i].toLowerCase()?c.toUpperCase():c).join('');});
 }
 const pulisci=t=>t.normalize('NFC').replace(/[«»“”„]/g,'"').replace(/[‘’`´]/g,"'").replace(/[–—]/g,', ').replace(/…/g,'...').replace(/[\[\]{}|\\*_#~<>^=]/g,' ').replace(/\s+/g,' ').trim();
 const MOTORI={
@@ -31,6 +48,7 @@ const MOTORI={
     const [dp,te,ve,vo]=[await sess(f.dp),await sess(f.te),await sess(f.ve),await sess(f.vo)],c=conf.tts,ix=conf.indice,voci={};
     const stile=v=>voci[v]||(voci[v]={ttl:T('float32',Float32Array.from(conf.voci[v].style_ttl.data.flat(9)),conf.voci[v].style_ttl.dims),dp:T('float32',Float32Array.from(conf.voci[v].style_dp.data.flat(9)),conf.voci[v].style_dp.dims)});
     return async(t,l,v,vel,passi)=>{
+      if(l==='it') t=await accenti(t);
       if(!/[.!?;:,'")]$/.test(t)) t+='.';
       t='<'+l+'>'+t.normalize('NFKD')+'</'+l+'>';
       const S=stile(v),ids=[...t].map(x=>{const q=ix[x.codePointAt(0)];return q===undefined?-1:q;}),n=ids.length;
@@ -49,6 +67,7 @@ let coda=Promise.resolve();
 self.onmessage=({data:d})=>{coda=coda.then(async()=>{
   try{
     if(d.a==='carica'){M=null;M=await MOTORI[d.tipo](d.file,d.conf);self.postMessage({id:d.id,ok:true,thread:ort.env.wasm.numThreads});}
+    else if(d.a==='accenti') self.postMessage({id:d.id,testo:await accenti(d.testo)});
     else{const r=await M(pulisci(d.testo),d.lingua,d.voce,d.vel||1,d.passi||8);self.postMessage({id:d.id,pcm:r.pcm,hz:r.hz},[r.pcm.buffer]);}
   }catch(e){self.postMessage({id:d.id,error:String(e&&e.message||e)});}
 });};
