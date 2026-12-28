@@ -24,7 +24,7 @@ const js=JSON.stringify(c.get({t:KEY,l:'b1'}).progress);ok(/~sugg~/.test(js)&&!/
 await su(k);await k.evaluate(()=>openAdm('persone'));await k.waitForTimeout(900);await k.locator('.pers summary',{hasText:'Orsola'}).click();let t=await k.locator('.pers',{hasText:'Orsola'}).innerText();console.log(t);
 ok(v1.concat(v2).every(x=>t.includes(x))&&/qui non ci sono/.test(t),'sotto Orsola ci sono tutti quelli visti');ok(!/Suggeriti/.test(await k.locator('.pers',{hasText:'Carlo'}).evaluate(e=>e.textContent)),'sotto Carlo niente');await k.screenshot({path:OUT+'v1.png'});
 /* ora il libro c'è */
-c.File('Arsenio Lupin, ladro gentiluomo - Maurice Leblanc.epub',fs.readFileSync(__dirname+'/prova.epub'),bk);await su(k);await k.evaluate(()=>openAdm('persone'));await k.waitForTimeout(900);t=await k.locator('.pers',{hasText:'Orsola'}).evaluate(e=>e.textContent);ok(!t.includes(v1[0])&&t.includes(v1[1]),'quello che ho aggiunto sparisce');
+c.File('Arsenio Lupin, ladro gentiluomo - Maurice Leblanc.epub',Buffer.from('finto'),bk);await su(k);await k.evaluate(()=>openAdm('persone'));await k.waitForTimeout(900);t=await k.locator('.pers',{hasText:'Orsola'}).evaluate(e=>e.textContent);ok(!t.includes(v1[0])&&t.includes(v1[1]),'quello che ho aggiunto sparisce');
 await su(z);ok(!await z.evaluate(()=>D.sugg)&&!/~sugg~/.test(JSON.stringify(await z.evaluate(()=>dCall({a:'progress'})))),'gli altri lettori non li vedono');
 await k.evaluate(()=>openSug());ok(!/bibliotecario vede/.test(await k.innerText('#sgB')),'a me non lo scrive');
 console.log('ERRORI',JSON.stringify(e));await b.close();})();
