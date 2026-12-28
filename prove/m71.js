@@ -26,7 +26,7 @@ const k=await apre('#entra='+Buffer.from(JSON.stringify({u:await a.evaluate(()=>
 await k.waitForTimeout(2500);await k.evaluate(()=>{closeSheets();if(!U) return addUser('Fra Paolo');});await k.waitForTimeout(600);await k.evaluate(()=>dSync(true));await k.waitForTimeout(900);
 const nomi=()=>k.evaluate(()=>D.list.map(f=>f.name+' '+f.size+(f.arg||'')).sort()),testo=()=>k.innerText('#nuL');
 /* uno lo sto leggendo a metà, e ha un argomento scelto da me */
-await k.evaluate(async()=>{const f=D.list.find(x=>/^Altro/.test(x.name));await dPost({a:'argomento',id:f.id,arg:['s']});await dSync(true);await dDownload(D.list.find(x=>/^Altro/.test(x.name)));closeReader(true);const b=books[0];setP(b,{ch:0,idx:200,pct:.5,last:Date.now()});await rq(store('books','readwrite').put(b));queueProgress(b);await flushPush();await loadLib();});await k.waitForTimeout(500);console.log(await nomi());
+await k.evaluate(async()=>{const f=D.list.find(x=>/^Altro/.test(x.name));await dPost({a:'argomento',id:f.id,arg:['s']});await dSync(true);await dDownload(D.list.find(x=>/^Altro/.test(x.name)));await new Promise(o=>setTimeout(o,1500));closeReader(true);const b=books[0];setP(b,{ch:0,idx:200,pct:.5,last:Date.now()});await rq(store('books','readwrite').put(b));queueProgress(b);await flushPush();await loadLib();});await k.waitForTimeout(500);console.log(await nomi());
 let t;await k.evaluate(()=>openNuo());
 await k.click('[data-nu=tutti]');await k.waitForTimeout(6000);t=await testo();console.log(t.slice(0,300),await nomi());await k.screenshot({path:OUT+'n2.png'});
 ok(/cestino/.test(dia[0])&&dia.length===1,'chiede una volta sola');ok(/Corretti 2 libri/.test(t)&&!/Da correggere/.test(t),'corretti tutti e due');

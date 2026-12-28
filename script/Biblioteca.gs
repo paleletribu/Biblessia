@@ -8,7 +8,7 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 23;
+const VERSIONE = 24;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
 const FILE_AUTORI = '_autori-biblessia.json';
@@ -202,6 +202,7 @@ function gestisci(p) {
   if (a === 'autore') return scriviAutore(p, bib);
   if (a === 'trama') return scriviTrame(p, bib);
   if (a === 'meta') return modificaMeta(p, bib, io);
+  if (a === 'dentro') return trameDentro(p, bib, io);
   if (a === 'desfatto') return conBlocco(function () {
     const k = 'd:' + bib.id + ':' + p.k, d = leggi(k);
     if (d) { d.st = p.si ? 'fatto' : 'no'; d.ts = Date.now(); scrivi(k, d); }
@@ -1153,8 +1154,14 @@ function modificaMeta(b, bib, io) {
   const zip = Utilities.zip(first.concat(rest), f.getName());
   zip.setContentType('application/epub+zip');
   const ps = f.getParents(), nuovo = (ps.hasNext() ? ps.next() : DriveApp.getFolderById(bib.cartella)).createFile(zip);
+  eredita(bib, f.getId(), nuovo.getId());
+  f.setTrashed(true);
+  return { ok: true, id: nuovo.getId(), name: nuovo.getName(), size: nuovo.getSize() };
+}
+
+function eredita(bib, v, n) {
   conBlocco(function () {   // il file nuovo eredita dal vecchio: nascosto, personale, mostrato, lasciato a qualcuno
-    const s = scelte(bib), v = f.getId(), n = nuovo.getId(), cambia = function (l) { return l.map(function (x) { return x === v ? n : x; }); };
+    const s = scelte(bib), cambia = function (l) { return l.map(function (x) { return x === v ? n : x; }); };
     if (s.nasc.concat(s.priv, s.mostra).indexOf(v) >= 0) { s.nasc = cambia(s.nasc); s.priv = cambia(s.priv); s.mostra = cambia(s.mostra); scegli(s, bib); }
     const ar = leggi('a:' + bib.id + ':' + v);
     if (ar) { scrivi('a:' + bib.id + ':' + n, ar); P.deleteProperty('a:' + bib.id + ':' + v); }
@@ -1165,8 +1172,105 @@ function modificaMeta(b, bib, io) {
       for (const k in c) if (c[k].i === v) { c[k].i = n; scrivi(q + bib.id + ':' + k, c[k]); }
     });
   });
+}
+
+// ---------- le trame dentro i libri, quando sono pochi: lo fa Google, anche a telefono spento ----------
+/* lb: [{ id, x: trama }]. Ogni libro si riscrive cambiando solo la sua scheda (dc:description); il resto si copia com'è.
+   Quello che non riesce torna indietro in "no" e lo fa Biblessia. */
+function trameDentro(p, bib, io) {
+  const l = (Array.isArray(p.lb) ? p.lb : []).slice(0, 10), t0 = Date.now(), fatti = [], no = [];
+  if (!l.length) return { error: 'manca il libro' };
+  l.forEach(function (x) {
+    const id = String(x && x.id || ''), tr = String(x && x.x || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1600);
+    if (Date.now() - t0 > 200000 || !tr) { no.push(id); return; }      // Google ferma tutto a 6 minuti: meglio smettere prima
+    try { fatti.push(tramaDentro(id, tr, bib, io)); } catch (e) { no.push(id); }
+  });
+  return { ok: true, fatti: fatti, no: no };
+}
+function tramaDentro(id, tr, bib, io) {
+  const f = libro(id, bib, io), nome = f.getName(), vecchio = nome + '|' + f.getSize();
+  if (!/\.epub$/i.test(nome) || f.getSize() > 6e6) throw new Error('troppo grande');
+  const apri = function (b) { const r = {}; Utilities.unzip(b.setContentType('application/zip')).forEach(function (x) { r[x.getName()] = x; }); return r; };
+  const prima = apri(f.getBlob()), via = /full-path\s*=\s*["']([^"']+)["']/.exec(prima['META-INF/container.xml'].getDataAsString())[1], opf = prima[via].getDataAsString();
+  const nuova = schedaConTrama(opf, tr);
+  if (!nuova) return { v: id, id: id, name: nome, size: f.getSize() };      // c'è già
+  XmlService.parse(nuova.replace(/^\uFEFF/, ''));      // se non è scritta bene si ferma qui
+  const bytes = cambiaNelloZip(f.getBlob().getBytes(), via, Utilities.newBlob(nuova).getBytes()), dopo = apri(Utilities.newBlob(bytes, 'application/zip', nome));
+  if (Object.keys(dopo).sort().join('\n') !== Object.keys(prima).sort().join('\n') || dopo[via].getDataAsString() !== nuova) throw new Error('il controllo non torna');
+  if (bytes.length === f.getSize()) throw new Error('stessa grandezza');      // i segni di lettura distinguono i libri dalla grandezza
+  const ps = f.getParents(), n = (ps.hasNext() ? ps.next() : DriveApp.getFolderById(bib.cartella)).createFile(Utilities.newBlob(bytes, 'application/epub+zip', nome));
+  if (f.isTrashed()) { n.setTrashed(true); throw new Error('il libro non c\'è più'); }
+  eredita(bib, id, n.getId());
+  copiaSegni(bib, vecchio, nome + '|' + n.getSize());
   f.setTrashed(true);
-  return { ok: true, id: nuovo.getId(), name: nuovo.getName(), size: nuovo.getSize() };
+  return { v: id, id: n.getId(), name: nome, size: n.getSize() };
+}
+/* la scheda con la trama nuova; '' se è già quella */
+function schedaConTrama(opf, tr) {
+  if (/^\s*(\uFEFF)?<\?xml[^>]*encoding\s*=\s*["'](?!utf-?8)/i.test(opf)) throw new Error('non è in UTF-8');
+  const testa = (/<(?:\w+:)?package\b[^>]*>/.exec(opf) || [''])[0] + (/<(?:\w+:)?metadata\b[^>]*>/.exec(opf) || [''])[0];
+  const q = /xmlns:(\w+)\s*=\s*["']http:\/\/purl\.org\/dc\/elements\/1\.1\/["']/.exec(testa), fine = opf.search(/<\/(?:\w+:)?metadata\s*>/);
+  if (!q || fine < 0) throw new Error('scheda non riconosciuta');
+  const esc = function (v) { return v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }, tag = q[1] + ':description';
+  const re = new RegExp('<' + tag + '(\\s[^>]*?)?(?:/>|>([\\s\\S]*?)</' + tag + '\\s*>)', 'g'), ci = [];
+  let m; while ((m = re.exec(opf))) ci.push(m);
+  const liscio = function (s) { return s.replace(/\s+/g, ' ').trim(); };
+  if (ci.length === 1 && liscio(ci[0][2] || '') === liscio(esc(tr))) return '';
+  const id = ci.length ? /\sid\s*=\s*("[^"]*"|'[^']*')/.exec(ci[0][1] || '') : null, riga = '<' + tag + (id ? ' id=' + id[1] : '') + '>' + esc(tr) + '</' + tag + '>';
+  if (!ci.length) return opf.slice(0, fine) + riga + '\n' + opf.slice(fine);
+  let primo = true;
+  return opf.replace(re, function () { if (primo) { primo = false; return riga; } return ''; });
+}
+/* cambia un solo file dentro l'EPUB e lascia gli altri byte per byte: "mimetype" resta per primo e non compresso, come vogliono i lettori */
+function cambiaNelloZip(b, nome, dati) {
+  const u = function (i) { return b[i] & 255; }, u2 = function (i) { return u(i) | u(i + 1) << 8; }, u4 = function (i) { return (u2(i) | u2(i + 2) << 16) >>> 0; };
+  const s1 = function (x) { x &= 255; return x > 127 ? x - 256 : x; }, m2 = function (x) { return [s1(x), s1(x >>> 8)]; }, m4 = function (x) { return m2(x).concat(m2(x >>> 16)); };
+  let e = b.length - 22;
+  while (e >= 0 && e > b.length - 66000 && u4(e) !== 0x06054b50) e--;
+  if (e < 0 || u4(e) !== 0x06054b50) throw new Error('zip non riconosciuto');
+  const quanti = u2(e + 10), inizio = u4(e + 16), voci = [];
+  if (quanti === 65535 || inizio === 0xffffffff) throw new Error('zip troppo grande');
+  let i = inizio;
+  for (let k = 0; k < quanti; k++) {
+    if (u4(i) !== 0x02014b50) throw new Error('zip rovinato');
+    const lu = 46 + u2(i + 28) + u2(i + 30) + u2(i + 32), n = Utilities.newBlob(b.slice(i + 46, i + 46 + u2(i + 28))).getDataAsString();
+    voci.push({ i: i, lu: lu, n: n, da: u4(i + 42) }); i += lu;
+  }
+  const qui = voci.filter(function (v) { return v.n === nome; });
+  if (qui.length !== 1 || u4(qui[0].da) !== 0x04034b50) throw new Error('scheda non trovata');
+  const v = qui[0], ln = u2(v.i + 28), dopo = voci.reduce(function (a, x) { return x.da > v.da && x.da < a ? x.da : a; }, inizio);
+  let crc = -1;
+  for (let k = 0; k < dati.length; k++) { crc ^= dati[k] & 255; for (let z = 0; z < 8; z++) crc = crc >>> 1 ^ (crc & 1 ? 0xedb88320 : 0); }
+  crc = (crc ^ -1) >>> 0;
+  const flag = u2(v.i + 8) & 0x800, ora = b.slice(v.i + 12, v.i + 16), nb = b.slice(v.i + 46, v.i + 46 + ln), mis = m4(crc).concat(m4(dati.length), m4(dati.length));
+  const pezzo = m4(0x04034b50).concat(m2(20), m2(flag), m2(0), ora, mis, m2(ln), m2(0), nb, dati), sposta = pezzo.length - (dopo - v.da);
+  let indice = [];
+  voci.forEach(function (x) {
+    const r = b.slice(x.i, x.i + x.lu);
+    const metti = function (dove, q) { for (let k = 0; k < q.length; k++) r[dove + k] = q[k]; };
+    if (x === v) { metti(8, m2(flag)); metti(10, m2(0)); metti(16, mis); }
+    else if (x.da > v.da) metti(42, m4(x.da + sposta));
+    indice = indice.concat(r);
+  });
+  const coda = b.slice(e), im = m4(indice.length).concat(m4(inizio + sposta));
+  for (let k = 0; k < im.length; k++) coda[12 + k] = im[k];
+  return b.slice(0, v.da).concat(pezzo, b.slice(dopo, inizio), indice, coda);
+}
+/* i segni di lettura di tutti valgono anche per il file nuovo: il testo è lo stesso */
+function copiaSegni(bib, vecchio, nuovo) {
+  conBlocco(function () {
+    const f = fileProgresso(bib);
+    if (!f) return;
+    const prog = JSON.parse(f.getBlob().getDataAsString());
+    let n = 0;
+    for (const k in prog) {
+      const i = k.indexOf(vecchio), d = k.slice(i + vecchio.length);
+      if (i < 1 || !/(\|\||@@|~)$/.test(k.slice(0, i)) || (d && d.indexOf('@@') !== 0)) continue;
+      const q = k.slice(0, i) + nuovo + d;
+      if (!prog[q]) { prog[q] = prog[k]; n++; }
+    }
+    if (n) f.setContent(JSON.stringify(prog));
+  });
 }
 
 // ---------- segni di lettura, preferiti, citazioni (q@@), sottolineature (h@@) ----------
