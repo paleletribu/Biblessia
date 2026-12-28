@@ -1,6 +1,7 @@
 {
- "mk": 85,
+ "mk": 86,
  "novita": [
+  "Le trame si possono mettere dentro i libri, nella scheda",
   "Puoi scrivere l’ISBN di un libro: entra nel file e trova la trama",
   "Titoli: non segnala più come tagliati quelli già giusti",
   "Le trame che Biblessia non trova le può fare Claude",

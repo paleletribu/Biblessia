@@ -337,7 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 85</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.1</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -2096,6 +2096,7 @@ async function scriviDentro(blob,m){
     via(e);l.slice(1).forEach(x=>{if(n==='title'||!/^(?!aut)\w/.test(x.getAttribute('opf:role')||'')){via(x);x.remove();}});
   };
   if(m.title) metti('title',m.title);if(m.title){if(m.author) metti('creator',m.author);else [...md.getElementsByTagNameNS(DC,'creator')].forEach(x=>x.remove());}
+  if(m.descr) metti('description',m.descr);
   if(m.isbn){
     let e=[...md.getElementsByTagNameNS(DC,'identifier')].find(x=>x.getAttribute('id')==='isbn-biblessia');
     if(!e){e=d.createElementNS(DC,'dc:identifier');e.setAttribute('id','isbn-biblessia');md.appendChild(e);}
@@ -2112,7 +2113,7 @@ async function scriviDentro(blob,m){
   }
   cambi.set(op,scriviDoc(d));
   const nuovo=await scriviZip(zip,cambi),e2=await parseEpub(await nuovo.arrayBuffer());
-  if(e2.spine.length!==ep.spine.length||(m.title&&e2.title!==m.title.trim())||(m.isbn&&(await e2.isbn())[0]!==m.isbn)) throw new Error('il controllo non torna, non ho cambiato niente');
+  if(e2.spine.length!==ep.spine.length||(m.title&&e2.title!==m.title.trim())||(m.isbn&&(await e2.isbn())[0]!==m.isbn)||(m.descr&&!trUguale(e2.descr,m.descr))) throw new Error('il controllo non torna, non ho cambiato niente');
   return nuovo;
 }
 /* cambia il libro nella biblioteca (e la copia che è qui). m = {title, author, cover} */
@@ -2120,9 +2121,9 @@ async function salvaMeta(t,m){
   let f=t.f,b=t.b||(f&&books.find(x=>x.key===dKey(f)))||null;
   if(f&&canEdit()&&fmtOf(f.name)==='epub'){
     if(+f.size>30e6) throw new Error('il file è troppo grande per cambiarlo da qui');
-    const v=await nuoBlob(f),st=nuoS()[dKey(f)],n=await scriviDentro(v,m),id=f.id;
+    const tr=trDi(f),v=m.blob||await nuoBlob(f),st=nuoS()[dKey(f)],n=await scriviDentro(v,tr?Object.assign({},m,{descr:tr}):m),id=f.id;   // la trama entra insieme al resto
     await nuoMetti(f,v,n,null,true);
-    f=D.list.find(x=>x.name===f.name&&+x.size===n.size&&x.id!==id)||D.list[D.list.length-1];nuoSegna(dKey(f),st||0);if(st&&st!==1) nuoSegna(dKey(f),st);t.f=f;
+    f=D.list.find(x=>x.name===f.name&&+x.size===n.size&&x.id!==id)||D.list[D.list.length-1];nuoSegna(dKey(f),st||0);if(st&&st!==1) nuoSegna(dKey(f),st);t.f=f;if(tr) trdSegna(f,tr);
   }
   if(f){const k=dTitle(f.name),c=RC[k]=Object.assign({t:Date.now()},RC[k]||{},{i:f.id,m:4});if(m.title){c.title=m.title;c.author=m.author||'';}if(m.cover) c.cf=f.id;saveRC();}
   if(b){if(m.title){b.title=m.title;b.author=m.author||'';b.metaTry=Date.now();b.metaV=4;if(b.gen) b.cover=await makeCoverBlob(b.title,b.author);}await rq(store('books','readwrite').put(b));}
@@ -2343,12 +2344,23 @@ async function trArg(f,g,t){
   const o=titOra(f),n=argNorma(o.t)+' '+argNorma(o.a),i=ARGR.findIndex(x=>x[1].test(n));if((i>=0&&i<5)||argDi(null,f)[0]===k) return false;
   await dPost({a:'argomento',id:f.id,arg:[k]});f.arg=[k];return true;
 }
+/* la trama dentro il file (dc:description): qui si ricorda quali libri ce l'hanno già */
+const trUguale=(a,b)=>{const n=x=>String(x||'').replace(/\s+/g,' ').trim();return n(a)===n(b);},trdN=t=>t.length+trK(t.slice(0,200))+trK(t.slice(-200));
+let TRD=null,trdC='';
+const trdS=()=>{const c='biblessia.trd.'+D.k;if(!TRD||trdC!==c){trdC=c;try{TRD=JSON.parse(localStorage.getItem(c)||'{}');}catch(e){TRD={};}}return TRD;},trdSalva=()=>{try{localStorage.setItem(trdC,JSON.stringify(TRD));}catch(e){}},trdSegna=(f,t)=>{trdS()[dKey(f)]=trdN(t);trdSalva();};
+const trdManca=()=>dConfigured()&&canEdit()?D.list.filter(f=>{const t=catOfName(f.name)==='book'&&fmtOf(f.name)==='epub'&&+f.size<=30e6&&trDi(f);return t&&trdS()[dKey(f)]!==trdN(t);}):[];
+async function trdMetti(f){
+  const t=trDi(f),bl=await nuoBlob(f),ep=await parseEpub(await bl.arrayBuffer());
+  if(trUguale(ep.descr,t)){trdSegna(f,t);return;}
+  await salvaMeta({b:null,f},{blob:bl,descr:t});trdFatti++;
+}
+let trdFatti=0;
 let trN={t:0,a:0};
 function openTrame(){document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));tmDis();openSheet('#sheetTrame');}
 function tmDis(msg){
   const l=trManca(),nu=l.filter(f=>!trBib().no[trK(f.name)]),no=l.filter(f=>TRB.no[trK(f.name)]),bt=(a,t,p)=>`<button class="btn${p?'':'2'}" data-tm="${a}">${t}</button>`;
   $('#tmL').innerHTML=(msg||'')+((D.v||0)<23?'<p class="muted">Per farle vedere a tutti serve lo script nuovo: lo trovi in Gestisci. Intanto le vedi solo tu, poi partono da sole.</p>':'')
-    +(nu.length?`<div class="gbt">${bt('via',nu.length===1?'Trova la trama di 1 libro':'Trova le trame di '+nu.length+' libri',1)}</div><p class="muted">Tieni aperta questa finestra. Puoi fermarti: riprende da dove eri.</p>`:l.length?'':'<p>Tutti i libri hanno la trama.</p>')+'<div id="tmP"></div>'
+    +(nu.length?`<div class="gbt">${bt('via',nu.length===1?'Trova la trama di 1 libro':'Trova le trame di '+nu.length+' libri',1)}</div><p class="muted">Tieni aperta questa finestra. Puoi fermarti: riprende da dove eri.</p>`:l.length?'':'<p>Tutti i libri hanno la trama.</p>')+'<div id="tmP"></div>'+(k=>k?`<h3>Dentro i libri</h3><div class="gcard"><p style="margin:0 0 6px">La trama va nella scheda del libro, con titolo e autore: non tra le pagine, e la voce non la legge.</p><div class="gbt">${bt('dentro',k===1?'Metti la trama dentro 1 libro':'Metti le trame dentro '+k+' libri',1)}</div><p class="muted" style="margin:6px 0 0">Tieni aperta questa finestra. Puoi fermarti: riprende da dove eri.</p></div>`:'')(trdManca().length)
     +(no.length?`<h3>Da far fare a Claude (${no.length})</h3><div class="gcard"><p style="margin:0 0 6px"><b>Il modo più facile:</b> scrivi a Claude, nella chat dove fate Biblessia, <b>«Fai le trame dei libri nuovi»</b>. Legge i libri su Drive e le mette qui da solo.</p></div><div class="gcard"><p style="margin:0 0 6px"><b>Oppure da qui:</b></p><ol style="margin:0 0 10px;padding-left:20px;line-height:1.5"><li>Tocca qui sotto e scegli <b>Claude</b>: gli arriva un file con l’inizio dei libri. Incolla il messaggio e invia.</li><li>Quando risponde, copia la risposta e torna qui.</li></ol><div class="gbt">${bt('claude',no.length===1?'Falla fare a Claude':'Falle fare a Claude'+(no.length>CLMAX?' (le prime '+CLMAX+')':''),1)}${bt('incolla','Incolla la risposta')}</div><div id="tmI" class="hidden"><textarea id="tmT" rows="6" aria-label="Risposta di Claude" placeholder="Incolla qui la risposta di Claude" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px 12px;font:inherit;border:1px solid var(--bd);border-radius:12px;background:transparent;color:inherit"></textarea><div class="gbt">${bt('metti','Metti le trame',1)}</div></div></div>`+no.map(f=>`<div class="dpr" style="flex-wrap:wrap" data-mk="${esc(f.id)}"><div style="flex:1 1 100%">${esc(titOra(f).t)}<small>${esc(titOra(f).a||'')}</small></div>${bt('uno','A Claude')}${bt('mano','La scrivo io')}${fmtOf(f.name)==='epub'?bt('isbn','Metti l’ISBN'):''}</div>`).join('')+`<div class="gbt">${bt('ancora','Ricerca con l’ISBN')}</div>`:'');
 }
 /* le trame che Biblessia non trova le fa Claude: gli si manda l'inizio e un pezzo del mezzo di ogni libro */
@@ -2387,6 +2399,11 @@ const TMF={sh:'#sheetTrame',p:'#tmP',l:'#tmL',ferma:'data-tm',dis:m=>tmDis((trN.
 $('#tmL').onclick=async e=>{
   const b=e.target.closest('[data-tm]');if(!b) return;const a=b.dataset.tm;
   if(a==='ferma'){titFerma=true;b.disabled=true;b.textContent='Mi fermo…';return;}
+  if(a==='dentro'){
+    const l=trdManca().reverse();   // dal più vecchio, uno alla volta: così l'ordine di caricamento resta
+    if(!l.length||!confirm((l.length===1?'Metto la trama dentro il libro?':'Metto le trame dentro '+l.length+' libri?')+'\n\nOgni libro viene riscritto su Drive. Le copie vecchie vanno nel cestino di Drive: le recuperi per 30 giorni.')) return;
+    trdFatti=0;await titGiro(l,'Metto la trama',trdMetti,1,{sh:'#sheetTrame',p:'#tmP',l:'#tmL',ferma:'data-tm',conta:()=>trdFatti,che:'Libri riscritti: ',dis:m=>tmDis(`<div class="gcard"><b>${trdManca().length?(trdManca().length===1?'Ne manca 1':'Ne mancano '+trdManca().length):'Fatto: le trame sono dentro i libri'}</b></div>`+(m||''))});dSync(true);return;
+  }
   if(a==='ancora'){trBib().no={};trSalva();tmDis();return;}
   if(a==='mano'){const f=D.list.find(x=>x.id===b.closest('[data-mk]').dataset.mk);if(f){openTrama(f);trScrivi();}return;}
   if(a==='isbn'){const f=D.list.find(x=>x.id===b.closest('[data-mk]').dataset.mk);if(f){tgt={b:books.find(x=>x.key===dKey(f))||null,f};$('#cmEdit').onclick();edDopo='tm';$('#edIsbn').focus();}return;}
@@ -4296,6 +4313,7 @@ async function dSync(quiet){
   try{
     const j=await dCall({});
     if(D!==d){dBusy=false;return dSync(quiet);}
+    if(D.visti&&D.list){const ci=new Set((j.files||[]).map(f=>f.id)),p={};for(const f of D.list) if(!ci.has(f.id)&&D.visti.includes(f.id)) p[nomeK(f.name)]=1;for(const f of j.files||[]) if(p[nomeK(f.name)]&&!D.visti.includes(f.id)) D.visti.push(f.id);}   // un libro riscritto non è nuovo
     Object.assign(D,{list:j.files||[],v:j.v||1,last:Date.now(),ruolo:j.ruolo,capo:!!j.capo,nome:j.nome,desc:j.desc||'',attese:j.attese||0,fuori:false});
     if(j.uid&&(D.uid!==j.uid||D.n!==j.n)){D.uid=j.uid;D.n=j.n;showWho();}
     {let c=0;for(const f of D.list){const q=RC[dTitle(f.name)];if(!q||q.i===f.id) continue;if(q.i) q.m=0;q.i=f.id;c=1;}if(c) saveRC();}
@@ -4807,6 +4825,7 @@ async function nuoMetti(f,vecchio,nuovo,resta,fermo){
   if(D!==d) return;
   const nf=Object.assign({},f,{id:j.id,name:j.name||name,size:nuovo.size});D.list=D.list.filter(x=>x.id!==f.id&&x.id!==j.id).concat(nf);if(D.visti) D.visti.push(j.id);saveD();
   if(BB.k===D.k&&BB.files) BB.files=BB.files.filter(x=>x.id!==f.id);
+  if(trdS()[old]){trdS()[k]=trdS()[old];delete trdS()[old];trdSalva();}
   delete nuoS()[old];nuoSegna(k,resta&&resta.length?{no:resta}:1);
 }
 /* tutti insieme: quello che non riesce resta com'era e va a parte */
@@ -5055,7 +5074,9 @@ function renderStat(){
 }
 $('#stBody').onclick=e=>{const b=e.target.closest('[data-sg],[data-st]');if(!b) return;if(b.dataset.st) ST.tutti=true;else stG=+b.dataset.sg;renderStat();};
 /* ---------- Aggiorna: versione nuova dell'app e libri nuovi ---------- */
-const MK=+(/Mk (\d+)/.exec(document.querySelector('footer').textContent)||[0,0])[1];
+/* il contatore: fino a 85, poi ⎊1.1 … ⎊1.85, ⎊2.1; dentro resta un numero solo (86, 87…) */
+const mkN=n=>+n>85?'⎊'+Math.floor((n-1)/85)+'.'+((n-1)%85+1):String(+n);
+const MK=(m=>m?(+m[1]||0)*85+ +m[2]:0)(/Mk (?:⎊(\d+)\.)?(\d+)/.exec(document.querySelector('footer').textContent));
 let nuovaV=null,avvisoNo='',aggUlt=0;
 async function cercaVersione(){
   try{const r=await fetch('versione.json',{cache:'no-store'});if(!r.ok) return false;const j=await r.json();nuovaV=j.mk>MK?j:null;return true;}catch(e){return false;}
@@ -5065,7 +5086,7 @@ const nuoviLibri=()=>{if(!dConfigured()||!D.visti) return [];const q=chiaviQui()
 function vistiTutti(){if(dConfigured()){D.visti=D.list.map(f=>f.id);saveD();}}
 function novita(){
   const l=nuoviLibri(),n=l.length,p=[];
-  if(nuovaV) p.push('C’è una versione nuova di Biblessia (Mk '+nuovaV.mk+')');
+  if(nuovaV) p.push('C’è una versione nuova di Biblessia (Mk '+mkN(nuovaV.mk)+')');
   if(n) p.push(n===1?'Libro nuovo: '+remT(l[0]):n+' libri nuovi in '+D.nome);
   const t=p.join(' · ');
   pallino(n+(nuovaV?1:0));
@@ -5109,7 +5130,7 @@ async function avvisi(si){
 }
 function openNov(){
   const l=nuoviLibri();
-  $('#nvBody').innerHTML=(nuovaV?`<div class="gcard"><b>Biblessia Mk ${+nuovaV.mk}</b>${(nuovaV.novita||[]).length?'<ul style="margin:8px 0;padding-left:20px;line-height:1.5">'+nuovaV.novita.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}<p class="muted">Non devi reinstallare niente. Libri e segni restano.</p><div class="gbt"><button class="btn" data-nv="app">Aggiorna adesso</button></div></div>`:'<p class="muted">Biblessia è aggiornata (Mk '+MK+').</p>')
+  $('#nvBody').innerHTML=(nuovaV?`<div class="gcard"><b>Biblessia Mk ${mkN(nuovaV.mk)}</b>${(nuovaV.novita||[]).length?'<ul style="margin:8px 0;padding-left:20px;line-height:1.5">'+nuovaV.novita.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}<p class="muted">Non devi reinstallare niente. Libri e segni restano.</p><div class="gbt"><button class="btn" data-nv="app">Aggiorna adesso</button></div></div>`:'<p class="muted">Biblessia è aggiornata (Mk '+MK+').</p>')
     +(l.length?`<h3>Libri nuovi in ${esc(D.nome)}</h3>`+l.map(f=>`<button class="lrow" data-nl="${esc(f.id)}"><b>${esc(remT(f))}</b>${remA(f)?`<small>${esc(remA(f))}</small>`:''}<small>Tocca per scaricarlo e leggerlo</small></button>`).join('')+'<div class="gbt"><button class="btn2" data-nv="visti">Ho visto</button></div>':dConfigured()?'<p class="muted">Nessun libro nuovo in '+esc(D.nome)+'.</p>':'')
     +(LIBS.length&&avvisiPuo()?`<h3>Avviso sul telefono</h3><p class="muted">${avvisiSi()?'Acceso: quando arrivano libri nuovi vedi una notifica e il numero sull’icona, se il tuo telefono lo mostra.':'Una notifica e il numero sull’icona quando arrivano libri nuovi, anche con Biblessia chiusa.'}</p><div class="gbt"><button class="btn2" data-nv="${avvisiSi()?'avno':'avsi'}">${avvisiSi()?'Spegni gli avvisi':'Avvisami'}</button></div>`:'');
   openSheet('#sheetNov');
@@ -5135,7 +5156,7 @@ $('#btnAgg').onclick=async()=>{
   const rete=await cercaVersione();if(dConfigured()&&rete) await dSync(true);
   b.classList.remove('gira');aggUlt=Date.now();avvisoNo='';novita();
   if(!rete){toast('Senza rete non posso controllare: riprova più tardi');return;}
-  if(nuovaV||nuoviLibri().length) openNov();else toast('Tutto aggiornato: Biblessia Mk '+MK+(dConfigured()?' e nessun libro nuovo':''));
+  if(nuovaV||nuoviLibri().length) openNov();else toast('Tutto aggiornato: Biblessia Mk '+mkN(MK)+(dConfigured()?' e nessun libro nuovo':''));
 };
 /* controllo da solo: all'apertura, quando si torna nell'app e ogni mezz'ora */
 async function controlla(){
@@ -5148,7 +5169,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden) controlla
 setTimeout(()=>{
   let a='';try{a=sessionStorage.getItem('biblessia.agg')||'';sessionStorage.removeItem('biblessia.agg');}catch(e){}
   viaNotifica();try{sorveglia();}catch(e){}
-  if(a) toast(+a<=MK?'Aggiornata: ora hai Biblessia Mk '+MK:'La versione nuova sta arrivando: riprova tra qualche minuto');
+  if(a) toast(+a<=MK?'Aggiornata: ora hai Biblessia Mk '+mkN(MK):'La versione nuova sta arrivando: riprova tra qualche minuto');
   controlla();
 },2500);
 /* ---------- inviti con un libro ---------- */
