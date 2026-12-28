@@ -244,6 +244,7 @@ body.paged .chnav{display:none}
 .argt .argf{display:block;width:100%;height:auto;aspect-ratio:3/2}.argt span,.argb span{display:block;padding:8px 12px 11px;background:rgba(0,0,0,.22)}.argt b,.argb b{display:block;font-size:16px;line-height:1.2}.argt small,.argb small{font-size:13px;opacity:.92}
 .argb{grid-column:1/-1;display:flex;align-items:stretch;margin:4px 0 10px}.argb .argf{width:min(38%,190px);flex:none;aspect-ratio:3/2}.argb span{flex:1;padding:12px 16px}.argb b{font-size:20px}.argb em{display:block;font:600 14px system-ui;margin-top:8px}
 .sugt{grid-column:span 2;display:flex;align-items:stretch;background:#5b2a6e}.sugt .argf{width:44%;flex:none;aspect-ratio:auto;min-height:128px;height:auto;max-height:190px}.sugt span{flex:1;padding:16px 14px;display:flex;flex-direction:column;justify-content:center}.sugt b{font-size:21px}.sugt small{font-size:14.5px;margin-top:5px}
+.sgper{margin:10px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:12px}.sgper ul{margin:6px 0 0;padding-left:20px}.sgper li{margin:5px 0;line-height:1.35}.sgper small{display:block;color:var(--mut);font-size:13px}
 .sgq{display:flex;gap:5px;margin:2px 0 14px}.sgq i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.sgq i.on{background:var(--acc)}#sgB h3.dom{font-size:20px;line-height:1.3;margin:0 0 12px}#sgB .lrow b{font-size:17px}
 .argf.pic{width:54px;height:36px;border-radius:8px;vertical-align:middle;margin-right:12px}
 body.eink .argt,body.eink .argb{border:2px solid #000}
@@ -341,7 +342,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.3</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.4</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -4503,7 +4504,7 @@ async function dSync(quiet){
     {const v=D.premi||[],l=j.premi||[],nu=l.filter(x=>!v.some(y=>y.t===x.t&&y.ts===x.ts));D.premi=l;if(nu.length&&!cur) setTimeout(()=>{if(!cur&&$('#back').classList.contains('hidden')) festa(nu);},700);}
     D.cons=j.cons||[];D.avvisi=j.avvisi||[];D.via=j.via||[];D.chat=j.chat||null;ricordaChiave(D);if(!D.capo&&!D.tel&&j.v>=19&&telefono()){D.tel=true;dPost({a:'telefono',d:telefono()}).catch(()=>{D.tel=false;});}
     if(typeof D.chL!=='object'||!D.chL) D.chL={};saveD();titoloBib();autAggiorna(j.au);trAggiorna(j.tr);setTimeout(()=>{avvisiTolti();if(consNuovi().length&&!cur&&$('#back').classList.contains('hidden')&&$('#who').classList.contains('hidden')) openCons();},900);
-    const pr=j.progress||{};
+    const pr=j.progress||{};sgRicevi(pr);
     prPrendi(Object.assign({},pr,pend));
     nuoRicevi(pr);grRicevi(pr);await allineaCopie();await applyRemoteProgress(pr);
     for(const b of books){
@@ -5113,7 +5114,7 @@ function renderAdm(){
   if((g.desideri||[]).length) h+='<h3>Libri richiesti '+pall(g.desideri.length)+'</h3>'+g.desideri.map((x,i)=>`<div class="gcard"><b>${esc(x.t)}</b>${x.a?' · '+esc(x.a):''}<p class="muted">chiesto da ${esc(x.n||'?')}${x.m?': «'+esc(x.m)+'»':''}</p><div class="gbt"><button class="btn" data-g="dsi" data-i="${i}">L’ho aggiunto</button><button class="btn2" data-g="dno" data-i="${i}">Non disponibile</button></div></div>`).join('');
   if(g.nuove.length) h+='<h3>Biblioteche nuove da mettere nell’elenco '+pall(g.nuove.length)+'</h3>'+g.nuove.map((r,i)=>`<div class="gcard"><b>${esc(r.nome)}</b>${r.desc?`<p>${esc(r.desc)}</p>`:''}<div class="gbt"><button class="btn" data-g="bsi" data-i="${i}">Approva</button><button class="btn2" data-g="bno" data-i="${i}">Rifiuta</button></div></div>`).join('');
   const quando=t=>t?new Date(t).toLocaleDateString('it',{day:'numeric',month:'long',year:'numeric'}):'';
-  h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.length>1?'<div class="stper">'+[['nome','Per nome'],['ingr','Per ingresso']].map(([k,t])=>`<button class="btn2${(S.ordP==='ingr')===(k==='ingr')?' on':''}" data-g="ord" data-x="${k}" aria-pressed="${(S.ordP==='ingr')===(k==='ingr')}">${t}</button>`).join('')+'</div>':'')+(ordP(g.persone).map(r=>[r,g.persone.indexOf(r)]).map(([r,i])=>`<details class="gcard pers" data-pk="${esc(r.k)}"${apertiP.has(r.k)?' open':''}><summary>${esc(r.n)}</summary><div>${premiH(r.pr)}<p class="muted">${[r.r+(r.io?' (sei tu)':''),r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${r.io?'':`<div class="gbt">${g.capo&&r.u?`<button class="btn" data-g="msg" data-i="${i}">Scrivi</button>`:''}${g.capo&&r.u&&D.v>=21?`<button class="btn2" data-g="cons" data-i="${i}">Consiglia un libro</button>`:''}${g.capo&&D.v>=10?`<button class="btn2" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div></details>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
+  h+='<h3>Chi ha accesso ('+g.persone.length+(g.capo?', oltre a te':'')+')</h3>'+(g.persone.length>1?'<div class="stper">'+[['nome','Per nome'],['ingr','Per ingresso']].map(([k,t])=>`<button class="btn2${(S.ordP==='ingr')===(k==='ingr')?' on':''}" data-g="ord" data-x="${k}" aria-pressed="${(S.ordP==='ingr')===(k==='ingr')}">${t}</button>`).join('')+'</div>':'')+(ordP(g.persone).map(r=>[r,g.persone.indexOf(r)]).map(([r,i])=>`<details class="gcard pers" data-pk="${esc(r.k)}"${apertiP.has(r.k)?' open':''}><summary>${esc(r.n)}</summary><div>${premiH(r.pr)}<p class="muted">${[r.r+(r.io?' (sei tu)':''),r.ts?'dal '+quando(r.ts):'',r.st&&r.st.u?'ultima lettura '+quando(r.st.u):r.st===undefined?'':'non ha ancora letto',r.st&&(r.st.f||r.st.l)?r.st.f+(r.st.f===1?' libro finito, ':' libri finiti, ')+r.st.l+' in lettura':''].filter(Boolean).join(' · ')}</p>${g.capo&&(r.sl||[]).length?`<p class="muted" style="margin-bottom:2px">Libri lasciati solo a ${esc(r.n)}</p>`+r.sl.map((x,k)=>`<button class="btn2" style="margin:0 6px 6px 0;height:auto;min-height:36px;padding:6px 12px;text-align:left" data-g="trip" data-i="${i}" data-x="${k}" aria-label="Togli">${esc(remT({name:x.n,size:0}))} ×</button>`).join(''):''}${sgPer(r.u)}${r.io?'':`<div class="gbt">${g.capo&&r.u?`<button class="btn" data-g="msg" data-i="${i}">Scrivi</button>`:''}${g.capo&&r.u&&D.v>=21?`<button class="btn2" data-g="cons" data-i="${i}">Consiglia un libro</button>`:''}${g.capo&&D.v>=10?`<button class="btn2" data-g="pre" data-i="${i}">Dai un premio</button>`:''}<button class="btn2" data-g="via" data-i="${i}" style="color:#dc2626">Manda fuori</button></div>`}<div id="pre${i}"></div></div></details>`).join('')||'<p class="muted">Per ora ci sei solo tu.</p>');
   if((g.inviti||[]).length) h+='<h3>Inviti aperti</h3>'+g.inviti.map((x,i)=>`<div class="gcard row"><span>${x.b?'«'+esc(remT({name:x.b,size:0}))+'»':'Invito alla biblioteca'}<small class="muted" style="display:block">${x.m===undefined||x.m===1?'Per una persona':x.m===0?'Per tutti · '+(x.u===1?'entrata 1 persona':'entrate '+x.u+' persone'):'Entrate '+x.u+' persone su '+x.m} · scade ${scadeT(x.f)}</small></span>${g.capo?`<button class="btn2" data-g="vinv" data-i="${i}">Annulla</button>`:''}</div>`).join('');
   const can=g.can;
   if(can){
@@ -5586,6 +5587,27 @@ function sgTrova(){
   const ord=l=>l.sort((x,y)=>y.v.n-x.v.n||x.t.localeCompare(y.t,'it'));
   return {qui:ord(qui),fuori:ord(SGL.filter(x=>!pr.has(x.q)&&!ho.has(argNorma(x.t))).map(x=>({v:sgVoto(x),t:x.t,x})).filter(x=>x.v))};
 }
+/* al bibliotecario arrivano solo i titoli che mancano, mai le risposte: così sa cosa cercare per ognuno */
+function sgManda(l){
+  if(!l.length||!dConfigured()||D.capo||!U||(D.v||0)<3||!mioInvio(U.id)) return;
+  const c='biblessia.sugm.'+D.k+'.'+U.id;let v=[];try{v=JSON.parse(localStorage.getItem(c)||'[]');}catch(e){}
+  const n=l.map(o=>[o.x.q,o.x.t,o.x.a]),k=n.concat(v.filter(y=>!n.some(z=>z[0]===y[0]))).slice(0,12);
+  if(n.every(y=>v.some(z=>z[0]===y[0]))) return;
+  try{localStorage.setItem(c,JSON.stringify(k));}catch(e){}
+  pend['f@@'+U.id+'@@~sugg~']={n:U.name,s:k,last:Date.now()};clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),1500);
+}
+function sgRicevi(pr){
+  if(!D.capo) return;const o={};
+  for(const k in pr){const m=/^f@@([^@|]+)@@~sugg~$/.exec(k),v=pr[k];if(m&&v&&Array.isArray(v.s)) o[m[1]]=v.s.filter(x=>Array.isArray(x)&&x[1]).slice(0,12).map(x=>x.slice(0,3).map(y=>String(y||'').slice(0,120)));}
+  D.sugg=o;
+}
+/* sotto ogni persona: quelli che la biblioteca non ha ancora */
+function sgPer(u){
+  const l=D.capo&&u&&D.sugg&&D.sugg[u]||[];if(!l.length) return '';
+  const qui=new Set(),ti=new Set();for(const f of D.list){if(catOfName(f.name)!=='book') continue;const x=sgLibro(f,null);if(x.q) qui.add(x.q);ti.add(argNorma(senzaS(titOra(f).t)));}
+  const m=l.filter(x=>!qui.has(x[0])&&!ti.has(argNorma(x[1])));
+  return m.length?`<div class="sgper"><b>Suggeriti dal test, ma qui non ci sono</b><ul>${m.map(x=>`<li>${esc(x[1])}${x[2]?`<small>${esc(x[2])}</small>`:''}</li>`).join('')}</ul></div>`:'';
+}
 const sgPerche=v=>{const t=v.p.slice(0,3).join(', ');return t[0].toUpperCase()+t.slice(1)+'.';};
 function openSug(){
   try{SGR=JSON.parse(localStorage.getItem(sgC)||'{}');}catch(e){SGR={};}
@@ -5597,12 +5619,12 @@ function sgDis(){
   if(sgP<SGQ.length){
     const [k,q,o]=SGQ[sgP];
     B.innerHTML=`<div class="sgq" aria-label="Domanda ${sgP+1} di ${SGQ.length}">${SGQ.map((_,i)=>`<i${i<=sgP?' class="on"':''}></i>`).join('')}</div><h3 class="dom">${esc(q)}</h3>`+o.map(([v,t,d])=>`<button class="lrow" data-sg="ris" data-v="${v}"${SGR[k]===v?' style="border-color:var(--acc)"':''}><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:''}</button>`).join('')
-      +(sgP?'<div class="gbt"><button class="btn2" data-sg="prima">‹ Domanda prima</button></div>':'<p class="muted">Le risposte restano solo su questo telefono.</p>');
+      +(sgP?'<div class="gbt"><button class="btn2" data-sg="prima">‹ Domanda prima</button></div>':'<p class="muted">Le risposte restano solo su questo telefono.'+(dConfigured()&&!D.capo?' Il bibliotecario vede solo i titoli suggeriti che qui mancano.':'')+'</p>');
   }else{
     const r=sgTrova(),n=3,da=l=>{const m=l.length?sgN*n%Math.max(1,Math.ceil(l.length/n)*n):0;return l.slice(m,m+n);},Q=da(r.qui),Z=da(r.fuori),let1=o=>o.f?consRiga(o.f,`<small>${esc(sgPerche(o.v))}</small>`,`${trDi(o.f)?'<button class="btn" data-sg="trama">Di cosa parla</button>':'<button class="btn" data-sg="apri">Leggilo</button>'}${(b=>b?F(b,'toread'):RS(o.f).toread)(books.find(x=>dFileOf(x)===o.f))?'':'<button class="btn2" data-sg="dopo">Da leggere</button>'}`):`<div class="cnr"><div><b>${esc(o.b.title)}</b>${o.b.author?`<small>${esc(o.b.author)}</small>`:''}<small>${esc(sgPerche(o.v))}</small><div class="gbt"><button class="btn" data-sg="mio" data-b="${esc(o.b.id)}">Leggilo</button></div></div></div>`;
-    const chiede=dConfigured()&&!D.capo&&(D.v||0)>=9;
+    sgManda(Z);const chiede=dConfigured()&&!D.capo&&(D.v||0)>=9;
     B.innerHTML='<h3>'+(dConfigured()?'Nella biblioteca':'Tra i tuoi libri')+'</h3>'+(Q.map(let1).join('')||'<p class="muted">Qui non ne trovo uno adatto. Guarda sotto, o cambia qualche risposta.</p>')
-      +(Z.length?'<h3>Altri libri che potrebbero piacerti</h3><p class="muted">Questi non sono qui.</p>'+Z.map(o=>`<div class="cnr"><div><b>${esc(o.x.t)}</b><small>${esc(o.x.a)}</small><p>${esc(o.x.d)}</p><small>${esc(sgPerche(o.v))}</small>${chiede?`<div class="gbt"><button class="btn2" data-sg="chiedi" data-q="${esc(o.x.q)}">Chiedilo al bibliotecario</button></div>`:''}</div></div>`).join(''):'')
+      +(Z.length?'<h3>Altri libri che potrebbero piacerti</h3><p class="muted">Questi non sono qui.'+(dConfigured()&&!D.capo?' Il bibliotecario vede questi titoli, così può cercarli per te. Le tue risposte non le vede.':'')+'</p>'+Z.map(o=>`<div class="cnr"><div><b>${esc(o.x.t)}</b><small>${esc(o.x.a)}</small><p>${esc(o.x.d)}</p><small>${esc(sgPerche(o.v))}</small>${chiede?`<div class="gbt"><button class="btn2" data-sg="chiedi" data-q="${esc(o.x.q)}">Chiedilo al bibliotecario</button></div>`:''}</div></div>`).join(''):'')
       +`<div class="gbt" style="margin-top:16px">${r.qui.length>n||r.fuori.length>n?'<button class="btn" data-sg="altri">Mostrami altri</button>':''}<button class="btn2" data-sg="rifai">Rifai il test</button></div>`;
   }
   $('#sheetSug').scrollTop=0;
