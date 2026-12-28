@@ -8,10 +8,11 @@ const DESCRIZIONE = '__DESCRIZIONE__';
 const CENTRALE = '__CENTRALE__' === 'si';      // solo lo script che tiene l'elenco di tutte le biblioteche
 const APP = 'https://paleletribu.github.io/Biblessia/';
 
-const VERSIONE = 22;
+const VERSIONE = 23;
 const FILE_PROGRESSO = '_progresso-lettore.json';
 const FILE_CHAT = '_chat-biblessia.json';
 const FILE_AUTORI = '_autori-biblessia.json';
+const FILE_TRAME = '_trame-biblessia.json';
 const EBOOK = /\.(epub|txt|fb2|html?|pdf|mobi|azw3?|prc)$/i;
 const P = PropertiesService.getScriptProperties();
 
@@ -144,7 +145,7 @@ function gestisci(p) {
       try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) files.push({ id: id, name: f.getName(), size: f.getSize(), s: 1 }); } catch (e) {}
     });
     if (io.capo && p.me) segnaCapo(bib, p.me);
-    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid), au: leggi('f:' + bib.id) || 0 };
+    const r = { v: VERSIONE, files: files, progress: visibili(leggiProgresso(bib), io, p.me), ruolo: io.ruolo, capo: io.capo, uid: io.uid, n: io.n, nome: bib.nome, desc: bib.desc, l: bib.id, premi: io.pr || [], avvisi: io.k ? (leggi('v:' + bib.id + ':' + io.k) || []) : [], via: io.capo ? [] : daTogliere(bib, files), chat: statoChat(bib, io), cons: io.capo ? [] : consigliPer(bib, io.uid), au: leggi('f:' + bib.id) || 0, tr: leggi('h:' + bib.id) || 0 };
     if (io.ruolo === 'bibliotecario') r.attese = inAttesa(bib).length + desideri(bib, io).length + (io.capo && CENTRALE ? daApprovare().length + bibChieste().length : 0) + (io.capo ? chiedonoDiTenere(bib).length + richiesteConsigli(bib).length : 0);
     return r;
   }
@@ -163,6 +164,7 @@ function gestisci(p) {
   if (a === 'desideri') return { lista: desideri(bib, io) };
   if (a === 'consigliami') return consigliami(p, bib, io);
   if (a === 'autori') return { v: leggi('f:' + bib.id) || 0, m: leggiAutori(fileAutori(bib)) };
+  if (a === 'trame') return { v: leggi('h:' + bib.id) || 0, m: leggiAutori(fileTrame(bib)) };
   if (a === 'segnala') return segnala(p, bib, io);
   if (a === 'esci') return conBlocco(function () {
     if (io.k) {
@@ -198,6 +200,7 @@ function gestisci(p) {
     return { ok: true };
   });
   if (a === 'autore') return scriviAutore(p, bib);
+  if (a === 'trama') return scriviTrame(p, bib);
   if (a === 'meta') return modificaMeta(p, bib, io);
   if (a === 'desfatto') return conBlocco(function () {
     const k = 'd:' + bib.id + ':' + p.k, d = leggi(k);
@@ -858,6 +861,25 @@ function scriviAutore(p, bib) {
     const s = JSON.stringify(m), v = (leggi('f:' + bib.id) || 0) + 1;
     if (f) f.setContent(s); else DriveApp.getFolderById(bib.cartella).createFile(FILE_AUTORI, s, 'application/json');
     scrivi('f:' + bib.id, v);
+    return { ok: true, v: v };
+  });
+}
+// ---------- di cosa parla ogni libro: lo scrive il bibliotecario, lo leggono tutti ----------
+/* m: { sigla del nome del libro: trama } */
+function fileTrame(bib) { const it = DriveApp.getFolderById(bib.cartella).getFilesByName(FILE_TRAME); return it.hasNext() ? it.next() : null; }
+function scriviTrame(p, bib) {
+  const l = (Array.isArray(p.tr) ? p.tr : []).slice(0, 60);
+  if (!l.length) return { error: 'manca la trama' };
+  return conBlocco(function () {
+    const f = fileTrame(bib), m = leggiAutori(f);
+    l.forEach(function (x) {
+      const k = pulito(x && x.k, 40), t = String(x && x.t || '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 1600);
+      if (/^[a-z0-9]{4,40}$/.test(k)) { if (t) m[k] = t; else delete m[k]; }
+    });
+    if (Object.keys(m).length > 3000) return { error: 'ci sono già troppe trame' };
+    const s = JSON.stringify(m), v = (leggi('h:' + bib.id) || 0) + 1;
+    if (f) f.setContent(s); else DriveApp.getFolderById(bib.cartella).createFile(FILE_TRAME, s, 'application/json');
+    scrivi('h:' + bib.id, v);
     return { ok: true, v: v };
   });
 }
