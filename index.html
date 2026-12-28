@@ -337,7 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 78</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 79</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -556,8 +556,8 @@ body.eink .seg button.on{outline:3px solid #000}
   <h2>Correggi il libro</h2><p id="coTit" style="margin:0 0 6px;font-weight:600"></p>
   <div id="coDiag"></div>
   <div class="gcard hidden" id="coPar"></div>
-  <div class="gcard" id="coUno"><b>Correggi con Biblessia</b><p>Sistema da sola quello che può. Il libro che hai adesso resta com’è: ti faccio una copia da provare.</p><div class="gbt"><button class="btn" id="coBib" disabled>Preparo il libro…</button></div></div>
-  <div class="gcard hidden" id="coOk"><b>L’hai provato?</b><p>Se va bene, mettilo nella biblioteca. Poi ti chiedo se buttare il vecchio.</p><div class="gbt"><button class="btn" id="coMetti">Va bene: mettilo nella biblioteca</button></div></div>
+  <div class="gcard" id="coUno"><p id="coCome" style="margin-top:0"></p><div class="gbt"><button class="btn" id="coBib" disabled>Preparo il libro…</button></div></div>
+  <div class="gcard hidden" id="coOk"><b>Questa è la copia corretta</b><p>È solo su questo dispositivo. Mettila nella biblioteca: poi ti chiedo se buttare il vecchio.</p><div class="gbt"><button class="btn" id="coMetti">Mettila nella biblioteca</button></div></div>
   <div class="gcard hidden" id="coDue"><b id="coDueT">Non basta? Invialo a Claude</b><p>Copio già il messaggio con quello che ho trovato. Scegli <b>Claude</b>, incolla il messaggio e invia. Quando te lo ridà, aggiungilo con <b>+</b>.</p><div class="gbt"><button class="btn2" id="coVai" disabled>Invia a Claude</button><button class="btn2" id="coCopia">Copia solo il messaggio</button></div></div>
 </div>
 <div id="sheetNota" class="sheet hidden"><h2 id="ntN"></h2><div id="ntT"></div></div>
@@ -659,7 +659,7 @@ body.eink .seg button.on{outline:3px solid #000}
 </div>
 <div id="sheetStat" class="sheet hidden"><h2>Statistiche</h2><div id="stBody"></div></div>
 <div id="sheetHub" class="sheet hidden"><h2 id="huT"></h2><p class="muted" id="huS"></p><div id="huL"></div></div>
-<div id="sheetNuo" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Correggi i libri nuovi</h2><p>Biblessia apre ogni libro e ti dice se c’è qualcosa da sistemare.</p><div id="nuL"></div></div>
+<div id="sheetNuo" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Correggi i libri nuovi</h2><p>Biblessia apre ogni libro e, se c’è qualcosa che non va, lo corregge.</p><div id="nuL"></div></div>
 <div id="sheetDop" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Libri doppi</h2><div id="doL"></div></div>
 <div id="sheetAdm" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2 id="admT">Gestione della biblioteca</h2><div id="gBody"></div></div>
 <div id="sheetHl" class="sheet hidden">
@@ -4385,11 +4385,11 @@ const nuoTc=()=>'biblessia.contrT.'+D.k,nuoT=()=>{try{return JSON.parse(localSto
 const nuoSalva=t=>{try{localStorage.setItem(nuoCh(),JSON.stringify(nuoM));if(t) localStorage.setItem(nuoTc(),JSON.stringify(t));}catch(e){}};
 function nuoManda(k,v,ts){
   if(!U||!dConfigured()||!canEdit()||D.v<3||!mioInvio(U.id)) return;
-  if(JSON.stringify(v).length>5000) v=v.no?{no:v.no.slice(0,8).map(x=>String(x).slice(0,300))}:v.slice(0,8).map(x=>String(x).slice(0,300));
+  if(JSON.stringify(v).length>5000) {const t=l=>l.slice(0,8).map(x=>String(x).slice(0,300));v=Array.isArray(v)?t(v):v.no?{no:t(v.no),w:v.w}:{er:t(v.er||[]),w:v.w};}
   pend['f@@'+U.id+'@@~contr~'+k]={n:U.name,c:v,last:ts};clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),4000);
 }
 /* v = 0: da controllare di nuovo */
-function nuoSegna(k,v){const t=nuoT();nuoS()[k]=v;t[k]=Date.now();nuoSalva(t);nuoManda(k,v,t[k]);}
+function nuoSegna(k,v){if(v&&v!==1) v=Array.isArray(v)?{er:v,w:NUO_W}:Object.assign({},v,{w:NUO_W});const t=nuoT();nuoS()[k]=v;t[k]=Date.now();nuoSalva(t);nuoManda(k,v,t[k]);}
 /* quello che hanno controllato gli altri dispositivi; e a loro quello che sa solo questo */
 function nuoRicevi(pr){
   if(!canEdit()) return;
@@ -4399,20 +4399,23 @@ function nuoRicevi(pr){
   for(const f of nuoLibri()){const k=dKey(f);if(m[k]===undefined||(su[k]&&(su[k].last||0)>=(t[k]||0))) continue;if(!t[k]){t[k]=Date.now();ch=true;}nuoManda(k,m[k],t[k]);}
   if(ch){nuoSalva(t);if(aperto('#sheetNuo')&&!nuoGira) nuoDis();}
 }
+/* il controllo è cambiato: quello che risultava da correggere prima di allora si riguarda */
+const NUO_W=2;
 const nuoLibri=()=>dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub'):[];
-const nuoDa=()=>nuoLibri().filter(f=>!nuoS()[dKey(f)]);
+const nuoDa=()=>nuoLibri().filter(f=>nuoStato(f)==='da');
 /* quello che Biblessia non sa sistemare da sola va a parte: {no:[…]} oppure un motivo senza rimedio */
 const DURO=/^(è protetto|non si apre|le pagine sono fotografie)/;
-const nuoStato=f=>{const v=nuoS()[dKey(f)];return !v?'da':v===1?'ok':v.no||(Array.isArray(v)&&v.every(x=>DURO.test(x)))?'duro':'rotto';};
-const nuoErr=f=>{const v=nuoS()[dKey(f)];return Array.isArray(v)?v:v&&v.no||[];};
+const nuoVecchio=v=>v&&v!==1&&v.w!==NUO_W;
+const nuoStato=f=>{const v=nuoS()[dKey(f)];return !v||nuoVecchio(v)?'da':v===1?'ok':v.no||(v.er||[]).every(x=>DURO.test(x))?'duro':'rotto';};
+const nuoErr=f=>{const v=nuoS()[dKey(f)];return Array.isArray(v)?v:v&&(v.no||v.er)||[];};
 const nuoRotti=()=>nuoLibri().filter(f=>nuoStato(f)==='rotto'),nuoDuri=()=>nuoLibri().filter(f=>nuoStato(f)==='duro');
 const nuoProva=f=>books.find(b=>b.corr&&b.corr.da===dKey(f));   // la copia corretta che si sta provando
 function openNuo(){document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));nuoDis();openSheet('#sheetNuo');$('#sheetNuo').scrollTop=0;}
 function nuoDis(){
   const da=nuoDa(),ro=nuoRotti(),du=nuoDuri(),ok=nuoLibri().length-da.length-ro.length-du.length,tt=f=>`<b>${esc(remT(f))}</b>${remA(f)?`<small class="muted" style="display:block">${esc(remA(f))}</small>`:''}`;
   const er=f=>`<ul style="margin:6px 0;padding-left:20px;line-height:1.45;font-size:14px">${nuoErr(f).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`,bt=(a,t,p)=>`<button class="btn${p?'':'2'}" data-nu="${a}">${t}</button>`;
-  $('#nuL').innerHTML=(da.length?`<div class="gbt"><button class="btn" data-nu="via">${da.length===1?'Controlla 1 libro':'Controlla '+da.length+' libri'}</button></div><p class="muted">Tieni aperta questa finestra. Puoi fermarti quando vuoi: riprende da dove eri.</p>`:ro.length||du.length?'':'<p>Li hai controllati tutti.</p>')+'<div id="nuP"></div>'
-    +(ro.length?`<h3>Da correggere (${ro.length})</h3><div class="gbt" style="margin-bottom:10px">${bt('tutti',ro.length===1?'Correggilo':'Correggi tutti',1)}</div>`+ro.map(f=>`<div class="gcard" data-nk="${esc(f.id)}">${tt(f)}`+(nuoProva(f)?`<p><b>Già corretto.</b> La copia nuova è solo su questo dispositivo: finché non la metti nella biblioteca, resta qui.</p><div class="gbt">${bt('metti','Mettila al posto del vecchio',1)}${bt('leggi','Leggila')}</div>`:`${er(f)}<div class="gbt">${bt('corr','Correggi')}${bt('bene','Va bene così')}</div>`)+'</div>').join(''):'')
+  const nn=da.length+ro.length;$('#nuL').innerHTML=(nn?`<div class="gbt"><button class="btn" data-nu="tutti">${da.length?nn===1?'Controlla e correggi 1 libro':'Controlla e correggi '+nn+' libri':nn===1?'Correggilo':'Correggi tutti'}</button></div><p class="muted">Faccio tutto io. Tieni aperta questa finestra. Puoi fermarti quando vuoi: riprende da dove eri.</p>`:du.length?'':'<p>Sono tutti a posto.</p>')+'<div id="nuP"></div>'
+    +(ro.length?`<h3>Da correggere (${ro.length})</h3>`+ro.map(f=>`<div class="gcard" data-nk="${esc(f.id)}">${tt(f)}`+(nuoProva(f)?`<p><b>Già corretto.</b> La copia nuova è solo su questo dispositivo: finché non la metti nella biblioteca, resta qui.</p><div class="gbt">${bt('metti','Mettila al posto del vecchio',1)}${bt('leggi','Leggila')}</div>`:`${er(f)}<div class="gbt">${bt('corr','Correggi')}${bt('bene','Va bene così')}</div>`)+'</div>').join(''):'')
     +(du.length?`<h3>Questi da sola non li so correggere (${du.length})</h3>`+du.map(f=>`<div class="gcard" data-nk="${esc(f.id)}">${tt(f)}${er(f)}<div class="gbt">${nuoErr(f).some(x=>/^è protetto/.test(x))?'':bt('corr','Invialo a Claude')}${bt('bene','Va bene così')}</div></div>`).join(''):'')
     +(da.length?`<details class="gcard"><summary>Ancora da controllare (${da.length})</summary>${da.map(f=>`<div class="dpr" data-nk="${esc(f.id)}"><div>${esc(remT(f))}<small>${esc(remA(f)||'')}</small></div><button class="btn2" data-nu="corr">Apri</button></div>`).join('')}</details>`:'')
     +(ok>0?`<p class="muted">${ok===1?'1 libro a posto':ok+' libri a posto'}</p><div class="gbt"><button class="btn2" data-nu="rifai">Ricontrolla tutti</button></div>`:'');
@@ -4441,6 +4444,7 @@ async function nuoMetti(f,vecchio,nuovo,resta,fermo){
     if(g) PR['f@@'+U.id+'@@'+k]=pend['f@@'+U.id+'@@'+k]=Object.assign({},g,{last:Date.now()});
     prSalva();flushPush(false);
   }
+  if(f.p&&(f.q||[]).length&&(d.v||0)>=21) try{f.q=(await dPost({a:'fallovedere',id:j.id,per:f.q.map(x=>x.u)},false,d)).q;}catch(e){}   // chi vedeva il vecchio vede il nuovo
   await rete({a:'trash',id:f.id});
   if(b){if(!fermo) await portaSegni(b,vecchio,nuovo);await cambiaFile(b,k,nuovo);rimandaSegni(b);}   // la copia che è qui diventa quella corretta
   if(D!==d) return;
@@ -4450,51 +4454,42 @@ async function nuoMetti(f,vecchio,nuovo,resta,fermo){
 }
 /* tutti insieme: quello che non riesce resta com'era e va a parte */
 async function nuoTutti(){
-  if(nuoGira) return;const pr=new Set(((gMem()||{}).persone||[]).flatMap(x=>(x.sl||[]).map(y=>y.i))),l=nuoRotti().filter(f=>!pr.has(f.id));if(!l.length){toast('Questi li tiene qualcuno: correggili uno per uno');return;}
-  if(!confirm((l.length===1?'Correggo questo libro?':'Correggo '+l.length+' libri?')+'\n\nLa copia corretta va nella biblioteca al posto della vecchia. La vecchia va nel cestino del tuo Google Drive: la puoi recuperare per 30 giorni.\n\nChi sta leggendo la vecchia la tiene e può finirla.')) return;
-  nuoGira=true;const d=D;let i=0,ferma=false,fatti=0,no=0,rete=0;
-  const passo=(t,q)=>{const o=$('#nuP'),f=$('#nuFase');if(o&&f){const w=o.querySelector('.barra i');if(w) w.style.width=Math.round((i+q)/l.length*100)+'%';}const g=$('#nuFase');if(g) g.textContent=t;};
-  const p=q=>{const o=$('#nuP');if(o) o.innerHTML=`<div class="gcard">${barra('Correggo '+(i+1)+' di '+l.length,(i+(q||0))/l.length)}<p>${esc(remT(l[i]))}</p><p class="muted" id="nuFase"></p><div class="gbt"><button class="btn2" data-nu="ferma">Ferma</button></div></div>`;};
+  if(nuoGira) return;const pr=new Set(((gMem()||{}).persone||[]).flatMap(x=>(x.sl||[]).map(y=>y.i))),l=nuoRotti().concat(nuoDa());if(!l.length) return;
+  if(!confirm((l.length===1?'Controllo questo libro e, se serve, lo correggo?':'Controllo '+l.length+' libri e correggo quelli che ne hanno bisogno?')+'\n\nLa copia corretta va nella biblioteca al posto della vecchia. La vecchia va nel cestino del tuo Google Drive: la puoi recuperare per 30 giorni.\n\nChi sta leggendo la vecchia la tiene e può finirla.')) return;
+  nuoGira=true;const d=D,kk=nuoCh();let i=0,ferma=false,fatti=0,no=0,rete=0,persi=0,visti=0;
+  const passo=(t,q)=>{const o=$('#nuP'),g=$('#nuFase');if(o&&g){const w=o.querySelector('.barra i');if(w) w.style.width=Math.round((i+q)/l.length*100)+'%';g.textContent=t;}};
+  const p=()=>{const o=$('#nuP');if(o) o.innerHTML=`<div class="gcard">${barra('Libro '+(i+1)+' di '+l.length,i/l.length)}<p>${esc(remT(l[i]))}</p><p class="muted" id="nuFase"></p><div class="gbt"><button class="btn2" data-nu="ferma">Ferma</button></div></div>`;};
   document.querySelectorAll('#nuL [data-nu]').forEach(x=>{x.disabled=true;});nuoFerma=()=>{ferma=true;const o=$('#nuP .btn2');if(o){o.disabled=true;o.textContent='Finisco questo e mi fermo…';}};
   try{
     for(;i<l.length&&!ferma&&D===d&&aperto('#sheetNuo');i++){
-      const f=l[i];p();await new Promise(ok=>setTimeout(ok,30));
+      const f=l[i],k=dKey(f);p();await new Promise(ok=>setTimeout(ok,30));
       try{
-        passo('Lo scarico…',.05);const v=await nuoBlob(f),m=nuoProva(f);passo('Correggo il testo…',.3);let bl,re=[];
+        passo('Lo scarico…',.05);const v=await nuoBlob(f),m=nuoProva(f);passo('Lo controllo…',.2);let bl=null,re=[];
         if(m) bl=await rq(store('files').get(m.id));
-        else{const x=await correggiEpub(v);bl=x.blob;re=[...(x.resta||[])];}
+        else{
+          let g;try{g=[...await esaminaLibro(await openAny('epub',v))];}catch(e){if(nuoCh()!==kk) break;nuoSegna(k,[/DRM/.test(e.message)?'è protetto (DRM): non si può correggere':'non si apre: '+e.message]);visti++;no++;continue;}
+          if(nuoCh()!==kk) break;visti++;rete=0;
+          if(!g.length){nuoSegna(k,1);continue;}
+          if(g.every(x=>DURO.test(x))){nuoSegna(k,g);no++;continue;}
+          if(pr.has(f.id)&&!(f.q||[]).some(x=>x.u)){nuoSegna(k,{no:g.concat('l’hai lasciato a qualcuno: correggilo da qui sotto')});no++;continue;}
+          passo('Correggo il testo…',.35);const x=await correggiTutto(v);bl=x.blob;re=x.resta;
+          if(!bl){nuoSegna(k,{no:re.length?re:g});no++;continue;}
+        }
         if(D!==d) break;
-        if(!bl){nuoSegna(dKey(f),{no:nuoErr(f)});no++;continue;}
         passo('Lo salvo su Drive…',.65);await nuoMetti(f,v,bl,re);if(m) await nuoVia1(m);fatti++;if(re.length) no++;rete=0;
-      }catch(e){console.error(e);if(D!==d) break;if(e.rete){if(++rete>=2){toast('Mi fermo: '+e.message);break;}}else{nuoSegna(dKey(f),{no:nuoErr(f).concat(/controllo non torna/.test(e.message)?'ho provato, ma si perdeva del testo: l’ho lasciato com’era':'non ci sono riuscita: '+e.message)});no++;}}
+      }catch(e){console.error(e);if(D!==d||nuoCh()!==kk) break;if(e.rete){persi++;if(++rete>=2){toast('Mi fermo: '+e.message);break;}}else{nuoSegna(k,{no:nuoErr(f).filter(x=>!/^(ho provato|non ci sono)/.test(x)).concat(/controllo non torna/.test(e.message)?'ho provato, ma si perdeva del testo: l’ho lasciato com’era':'non ci sono riuscita: '+e.message)});no++;}}
     }
   }finally{
     nuoGira=false;
-    if(D===d){renderLib();dSync(true);if(aperto('#sheetNuo')){nuoDis();$('#nuP').innerHTML=`<div class="gcard"><b>${fatti===1?'Corretto 1 libro':'Corretti '+fatti+' libri'}</b>${no?`<p>${no===1?'Uno ha':no+' hanno'} ancora qualcosa che da sola non so sistemare.</p>`:''}</div>`;$('#sheetNuo').scrollTop=0;}}
+    if(D===d){renderLib();dSync(true);if(aperto('#sheetNuo')){nuoDis();$('#nuP').innerHTML=`<div class="gcard"><b>${fatti===1?'Corretto 1 libro':fatti?'Corretti '+fatti+' libri':visti?'Niente da correggere':'Mi sono fermata'}</b>${no?`<p>${no===1?'Uno ha':no+' hanno'} ancora qualcosa che da sola non so sistemare: li trovi qui sotto.</p>`:''}${persi?`<p>${persi===1?'Uno non sono riuscita':persi+' non sono riuscita'} a scaricarli: riprova più tardi.</p>`:''}</div>`;$('#sheetNuo').scrollTop=0;}}
   }
 }
 /* toglie la copia di prova */
 async function nuoVia1(m){await rq(store('books','readwrite').delete(m.id));await rq(store('files','readwrite').delete(m.id));books=books.filter(x=>x!==m);}
-async function nuoGuarda(f){
-  const blob=await nuoBlob(f);
-  const g=await esaminaLibro(await openAny('epub',blob));return [...g];   // l'indice povero non conta: Biblessia lo rifà già da sola
-}
-async function nuoVia(){
-  if(nuoGira) return;nuoGira=true;const d=D,l=nuoDa(),k=nuoCh();let i=0,ferma=false,rete=0,no=0;
-  const p=()=>{const o=$('#nuP');if(o) o.innerHTML=`<div class="gcard">${barra('Controllo '+(i+1)+' di '+l.length,i/l.length)}<p>${esc(remT(l[i]))}</p><div class="gbt"><button class="btn2" data-nu="ferma">Ferma</button></div></div>`;};
-  $('#nuL').querySelector('[data-nu=via]').disabled=true;nuoFerma=()=>{ferma=true;const o=$('#nuP .btn2');if(o){o.disabled=true;o.textContent='Mi fermo…';}};
-  try{
-    for(;i<l.length&&!ferma&&D===d&&aperto('#sheetNuo');i++){
-      p();await new Promise(ok=>setTimeout(ok,30));
-      try{const g=await nuoGuarda(l[i]);if(nuoCh()!==k) break;nuoSegna(dKey(l[i]),g.length?g:1);rete=0;}
-      catch(e){if(nuoCh()!==k) break;if(e.rete){no++;if(++rete>=2){toast('Mi fermo: non riesco a scaricare i libri ('+e.message+')');break;}}else nuoSegna(dKey(l[i]),[/DRM/.test(e.message)?'è protetto (DRM): non si può correggere':'non si apre: '+e.message]);}
-    }
-  }finally{nuoGira=false;if(D===d&&aperto('#sheetNuo')){nuoDis();if(i>=l.length) toast(no?'Finito, ma '+no+' non sono riuscita a scaricarli':'Finito');}}
-}
 let nuoFerma=()=>{};
 $('#nuL').onclick=e=>{
   const b=e.target.closest('[data-nu]');if(!b) return;const a=b.dataset.nu,q=b.closest('[data-nk]'),f=q&&D.list.find(x=>x.id===q.dataset.nk);
-  if(a==='via') nuoVia();else if(a==='ferma') nuoFerma();else if(a==='tutti') nuoTutti();
+  if(a==='ferma') nuoFerma();else if(a==='tutti') nuoTutti();
   else if(f&&a==='leggi'){const m=nuoProva(f);if(m){closeSheets();openBook(m.id);}}
   else if(f&&a==='metti'){const m=nuoProva(f);if(!m) return;b.disabled=true;lavoro('metti','La metto nella biblioteca…',null);
     (async()=>{try{await nuoMetti(f,await nuoBlob(f),await rq(store('files').get(m.id)));await nuoVia1(m);renderLib();dSync(true);toast('Fatto. Il vecchio è nel cestino di Drive');}catch(x){toast('Non riuscito: '+x.message);}lavoro('metti');if(aperto('#sheetNuo')) nuoDis();})();}
@@ -5534,16 +5529,16 @@ function tagliata(a,b,sa){
 async function esaminaLibro(ep){
   let tag=0;
   const tr=[],sp=spazStat();let camp='',sa=null;try{sa=await dizionario();}catch(e){}
-  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];let nb=0,divise=0,mezzo=0,scambi=0,brutti=0,tot=0,img=0,pre=null,dn=false;const rot=[],nu=[];
+  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];let nb=0,divise=0,mezzo=0,scambi=0,brutti=0,tot=0,img=0,pre=null,acc=null,dn=false;const rot=[],nu=[];
   for(let c=0;c<ep.spine.length;c++){
-    const d=await ep.zip.get(ep.spine[c]);if(!d) continue;const html=dec.decode(d);img+=(html.match(/<(?:img|image)\b/gi)||[]).length;pre=null;dn=false;
+    const d=await ep.zip.get(ep.spine[c]);if(!d) continue;const html=dec.decode(d);img+=(html.match(/<(?:img|image)\b/gi)||[]).length;pre=acc=null;dn=false;
     for(const b of await chapterBlocks(html,ep.spine[c],nullo,[])){
       if(!b.text) continue;const t=b.text;tot+=t.length;
       if(b.type==='p'&&/^\d{1,4}$/.test(t)){nu.push(+t);dn=true;continue;}
-      if(/^h[1-6]$/.test(b.type)){pre=null;continue;}
+      if(/^h[1-6]$/.test(b.type)){pre=acc=null;continue;}
       nb++;
       if(pre&&spezzata(pre,t)){rot.push(pre.length);if(dn) mezzo++;}
-      if(pre&&tagliata(pre,t,sa)) tag++;
+      if(acc&&tagliata(acc,t,sa)){tag++;acc+=' '+t;}else acc=t;   // a volte c'è una parola per riga: si attaccano tutte
       dn=false;
       if(camp.length<6000) camp+=' '+t.slice(0,1500);if(/\p{L}[-‐‑]\s*\p{L}/u.test(t)) tr.push(t);if(sa) sp.metti(t,sa);
       divise+=(t.match(/[a-zà-ù]-\s+[a-zà-ù]|[a-zà-ù]-$/g)||[]).length;
@@ -5558,9 +5553,9 @@ async function esaminaLibro(ep){
   if(indicePovero(ep.toc,ep.spine.length)){
     const h=ep.toc.length===1?'ha una voce sola':'ha '+ep.toc.length+' voci',n=(await rifaiIndice(ep.zip,ep.spine,()=>new Promise(f=>setTimeout(f,10)))).l.length;
     if(n>ep.toc.length){g.idx='l’indice scritto nel file '+h;g.nota='L’indice scritto nel file '+h+', ma qui lo vedi già completo: Biblessia lo ha rifatto da sola ('+n+' voci). Correggilo se vuoi averlo completo anche nelle altre app.';}
-    else g.push('l’indice è da rifare ('+h+')');
+    else if(tot>60000) g.push('l’indice è da rifare ('+h+')');   // un testo breve può avere una voce sola
   }
-  else if(indiceTagliato(ep.toc)) g.push('l’indice potrebbe essere incompleto (si ferma a 50 voci)');
+  else if(indiceTagliato(ep.toc)&&(await rifaiIndice(ep.zip,ep.spine,()=>new Promise(f=>setTimeout(f,10)))).l.length>60) g.push('l’indice potrebbe essere incompleto (si ferma a 50 voci)');
   if(nb&&rot.length>Math.max(12,nb*.06)&&sonoFrasi(rot)) g.push('le frasi sono spezzate a metà in tanti paragrafi (circa '+rot.length+' volte)');
   else if(tag>2) g.push('frasi tagliate a metà, di solito al cambio di pagina (circa '+tag+' volte)');
   const it=sa&&/^it/i.test(guessLang(camp)||'');if(it&&sp.conta()>2) g.push('parole divise da uno spazio («biblio teca», circa '+sp.conta()+' volte)');
@@ -5616,7 +5611,7 @@ async function correggiEpub(blob){
   for(const l of L){let pre=null;for(const q of l){
     if(!q.t){if(!q.par) pre=null;continue;}
     if(!q.par){pre=null;continue;}
-    nb++;const tg=!!pre&&tagliata(pre.t,q.t,dz0);if(pre&&(spezzata(pre.u,q.t)||tg)){cop.push([pre,q,tg]);q.u=pre.u+' '+q.t;}else q.u=q.t;
+    nb++;const tg=!!pre&&tagliata(pre.a,q.t,dz0);q.a=tg?pre.a+' '+q.t:q.t;if(pre&&(spezzata(pre.u,q.t)||tg)){cop.push([pre,q,tg]);q.u=pre.u+' '+q.t;}else q.u=q.t;
     pre=q;}}
   const tante=cop.length>Math.max(12,nb*.06)&&sonoFrasi(cop.map(c=>c[0].t.length));if(!tante) cop=cop.filter(c=>c[2]);
   if(cop.length){
@@ -5698,6 +5693,15 @@ async function correggiEpub(blob){
   if(navS?ril<prima*.98:ril!==prima) throw new Error('il controllo non torna, non ho cambiato niente');
   return {fatto,blob:nuovo,resta:await resta(e2)};
 }
+/* si ripassa finché c'è qualcosa da sistemare: riunite le righe, si vedono gli errori che prima erano nascosti */
+async function correggiTutto(blob){
+  let r=await correggiEpub(blob),bl=r.blob;const fatto=[...r.fatto];
+  for(let i=0;i<4&&r.blob&&r.resta.length;i++){
+    const x=await correggiEpub(r.blob);if(!x.blob) break;bl=x.blob;r=x;
+    for(const t of x.fatto){const k=t.replace(/\d+/g,'#'),j=fatto.findIndex(y=>y.replace(/\d+/g,'#')===k);if(j<0) fatto.push(t);else if(!/^indice/.test(t)){const n=+(/\d+/.exec(t)||[0])[0];fatto[j]=fatto[j].replace(/\d+/,m=>+m+n);}}
+  }
+  return {blob:bl,fatto,resta:[...r.resta]};
+}
 /* ---------- parole sbagliate: dizionario italiano (0,4 MB, si scarica solo quando serve) e scambi tipici delle scansioni ---------- */
 let DIZ=null;
 async function dizionario(){
@@ -5738,13 +5742,14 @@ async function cercaParole(blob){
   const sa=await dizionario(),N=new Map(),occ=new Map(),pausa=()=>new Promise(f=>setTimeout(f,10));let q=0;
   const seq=[];
   for(const x of cap){giraParole(x.b,(n,a,w,ok)=>{const k=w.toLowerCase();N.set(k,(N.get(k)||0)+1);seq.push({n,a,w,k,ok});});seq.push(null);if(++q%8===0) await pausa();}
+  const ALTRE=new Set('est de les des une toute tout pour avec dans que je vous nous et du au sur pas mais sont cette elle the and of to is that with you for this el los las por para muy sunt cum sed quod ut der die das und ist nicht mit'.split(' '));
   const ignota=k=>k.length>3&&/\p{L}/u.test(k)&&!/^\d+$/.test(k)&&!sa(k);
   for(let i=0;i<seq.length;i++){
     const y=seq[i];if(i%20000===19999) await pausa();if(!y||!ignota(y.k)) continue;
     let o=occ.get(y.k);if(!o) occ.set(y.k,o={y:null,nomi:0,n:0,male:0,str:0});o.n++;
     if(!y.ok){o.male++;continue;}
     if(/^\p{Lu}[^\p{Lu}]*$/u.test(y.w)) o.nomi++;
-    let e=0;for(let j=Math.max(0,i-5);j<=i+5&&j<seq.length;j++) if(j!==i&&seq[j]&&seq[j].k!==y.k&&ignota(seq[j].k)) e++;
+    let e=0;for(let j=Math.max(0,i-5);j<=i+5&&j<seq.length;j++) if(j!==i&&seq[j]&&seq[j].k!==y.k&&(ignota(seq[j].k)||ALTRE.has(seq[j].k))) e++;
     if(e>1) o.str++;   // in mezzo ad altre parole sconosciute: è un'altra lingua
     if(!o.y) o.y=y;
   }
@@ -5773,12 +5778,12 @@ async function correggiParole(blob,l){
   if(await conta(ep)+piu!==await conta(await parseEpub(await nuovo.arrayBuffer()))) throw new Error('il controllo non torna, non ho cambiato niente');
   return {blob:nuovo,n};
 }
-let coF=null,coM='',coT=null,coN=null,coP=[],coG=[];const TROPPE=40;
+let coNuo=false,coF=null,coM='',coT=null,coN=null,coP=[],coG=[];const TROPPE=40;
 const coMsg=(tit,g,f,pa)=>'Ti allego un EPUB scritto male: «'+tit+'». Me lo correggi?\n'+(f&&f.length?'Biblessia ha già sistemato:\n'+f.map(x=>'- '+x).join('\n')+'\n':'')+(g.length?'Biblessia ha trovato:\n'+g.map(x=>'- '+x).join('\n')+'\n':'')+(pa&&pa.length?'Parole sospette, da controllare nel libro ('+pa.length+'):\n'+pa.slice(0,150).map(x=>x.w+' → '+comeEra(x.w,x.a)).join(', ')+'\n':'')+'\nCosa fare:\n- riunisci le frasi e le parole spezzate, togli numeri di pagina e intestazioni ripetute;\n- metti i titoli dei capitoli come titoli veri e rifai l’indice completo;\n- collega le note al loro numero;\n- correggi solo gli errori di battitura evidenti, senza cambiare le parole dell’autore, e dimmi quali;\n- tieni copertina, immagini, corsivi, titolo e autore.\nAlla fine controlla che non manchi niente e ridammi un file .epub.';
 const coLista=(t,l)=>'<p>'+t+'</p><ul style="margin:0 0 10px;padding-left:20px;line-height:1.5">'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
 const coMostra=(uno,ok,due)=>{$('#coUno').classList.toggle('hidden',!uno);$('#coOk').classList.toggle('hidden',!ok);$('#coDue').classList.toggle('hidden',!due);};
-$('#cmCorr').onclick=async()=>{
-  const t=tgt;if(!t) return;closeSheets();coF=null;coN=null;coP=[];coT=t;$('#coPar').classList.add('hidden');const prova=t.b&&t.b.corr,tit=(t.b?t.b.title:remT(t.f)).replace(/ \(corretto\)$/,''),b=$('#coBib');coM=coMsg(tit,[],prova&&prova.fatto);
+$('#cmCorr').onclick=async e=>{
+  const t=tgt;if(!t) return;coNuo=!e;closeSheets();if(t.b&&!t.f&&!t.b.corr) t.f=dFileOf(t.b)||t.f;coF=null;coN=null;coP=[];coT=t;$('#coPar').classList.add('hidden');const prova=t.b&&t.b.corr,tit=(t.b?t.b.title:remT(t.f)).replace(/ \(corretto\)$/,''),b=$('#coBib');coM=coMsg(tit,[],prova&&prova.fatto);
   $('#coTit').textContent=tit;$('#coDiag').innerHTML=barra('Apro il libro e guardo cosa non va…');b.disabled=true;b.textContent='Preparo il libro…';$('#coVai').disabled=true;$('#coDueT').textContent='Non basta? Invialo a Claude';coMostra(!prova,!!prova,!!prova);openSheet('#sheetCorr');
   try{
     let blob,name;
@@ -5790,11 +5795,26 @@ $('#cmCorr').onclick=async()=>{
     coF=new File([blob],name,{type:'application/epub+zip'});$('#coVai').disabled=false;
     const g=await esaminaLibro(await openAny('epub',blob));if(coT!==t) return;
     coM=coMsg(tit,g.idx?[g.idx].concat(g):g,prova&&prova.fatto);
-    const nota=g.nota?'<p class="muted">'+esc(g.nota)+'</p>':'';
-    $('#coDiag').innerHTML=(prova?coLista('Ho già sistemato:',prova.fatto):'')+(g.length?coLista(prova?'Resta da sistemare:':'Ho trovato:',g):prova?'':'<p>'+(nota?'Nel testo non trovo errori evidenti.':'Non vedo errori evidenti. Posso cercare se ci sono parole sbagliate.')+'</p>')+nota;
-    b.disabled=false;b.textContent='Correggi con Biblessia';if(!prova&&!g.length&&!nota) coMostra(true,false,true);
+    if(prova){$('#coDiag').innerHTML=coLista('Ho già sistemato:',prova.fatto)+(g.length?coLista('Resta da sistemare:',g):'');return;}
+    await coPrepara(t,tit,g);
   }catch(e){if(coT!==t) return;$('#coDiag').innerHTML='<p>Questo libro non si apre: '+esc(e.message)+'.</p>';coMostra(false,false,!/DRM/.test(e.message)&&!!coF);}
 };
+/* prepara la correzione: poi basta un tocco per metterla nel libro */
+async function coPrepara(t,tit,g){
+  const b=$('#coBib');$('#coDiag').innerHTML=(g.length?coLista('Ho trovato:',g):'')+barra('Preparo la correzione…');
+  const r=g.length||g.nota?await correggiTutto(coF):{blob:null,fatto:[],resta:[]};if(coT!==t) return;
+  let sbagl='';try{coP=(await cercaParole(r.blob||coF)).l.map(x=>Object.assign(x,{si:true}));}catch(e){console.error(e);coP=[];sbagl='<p class="muted">Non ho potuto controllare le parole: '+esc(e.message)+'.</p>';}
+  if(coT!==t) return;coM=coMsg(tit,r.resta,r.fatto,coP);
+  if(!r.blob&&!coP.length){
+    if(!r.resta.length&&t.f&&nuoStato(t.f)!=='ok') nuoSegna(dKey(t.f),1);
+    $('#coDiag').innerHTML=(r.resta.length?coLista('Ho trovato:',r.resta)+'<p>Questo da sola non lo so sistemare.</p>':'<p><b>Questo libro è già a posto.</b></p><p class="muted">Se hai visto un errore, tieni premuta la parola mentre leggi e scegli Correggi.</p>')+sbagl;
+    $('#coDueT').textContent=r.resta.length?'Invialo a Claude':'Vedi ancora qualcosa di strano? Invialo a Claude';coMostra(false,false,true);return;
+  }
+  coN={blob:r.blob||coF,fatto:r.fatto,resta:r.resta};$('#coDiag').innerHTML=(r.fatto.length?coLista('Sistemo:',r.fatto):'')+(r.resta.length?coLista('Questo da sola non lo so sistemare:',r.resta):'')+sbagl;
+  $('#coCome').textContent=t.f?'La copia corretta prende il posto della vecchia. La vecchia va nel cestino di Drive: la recuperi per 30 giorni.':'Il libro corretto prende il posto di quello che hai adesso.';
+  coParole();coTasto();coMostra(r.fatto.length>0||coP.length<=TROPPE,false,true);
+  if(coP.length>TROPPE){const u=$('#coTutte');u&&u.addEventListener('click',()=>coMostra(true,false,true));}
+}
 function coParole(tutte){
   const c=$('#coPar'),n=coP.length;c.classList.toggle('hidden',!n);if(!n) return;
   if(n>TROPPE&&!tutte){
@@ -5805,35 +5825,16 @@ function coParole(tutte){
 }
 $('#coPar').onchange=e=>{const i=e.target.dataset.cp;if(i!==undefined){coP[+i].si=e.target.checked;coTasto();}};
 $('#coPar').oninput=e=>{const i=e.target.dataset.cm;if(i===undefined) return;const x=coP[+i],v=e.target.value.replace(/\s+/g,' ').trim();x.mano=v&&v!==comeEra(x.w,x.a)?v:'';x.si=!!v&&v!==x.w;document.querySelector('#coPar [data-cp="'+i+'"]').checked=x.si;coTasto();};
-const coTasto=()=>{const n=coP.filter(x=>x.si).length,b=$('#coBib');b.textContent=n?(n===1?'Correggi la parola':'Correggi le '+n+' parole')+' e prova il libro':'Prova il libro corretto';b.disabled=!n&&!coN.fatto.length;};
+const coTasto=()=>{const n=coP.filter(x=>x.si).length,b=$('#coBib'),w=n===1?'la parola':'le '+n+' parole';b.textContent=coN.fatto.length?n?'Correggi il libro e '+w:'Correggi il libro':n?'Correggi '+w:'Correggi';b.disabled=!n&&!coN.fatto.length;};
 $('#coPar').addEventListener('click',e=>{if(e.target.id==='coTutte') coTasto();});
 $('#coBib').onclick=async()=>{
-  const t=coT,b=$('#coBib'),tit=$('#coTit').textContent;if(!coF) return;
-  if(coN){   // la copia corretta, solo su questo telefono finché non va bene
-    b.disabled=true;
-    try{
-      const sc=coP.filter(x=>x.si);let bl=coN.blob,fatto=coN.fatto;
-      if(sc.length){const r=await correggiParole(bl,sc);bl=r.blob;fatto=fatto.concat('parole corrette: '+sc.slice(0,60).map(x=>x.w+' → '+(x.mano||comeEra(x.w,x.a))).join(', '));}
-      const f=new File([bl],coF.name,{type:'application/epub+zip'}),k=f.name+'|'+f.size,vf=t.f||(t.b&&dFileOf(t.b));
-      if(D.list.some(x=>dKey(x)===k)) throw new Error('la copia corretta è già nella biblioteca');
-      if(!books.some(x=>x.key===k)){impProva={corr:{da:vf?dKey(vf):'',fatto,priv:vf?!!vf.p:!!(t.b&&t.b.priv)}};try{await importFiles([f]);}finally{impProva=null;}}
-      const m=books.find(x=>x.key===k);if(!m) throw new Error('copia non riuscita');
-      if(m.corr&&!/ \(corretto\)$/.test(m.title)){m.title=tit+' (corretto)';if(t.b&&t.b.cover&&!t.b.gen){m.cover=t.b.cover;m.gen=false;}await rq(store('books','readwrite').put(m));}
-      closeSheets();renderLib();openBook(m.id);
-    }catch(e){toast('Non riuscito: '+e.message);b.disabled=false;}
-    return;
-  }
-  b.disabled=true;const gira=(x,q)=>{b.textContent='Aspetta…';lavoro('corr',x,q);};gira('Correggo il testo…',.15);
+  const t=coT,b=$('#coBib');if(!coF||!coN) return;const daNuo=coNuo;b.disabled=true;const tx=b.textContent;b.textContent='Correggo…';
   try{
-    const r=await correggiEpub(coF);if(coT!==t) return;gira('Cerco parole sbagliate…',.6);
-    let sbagl='';try{coP=(await cercaParole(r.blob||coF)).l.map(x=>Object.assign(x,{si:true}));}catch(e){console.error(e);coP=[];sbagl='<p class="muted">Non ho potuto controllare le parole: '+esc(e.message)+'.</p>';}
-    if(coT!==t) return;coM=coMsg(tit,r.resta,r.fatto,coP);
-    if(!r.blob&&!coP.length){$('#coDiag').innerHTML=(r.resta.length?coLista('Ho trovato:',r.resta)+'<p>Questi errori da sola non li so sistemare.</p>':'<p>Non ho trovato niente da correggere. Se hai visto un errore, invialo a Claude e scrivilo nel messaggio.</p>')+sbagl;$('#coDueT').textContent='Invialo a Claude';coMostra(false,false,true);return;}
-    coN={blob:r.blob||coF,fatto:r.fatto};$('#coDiag').innerHTML=(r.fatto.length?coLista('Ho sistemato:',r.fatto):'')+(r.resta.length?coLista('Resta da sistemare:',r.resta):'')+sbagl;
-    coParole();coTasto();coMostra(r.fatto.length>0||coP.length<=TROPPE,false,true);
-    if(coP.length>TROPPE){const u=$('#coTutte');u&&u.addEventListener('click',()=>coMostra(true,false,true));}
-  }catch(e){if(coT!==t) return;b.textContent='Correggi con Biblessia';console.error(e);$('#coDiag').innerHTML='<p>Non sono riuscita a correggerlo: '+esc(e.message)+'.</p>';coMostra(false,false,true);}
-  finally{lavoro('corr');}
+    const sc=coP.filter(x=>x.si);let bl=coN.blob;if(sc.length) bl=(await correggiParole(bl,sc)).blob;
+    if(t.f){if(!canEdit()) throw new Error('lo può correggere solo il bibliotecario');await nuoMetti(t.f,coF,bl,coN.resta);dSync(true);}
+    else{const q=t.b;await portaSegni(q,coF,bl);const w=[q.backed,q.nobackup];await cambiaFile(q,coF.name+'|'+bl.size,bl);q.backed=w[0];if(w[1]) q.nobackup=w[1];await rq(store('books','readwrite').put(q));}
+    closeSheets();renderLib();if(daNuo) openNuo();toast(t.f?'Corretto. Il vecchio è nel cestino di Drive':'Corretto');
+  }catch(e){console.error(e);toast('Non riuscito: '+e.message);b.disabled=false;b.textContent=tx;}
 };
 $('#coMetti').onclick=async()=>{
   const m=coT&&coT.b;if(!m||!m.corr) return;const b=$('#coMetti');b.disabled=true;

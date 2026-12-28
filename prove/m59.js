@@ -20,18 +20,16 @@ const p=await disp({u:EL,l:'',t:KEY,n:'Fra Paolo'}),W=t=>p.waitForTimeout(t);
 
 const m0=await p.innerText('.card.remote');
 await p.click('[data-rmenu]');await W(300);ok(await p.innerText('#cmCorr')==='Correggi il libro','voce «Correggi il libro» nei tre puntini');await p.click('#cmCorr');await W(1800);
-ok(await p.isVisible('#coBib')&&!await p.isVisible('#coDue')&&!await p.isVisible('#coOk'),'prima c’è solo «Correggi con Biblessia»');await p.screenshot({path:OUT+'k1.png'});
-await p.click('#coBib');await W(1800);console.log(await p.innerText('#coDiag'));ok(/Ho sistemato/.test(await p.innerText('#coDiag'))&&await p.innerText('#coBib')==='Prova il libro corretto'&&await p.isVisible('#coVai'),'dopo: prova il libro, oppure invialo a Claude');await p.screenshot({path:OUT+'k2.png'});
-const nf=()=>c.get({t:KEY,l:'b1'}).files.filter(f=>/epub/.test(f.name)).length;
-await p.click('#coBib');await W(3500);ok(await p.evaluate(()=>!!cur&&/\(corretto\)$/.test(cur.meta.title)&&cur.tocList.length===6),'si apre la copia corretta, con l’indice');
-const tx=await p.innerText('#page');ok(/e poi venne la notte sul biblioteca del convento\. Vide l'Inferno e Infine torno\./.test(tx)&&!/^\d+$/m.test(tx),'testo riunito e corretto');await p.screenshot({path:OUT+'k3.png'});
-ok(nf()===1,'in biblioteca non è cambiato niente');await p.evaluate(()=>closeReader());await W(900);await p.evaluate(()=>dSync(true));await W(1500);ok(nf()===1&&await p.evaluate(()=>books.length)===1,'e la copia resta solo sul telefono');
-await p.click('[data-del]');await W(300);await p.click('#cmCorr');await W(1500);ok(await p.isVisible('#coMetti')&&await p.isVisible('#coVai')&&!await p.isVisible('#coBib'),'dopo la prova: «mettilo nella biblioteca» o «Invia a Claude»');await p.screenshot({path:OUT+'k4.png'});
-await p.evaluate(()=>{window.SH=null;navigator.canShare=()=>true;navigator.share=async o=>{window.SH=o.files[0].size};copyText=async t=>{window.CP=t;return true;};});await p.click('#coVai');await W(400);const r=await p.evaluate(()=>[SH,CP,+books[0].key.split('|').pop()]);ok(r[0]===r[2]&&/ha già sistemato/.test(r[1]),'a Claude va la copia già corretta, col messaggio');
-await p.evaluate(()=>{window.confirm=()=>false;});await p.click('#coMetti');await W(2500);ok(nf()===2&&await p.evaluate(()=>!books[0].corr&&books[0].title==='Storie del convento'&&!!dFileOf(books[0])),'messo in biblioteca');
-/* un libro «Solo mio» resta «Solo mio» */
-{const l=c.get({t:KEY,l:'b1'}).files;const nu=l.find(f=>f.size!==fs.statSync('/tmp/male59.epub').size);const rr=c.post(JSON.stringify({t:KEY,l:'b1',a:'trash',id:nu.id}));console.log(JSON.stringify(rr).slice(0,80));const d=l.find(f=>f.size===fs.statSync('/tmp/male59.epub').size);c.post(JSON.stringify({t:KEY,l:'b1',a:'privato',id:d.id,si:true}));}
-await p.evaluate(async()=>{await delBook(books[0].id,true);await dSync(true);});await W(1500);
-const priv=await p.evaluate(()=>D.list.findIndex(f=>f.p));await p.evaluate(i=>openRemMenu(i),priv);await W(300);await p.click('#cmCorr');await W(1500);await p.click('#coBib');await W(4000);await p.click('#coBib');await W(4000);ok(await p.evaluate(()=>books[0]&&books[0].corr&&books[0].corr.priv===true),'un libro «Solo mio» corretto resta «Solo mio»');
+await W(1500);console.log(await p.innerText('#coDiag'));ok(/Sistemo:/.test(await p.innerText('#coDiag'))&&/^Correggi/.test(await p.innerText('#coBib'))&&!await p.isVisible('#coOk')&&!/prova/i.test(await p.innerText('#sheetCorr')),'un tasto solo, niente prove');await p.screenshot({path:OUT+'k1.png'});
+const nf=()=>c.get({t:KEY,l:'b1'}).files.filter(f=>/epub/.test(f.name)).length,s0=c.get({t:KEY,l:'b1'}).files[0].size;
+await p.evaluate(()=>{window.SH=null;navigator.canShare=()=>true;navigator.share=async o=>{window.SH=o.files[0].size};copyText=async t=>{window.CP=t;return true;};});await p.click('#coVai');await W(400);const r=await p.evaluate(()=>[SH,CP,coN.blob.size]);ok(r[0]===r[2]&&/ha già sistemato/.test(r[1]),'a Claude va la copia già corretta, col messaggio');
+await p.click('#coBib');await W(3000);ok(/Corretto/.test(await p.innerText('#toast'))&&nf()===1&&c.get({t:KEY,l:'b1'}).files[0].size!==s0,'un tocco: il libro corretto è al posto del vecchio');
+await p.evaluate(()=>dDownload(D.list[0]));await W(2500);ok(await p.evaluate(()=>!!cur&&!/corretto/.test(cur.meta.title)&&cur.tocList.length===6),'si apre, con l’indice');
+const tx=await p.innerText('#page');ok(/e poi venne la notte sul biblioteca del convento\. Vide l'Inferno e Infine torno\./.test(tx)&&!/^\d+$/m.test(tx),'testo riunito e corretto');await p.evaluate(()=>closeReader());await W(700);
+/* già a posto: lo dice */
+await p.evaluate(()=>openCardMenu(books[0].id));await W(300);await p.click('#cmCorr');await W(3000);ok(/già a posto/.test(await p.innerText('#coDiag'))&&!await p.isVisible('#coBib'),'riaperto: è già a posto');await p.screenshot({path:OUT+'k2.png'});await p.evaluate(()=>closeSheets());
+/* un libro «Solo mio» resta «Solo mio», e lo vede ancora chi lo vedeva */
+c.File('Mio.epub',fs.readFileSync('/tmp/male59.epub'),bk);const im=c.get({t:KEY,l:'b1'}).files.find(f=>/^Mio/.test(f.name)).id;c.post(JSON.stringify({t:KEY,l:'b1',a:'privato',id:im,si:true}));console.log(JSON.stringify(c.post(JSON.stringify({t:KEY,l:'b1',a:'fallovedere',id:im,per:['luca']}))));await p.evaluate(()=>dSync(true));await W(1500);
+await p.evaluate(()=>openRemMenu(D.list.findIndex(f=>/^Mio/.test(f.name))));await W(300);await p.click('#cmCorr');await W(3500);await p.click('#coBib');await W(3000);const m9=c.get({t:KEY,l:'b1'}).files.find(f=>/^Mio/.test(f.name));ok(m9.id!==im&&m9.p===1&&(m9.q||[]).length===1,'«Solo mio» resta tale, e chi lo vedeva lo vede ancora');
 await p.evaluate(()=>closeReader());await W(700);
 console.log('ERRORI',JSON.stringify(e));await b.close();})();

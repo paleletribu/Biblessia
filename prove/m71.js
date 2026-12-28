@@ -27,13 +27,11 @@ await k.waitForTimeout(2500);await k.evaluate(()=>{closeSheets();if(!U) return a
 const nomi=()=>k.evaluate(()=>D.list.map(f=>f.name+' '+f.size+(f.arg||'')).sort()),testo=()=>k.innerText('#nuL');
 /* uno lo sto leggendo a metà, e ha un argomento scelto da me */
 await k.evaluate(async()=>{const f=D.list.find(x=>/^Altro/.test(x.name));await dPost({a:'argomento',id:f.id,arg:['s']});await dSync(true);await dDownload(D.list.find(x=>/^Altro/.test(x.name)));closeReader(true);const b=books[0];setP(b,{ch:0,idx:200,pct:.5,last:Date.now()});await rq(store('books','readwrite').put(b));queueProgress(b);await flushPush();await loadLib();});await k.waitForTimeout(500);console.log(await nomi());
-await k.evaluate(()=>openNuo());await k.click('[data-nu=via]');await k.waitForTimeout(4000);let t=await testo();ok(/Da correggere \(2\)/.test(t)&&/da sola non li so correggere \(1\)/.test(t),'due da correggere, uno a parte');
-/* corretto ma ancora in prova: lo dice */
-await k.locator('.gcard:has-text("Carlo Uno") [data-nu=corr]').click();await k.waitForTimeout(1500);await k.click('#coBib');await k.waitForTimeout(4000);await k.click('#coBib');await k.waitForTimeout(2500);await k.evaluate(()=>{closeReader();openNuo();});await k.waitForTimeout(500);t=await testo();ok(/Già corretto/.test(t),'corretto in prova: spiega perché resta');await k.screenshot({path:OUT+'n1.png'});
+let t;await k.evaluate(()=>openNuo());
 await k.click('[data-nu=tutti]');await k.waitForTimeout(6000);t=await testo();console.log(t.slice(0,300),await nomi());await k.screenshot({path:OUT+'n2.png'});
 ok(/cestino/.test(dia[0])&&dia.length===1,'chiede una volta sola');ok(/Corretti 2 libri/.test(t)&&!/Da correggere/.test(t),'corretti tutti e due');
 const n2=await nomi();ok(n2.length===4&&n2.some(x=>/^Altro rotto.*epub \d+s$/.test(x))&&!n2.some(x=>/24162/.test(x)),'i nuovi al posto dei vecchi, con l’argomento');
 const pp=await k.evaluate(()=>{const b=books.find(x=>/^Altro/.test(x.key)),f=D.list.find(x=>/^Altro/.test(x.name));return {n:books.length,ok:b.key===dKey(f),p:P(b),pr:PR[U.id+'||'+dKey(f)]};});console.log(JSON.stringify(pp));ok(pp.n===1&&pp.ok&&Math.abs(pp.p.pct-.5)<.1&&pp.pr&&pp.pr.pct===pp.p.pct,'il segno di lettura c’è ancora, niente doppioni sul telefono');
 await k.evaluate(()=>{closeSheets();openBook(books[0].id);});await k.waitForTimeout(1500);ok(await k.evaluate(()=>!!cur&&document.querySelectorAll('#page .b').length>0),'il libro corretto si apre');await k.evaluate(()=>closeReader());
-await k.evaluate(()=>dSync(true));await k.waitForTimeout(1200);await k.evaluate(()=>openNuo());ok(!/Da correggere/.test(await testo())&&!/Controlla /.test(await testo()),'e non tornano');
+await k.evaluate(()=>dSync(true));await k.waitForTimeout(1200);await k.evaluate(()=>openNuo());ok(!/Da correggere/.test(await testo())&&!/Controlla e/.test(await testo()),'e non tornano');
 console.log('ERRORI',JSON.stringify(e));await b.close();})();
