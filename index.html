@@ -337,7 +337,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 83</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk 84</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <nav id="tabs" aria-label="Pagine"></nav>
@@ -2140,13 +2140,15 @@ function apostrofi(t,sa){
     if(!sa||w.length<5||sa(w.toLowerCase())||sa(w)) return w;const m=TPICC.exec(w);return m&&sa(m[2].toLowerCase())?m[1]+'’'+m[2]:w;
   });
 }
+/* «I grandi condottieri del ma_ (…» è tagliato nel titolo; «Il segreto di Padre Pio (An_ (…» solo nell'autore, il titolo è intero */
+const titMozzo=(nome,u)=>{const m=/^(.*?)_ ?(?:\(|\.\w+$)/.exec(nome||'');return !!m&&argNorma(m[1])===argNorma(u);};
 /* perché un titolo non convince; niente = va bene */
 function titStrano(t,a,nome,sa){
   const o=[],u=String(t||'').trim(),pe=u.split(/\s+/);
   if(junkT(u)||/^[\p{L}]{0,4}[\s_]*\d[\d\s_]{6,}/u.test(u)||/\p{L}*\d{5,}/u.test(u)||(!/\s/.test(u)&&/\d/.test(u)&&/\p{L}/u.test(u)&&u.length>14)) o.push('è un codice, non un titolo');
   else{
     if(apostrofi(u,sa).replace(/’/g,"'")!==u.replace(/’/g,"'")) o.push('manca l’apostrofo');
-    const f=pe[pe.length-1].toLowerCase();if(pe.length>2&&(/^(il|lo|la|i|gli|le|un|uno|una|di|del|della|dei|degli|delle|da|dal|in|nel|nella|con|per|tra|fra|e|al|alla|the|of|and)$/.test(f)||(sa&&f.length<4&&!sa(f)&&!/\d|^[ivx]+$/.test(f))||(/_ ?(\(|\.\w+$)/.test(nome||'')&&argNorma(nome).startsWith(argNorma(u))))) o.push('è tagliato');
+    const f=pe[pe.length-1].toLowerCase();if(pe.length>2&&(/^(il|lo|la|i|gli|le|un|uno|una|di|del|della|dei|degli|delle|da|dal|in|nel|nella|con|per|tra|fra|e|al|alla|the|of|and)$/.test(f)||(sa&&f.length<4&&!sa(f)&&!/\d|^[ivx]+$/.test(f))||titMozzo(nome,u))) o.push('è tagliato');
     if(/\s-\s*(1[5-9]|20)\d\d$|\d{5,}$|_|\s-\s\p{Lu}[\p{L}.]+( \p{Lu}[\p{L}.]*)*\s-/u.test(u)||/^\p{Ll}/u.test(u)) o.push('ha pezzi che non c’entrano');
     if(u.length>9&&u===u.toUpperCase()&&/\p{L}{3}/u.test(u)) o.push('è tutto maiuscolo');
   }
@@ -2198,7 +2200,7 @@ async function titCerca(t,a,blob,nome,veloce){
 }
 /* il risultato dei controlli resta su questo dispositivo */
 const titC=()=>'biblessia.tit.'+D.k;let titM=null,titMk='';
-function titS(){if(!titM||titMk!==D.k){titMk=D.k;try{titM=JSON.parse(localStorage.getItem(titC())||'{}');}catch(e){titM={};}}return titM;}
+function titS(){if(!titM||titMk!==D.k){titMk=D.k;try{titM=JSON.parse(localStorage.getItem(titC())||'{}');if(!titM['~r2']){for(const k in titM){const v=titM[k];if(v&&v.st&&!v.n) delete titM[k];}titM['~r2']=1;}}catch(e){titM={};}}return titM;}
 const titSalva=()=>{try{localStorage.setItem(titC(),JSON.stringify(titM));}catch(e){}};
 function titFatto(k,n){const m=titS();delete m[k];delete titNiM()[k];m[n]=1;titSalva();}
 const titLibri=()=>dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub'&&catOfName(f.name)==='book'):[];
@@ -2208,7 +2210,7 @@ async function titGuarda(f,frasi){
   const bl=+f.size<3e7?await nuoBlob(f):null,x=await titCerca(o.t,o.a,bl,f.name,!frasi),g=x.l[0],st=titStrano(o.t,o.a,f.name,sa),cod=st.some(y=>/codice/.test(y));
   if(!x.rete){const e=new Error('internet non risponde');e.rete=true;throw e;}
   if(!frasi){if(x.l.some(c=>c.s.has('dal codice ISBN'))) delete titNiM()[dKey(f)];else titNiM()[dKey(f)]=1;}
-  const cand=x.l.slice(0,4).map(c=>({t:c.t,a:c.a,d:c.d})),ap=apostrofi(o.t,sa),apA=apostrofi(o.a,null);
+  const cand=x.l.filter(c=>argNorma(c.t)!==argNorma(o.t)||(c.a&&!autStesso(autP(c.a),autP(o.a)))).slice(0,4).map(c=>({t:c.t,a:c.a,d:c.d})),ap=apostrofi(o.t,sa),apA=apostrofi(o.a,null);
   const scr=blob0=>blob0&&!junkT(blob0.t)&&!titStrano(blob0.t,'x',' ',sa).length&&titSim(blob0.t,o.t)>.75?blob0:null,suo=scr(x.l.find(c=>c.s.has('scritto nel file')||c.s.has('dalle prime pagine')));
   const sicuro=g&&(g.fr>=5||(g.p>=4&&(g.sim>=.75||cod))||(g.n>1&&g.sim>=.75&&g.p>=3));
   let n=null;
@@ -2220,6 +2222,7 @@ async function titGuarda(f,frasi){
   }else if(st.length&&suo) n={t:suo.t,a:junkA(o.a)?suo.a:apA};
   else if(ap!==o.t||apA!==o.a) n={t:ap,a:apA};
   if(n&&argNorma(n.t)===argNorma(o.t)&&n.t.replace(/’/g,"'")===o.t.replace(/’/g,"'")&&n.a===o.a) n=null;
+  if(!n&&g&&sicuro&&argNorma(g.t)===argNorma(o.t)&&!junkA(o.a)) return 1;   // su internet si chiama proprio così
   if(!n) return st.length&&(cand.length>0&&cand.some(c=>c.a)||st.some(y=>y!=='manca l’autore'))?{st,c:cand}:1;
   return {n,c:cand,d:sicuro?g.d:suo&&n.t===suo.t?'scritto nel libro':'dal dizionario',st};
 }
@@ -2254,7 +2257,7 @@ $('#tiL').onclick=async e=>{
   if(a==='via') titGiro(titPrima(titDa()),'Controllo il titolo',async f=>{const v=await titGuarda(f);titS()[dKey(f)]=v;titSalva();},4);
   else if(a==='frasi') titGiro(titPrima(titNi()),'Cerco più a fondo',async f=>{const v=await titGuarda(f,true);titS()[dKey(f)]=v;delete titNiM()[dKey(f)];titSalva();},2);
   else if(a==='nofrasi'){titS()['~ni']={};titSalva();titDis();}
-  else if(a==='rifai'){titM={};titSalva();titDis();}
+  else if(a==='rifai'){titM={'~r2':1};titSalva();titDis();}
   else if(a==='tutti'){const l=titCamb();if(confirm((l.length===1?'Cambio questo titolo?':'Cambio '+l.length+' titoli?')+'\n\nLi scrivo dentro i libri, per tutti. Le copie vecchie vanno nel cestino di Drive: le recuperi per 30 giorni.')){await titGiro(l,'Cambio il titolo',f=>titCambia(f,titS()[dKey(f)].n));dSync(true);}}
   else if(a==='cop'){const l=covDaDentro();await titGiro(l,'Metto la copertina',covEntra);dSync(true);}
   else if(!f) return;
