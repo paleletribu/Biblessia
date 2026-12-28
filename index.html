@@ -345,7 +345,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.9</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.10</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -7702,8 +7702,10 @@ function lockOff(){try{wl&&wl.release();}catch(e){}wl=null;}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tts.playing) lockOn();});
 
 function speakable(b){return b&&b.type!=='img'&&b.type!=='hr'&&b.text;}
+const ABB_FINE=/(?:^|[\s(«“"'’])(?:\p{Lu}|[Ss]s|SS|[Pp]p?|[Pp]ag|[Pp]agg|[Nn]n?|vv?|art|artt|cann?|cfr|Cfr|cf|cap|capp|voll?|sec|ed|op|es|[Dd]ott|[Dd]r|[Pp]rof|[Mm]ons|[Cc]ard|[Ss]ig|[Rr]ev|[Aa]vv|[Ii]ng|[Oo]n|[Gg]en|fig|tel|trad|a|d)\.\s*$/u;
 function splitSentences(text){
-  const parts=text.match(/[^.!?…]+[.!?…]*["»”')\]]*\s*/g)||[text];
+  const parti=text.match(/[^.!?…]+[.!?…]*["»”’')\]]*\s*|[.!?…]+["»”’')\]]*\s*/g)||[text],parts=[];
+  for(const p of parti){const u=parts.length-1;if(u>=0&&(ABB_FINE.test(parts[u])||!/\s$/.test(parts[u])||/^[^\p{L}\d]*$/u.test(p)||/^\p{Ll}/u.test(p)&&/[.!?…]["»”’')\]]*\s*$/.test(parts[u])&&parts[u].length<120)) parts[u]+=p;else parts.push(p);}
   const out=[];let buf='';
   for(const p of parts){
     if(!buf||(buf+p).length<=170) buf+=p; else {out.push(buf);buf=p;}
@@ -7744,8 +7746,97 @@ function linguaFrase(t,base){
   for(const k in LSTOP){if(k===base) continue;const n=w.filter(x=>LSTOP[k].has(x)).length;if(n>q){q=n;m=k;}}
   return q>=3&&q/w.length>=.25&&q>=b*2+1?m:base;
 }
+/* ===== come si legge: abbreviazioni, numeri, numeri romani, punteggiatura, parole con due letture ===== */
+const NU_U='zero uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove'.split(' '),NU_D=',,venti,trenta,quaranta,cinquanta,sessanta,settanta,ottanta,novanta'.split(',');
+function numIt(n){
+  n=+n;if(n<20) return NU_U[n];
+  if(n<100){const d=NU_D[n/10|0],u=n%10;return !u?d:(u===1||u===8?d.slice(0,-1):d)+(u===3?'tré':NU_U[u]);}
+  if(n<1000){const r=n%100;return (n<200?'':NU_U[n/100|0])+(r>=80&&r<90?'cent':'cento')+(r?numIt(r):'');}
+  if(n<1e6){const m=n/1000|0,r=n%1000;return (m===1?'mille':numIt(m).replace(/tré$/,'tre').replace(/uno$/,'un')+'mila')+(r?(n>=2000?' ':'')+numIt(r):'');}
+  if(n<1e9){const m=n/1e6|0,r=n%1e6;return (m===1?'un milione':numIt(m)+' milioni')+(r?' '+numIt(r):'');}
+  return String(n).split('').map(c=>NU_U[c]).join(' ');
+}
+const ORD='primo secondo terzo quarto quinto sesto settimo ottavo nono decimo'.split(' ');
+function ordIt(n,f){
+  let r;if(n<1||n>999) return numIt(n);
+  if(n<=10) r=ORD[n-1];else{const w=numIt(n);r=/tré$/.test(w)?w.slice(0,-1)+'eesimo':/sei$/.test(w)?w+'esimo':w.slice(0,-1)+'esimo';}
+  return f?r.slice(0,-1)+'a':r;
+}
+function romano(s){
+  if(!/^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(s)||!s) return 0;
+  const V={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let t=0;for(let i=0;i<s.length;i++) t+=V[s[i]]<(V[s[i+1]]||0)?-V[s[i]]:V[s[i]];return t;
+}
+const MESI='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
+const LIBRI_B={Mt:'Matteo',Mc:'Marco',Lc:'Luca',Gv:'Giovanni',At:'Atti',Rm:'Romani',Cor:'Corinzi',Gal:'Galati',Ef:'Efesini',Fil:'Filippesi',Col:'Colossesi',Ts:'Tessalonicesi',Tm:'Timoteo',Tt:'Tito',Fm:'Filemone',Eb:'Ebrei',Gc:'Giacomo',Pt:'Pietro',Gd:'Giuda',Ap:'Apocalisse',Gen:'Genesi',Gn:'Genesi',Es:'Esodo',Lv:'Levitico',Nm:'Numeri',Dt:'Deuteronomio',Gs:'Giosuè',Gdc:'Giudici',Rt:'Rut',Sam:'Samuele',Re:'Re',Cr:'Cronache',Tb:'Tobia',Gdt:'Giuditta',Est:'Ester',Mac:'Maccabei',Gb:'Giobbe',Sal:'Salmo',Pr:'Proverbi',Qo:'Qoelet',Ct:'Cantico',Sap:'Sapienza',Sir:'Siracide',Is:'Isaia',Ger:'Geremia',Lam:'Lamentazioni',Bar:'Baruc',Ez:'Ezechiele',Dn:'Daniele',Os:'Osea',Gl:'Gioele',Am:'Amos',Gio:'Giona',Mi:'Michea',Ab:'Abacuc',Zc:'Zaccaria',Ml:'Malachia'};
+const RE_BIB=new RegExp('(?<!\\p{L})(?:([123])\\s?)?('+Object.keys(LIBRI_B).sort((a,b)=>b.length-a.length).join('|')+')\\.?\\s(\\d{1,3})(?:\\s?([,:])\\s?(\\d{1,3})(?:\\s?[-–]\\s?(\\d{1,3}))?)?','gu');
+const maschiA=/^(Andrea|Luca|Nicola|Mattia|Elia|Isaia|Geremia|Zaccaria|Tobia|Barnaba|Battista|Giona|Enea)$/,donneE=/^(Agnese|Irene|Matilde|Adelaide|Geltrude|Gertrude|Edvige|Brigida|Beatrice|Clotilde|Rosalie|Felicità|Bernadette|Thérèse|Sede|Messe|Comunione|Croce|Unzione|Vergine|Scritture)$/;
+function santo(n){
+  if(/^Scrittur/.test(n)) return n.endsWith('e')?'Sacre':'Sacra';if(/^(Famiglia)$/.test(n)) return 'Sacra';if(/^(Cuore|Ordine|Collegio|Testo)$/.test(n)) return 'Sacro';
+  if(/^(Padre|Natale|Rosario|Sacrificio|Sepolcro)$/.test(n)) return 'Santo';
+  if(/^[AEIOUÀÈÉÌÒÙ]/.test(n)) return "Sant'";const f=donneE.test(n)||/a$/.test(n)&&!maschiA.test(n);
+  return f?'Santa':/^(S[^aeiouàèéìòù]|Z)/.test(n)?'Santo':'San';
+}
+const ABB=[[/\b[Aa]d es\.\s?/g,'ad esempio '],[/\bp\.\s?es\.\s?/g,'per esempio '],[/\b[Oo]p\.\s?cit\./g,'opera citata'],[/\bN\.\s?B\./g,'nota bene'],[/\ba\.\s?C\.(?!\p{L})/gu,'avanti Cristo'],[/\bd\.\s?C\.(?!\p{L})/gu,'dopo Cristo'],[/\bS\.\s?E\.\s(?=mons|card|rev|il|l|\p{Lu})/giu,'Sua Eccellenza '],
+  [/\bs\.\s?p\.\s?a\.?/gi,'esse pi à'],[/\b(ecc|etc)\.(?=\s*[,;:)\]»”"]|\s+\p{Ll})/gu,'eccetera'],[/\b(ecc|etc)\./g,'eccetera.'],
+  [/\b[Pp](?:p|agg)\.\s?(?=\d)/g,'pagine '],[/\b[Pp](?:ag)?\.\s?(?=\d)/g,'pagina '],[/\b[Nn]n\.\s?(?=\d)/g,'numeri '],[/\b[Nn][.°]\s?(?=\d)/g,'numero '],[/\bvv\.\s?(?=\d)/g,'versetti '],[/\bv\.\s?(?=\d)/g,'versetto '],[/\bcann\.\s?(?=\d)/g,'canoni '],[/\bcan\.\s?(?=\d)/g,'canone '],[/\bartt\.\s?(?=\d)/gi,'articoli '],[/\bart\.\s?(?=\d)/gi,'articolo '],[/\bfig\.\s?(?=\d)/gi,'figura '],
+  [/\b(?:cfr|cf)\.?(?=\s)/g,'confronta'],[/\bCfr?\.?(?=\s)/g,'Confronta'],[/\bvoll\./gi,'volumi'],[/\bvol\./gi,'volume'],[/\bcapp\./gi,'capitoli'],[/\bcap\.(?=\s?[\dIVXL])/gi,'capitolo'],[/\bsec\.(?=\s?[\dIVX])/g,'secolo'],[/\bsecc\./g,'secoli'],[/\btrad\./gi,'traduzione'],[/\bcit\./g,'citato'],[/\b(?:segg|sgg)\./g,'seguenti'],[/(\d)\s?ss\./g,'$1 e seguenti'],[/\bed\.(?=\s(?:it|orig))/g,'edizione'],[/\bdr\.ssa\b|\bdott\.ssa\b/gi,'dottoressa'],[/\bprof\.ssa\b/gi,'professoressa'],
+  [/\bSigg\./gi,'signori'],[/\bsig\.ra\b/gi,'signora'],[/\bsig\.na\b/gi,'signorina'],[/\bsig\./gi,'signor'],[/\b(?:dott|dr)\./gi,'dottor'],[/\bprof\./gi,'professor'],[/\bmons\./gi,'monsignor'],[/\bcard\.(?=\s\p{Lu})/gu,'cardinal'],[/\b[Rr]ev\.(?:mo|do)?(?=\s)/g,'reverendo'],[/\bavv\./gi,'avvocato'],[/\bing\.(?=\s\p{Lu})/gu,'ingegner'],[/\bon\.(?=\s\p{Lu})/gu,'onorevole'],[/\bgen\.(?=\s\p{Lu})/gu,'general'],[/\btel\./gi,'telefono'],[/\bibid\./gi,'ibidem'],
+  [/\bS\.\s?S\.\s(?=Trinità|Annunziata|Vergine|Eucaristia)/g,'Santissima '],[/\bSS\.(?:mo)?\s(?=Sacramento|Redentore|Salvatore|Crocifisso)/g,'Santissimo '],[/\bSS\.(?:ma)?\s(?=Trinità|Annunziata|Vergine|Eucaristia)/g,'Santissima '],[/\bS\.\s?S\.(?=\s)/g,'Sua Santità'],[/\bSs\.\s(?=\p{Lu})/gu,'Santi '],[/\bSS\.\s(?=\p{Lu})/gu,'Santi '],
+  [/(?<!\p{Lu}\.\s?|\p{Lu}\s)\bS\.\s?(?=(\p{Lu}\p{Ll}+))/gu,(m,n)=>{const s=santo(n);return s+(s.endsWith("'")?'':' ');}],
+  [/(?<![\p{Lu}]\.\s?)\bP\.\s(?=\p{Lu}\p{Ll}{2,})/gu,'Padre '],[/\b(\p{Lu})\.\s?(?=\p{Lu}\.|\p{Lu}\p{Ll}+)/gu,'$1 ']];
+const REGNO='Pio|Paolo|Giovanni|Benedetto|Leone|Gregorio|Innocenzo|Clemente|Urbano|Sisto|Adriano|Alessandro|Bonifacio|Celestino|Callisto|Eugenio|Giulio|Martino|Nicola|Niccolò|Onorio|Stefano|Carlo|Luigi|Enrico|Francesco|Filippo|Federico|Napoleone|Vittorio|Umberto|Emanuele|Riccardo|Giacomo|Giorgio|Guglielmo|Edoardo|Ferdinando|Alfonso|Erode|Pietro|Ottone|Corrado|Amedeo|Leopoldo|Massimiliano|Giuseppe|Teodosio|Valentiniano|Costantino|Giustiniano|Ivan|Ramses|Tolomeo|Antioco|Romolo|Michele|Baldovino|Roberto|Ruggero|Sigismondo|Ladislao|Cosimo',REGINA='Elisabetta|Caterina|Maria|Cristina|Margherita|Giovanna|Anna|Cleopatra|Isabella|Costanza|Bianca';
+const CAP_M='capitolo|capo|libro|volume|tomo|atto|canto|articolo|paragrafo|anno|vaticano|lateranense|comandamento|concilio|reich|grado|tempo|quadro|punto|titolo|mistero|incontro|giorno',CAP_F='parte|scena|sezione|appendice|lettera|legione|guerra|domenica|settimana|dinastia|classe|elegia|crociata|giornata|edizione|serie|tappa|stazione|lezione|repubblica|internazionale';
+const R_DOPO=new RegExp('(?<!\\p{L})('+REGNO+'|'+REGINA+'|'+CAP_M+'|'+CAP_F+')\\s([IVXLC]+)(?![\\p{L}’\'])','giu'),R_PRIMA=new RegExp('(?<![\\p{L}’\'])([IVXLC]+)\\s(secolo|millennio|reich|concilio|congresso|capitolo|canto|libro|'+CAP_F+')(?!\\p{L})','giu'),RF=new RegExp('^('+REGINA+'|'+CAP_F+')$','i');
+/* da come è scritto a come si dice; resta la punteggiatura, che comanda le pause */
+function leggibile(t){
+  t=t.normalize('NFC').replace(/[\u00ad\u200b-\u200d\ufeff]/g,'').replace(/[\u00a0\u2000-\u200a\u202f]/g,' ').replace(/‑|−/g,'-').replace(/[‘’`´]/g,"'").replace(/\s+/g,' ').trim();
+  t=t.replace(/\[\s*(?:\d+|\*+|[a-z])\s*\]/g,'').replace(/\[\s*(?:\.{3}|…)\s*\]/g,'…').replace(/[\[{]/g,'(').replace(/[\]}]/g,')').replace(/_{2,}|[■•·|~^†✠©™]/g,' ');
+  // apostrofi al posto degli accenti
+  t=t.replace(/(?<!\p{L})E'(?=\s)/gu,'È').replace(/(?<!\p{L})(perch|poich|finch|bench|affinch|giacch|cosicch|n|s)e'(?=[\s,.;:!?])/giu,'$1é').replace(/(?<!\p{L})(pi|gi|ci|pu|cos|citt|veri|virt|bont|carit|libert|volont|societ|felicit|umilt|met|et|cio)([uaoi])'(?=[\s,.;:!?])/giu,(m,a,b)=>{const w=(a+b).toLowerCase(),k={piu:'ù',gia:'à',puo:'ò',cosi:'ì',citta:'à',virtu:'ù',bonta:'à',carita:'à',liberta:'à',volonta:'à',societa:'à',felicita:'à',umilta:'à',meta:'à',eta:'à'}[w];return k?a+k:m;});
+  // riferimenti alla Bibbia
+  t=t.replace(RE_BIB,(m,n,l,c,s,v,z)=>(n?(l==='Mac'||l==='Re'||l==='Sam'||l==='Cr'||n?ordIt(+n,/Cor|Ts|Tm|Pt|Gv/.test(l)):'')+(/^Cor$|^Ts$/.test(l)?' ai ':/^Tm$/.test(l)?' a ':/^Pt$|^Gv$/.test(l)?' di ':' '):'')+LIBRI_B[l]+' '+numIt(c)+(v?', '+numIt(v)+(z?', '+numIt(z):''):''));
+  // numeri romani
+  t=t.trim().replace(/\bcap\.(?=\s?[IVXL])/gi,'capitolo').replace(/\bsec\.(?=\s?[IVX])/g,'secolo').replace(R_PRIMA,(m,r,w)=>{const n=r===r.toUpperCase()&&romano(r);return n?ordIt(n,RF.test(w))+' '+w:m;}).replace(R_DOPO,(m,w,r)=>{const n=r===r.toUpperCase()&&romano(r);return n&&!(r.length===1&&/^(L|C)$/.test(r))?w+' '+ordIt(n,RF.test(w)):m;})
+    .replace(/(?<=\p{Ll}\s)([IVX]{2,})(?![\p{L}'])/gu,(m,r)=>{const n=romano(r);return n?numIt(n):m;}).replace(/^([IVXL]+)([.)]?)$/,(m,r,p)=>{const n=romano(r);return n?numIt(n)+p:m;}).replace(/^([IVXL]{1,6})\.\s(?=\p{Lu})/u,(m,r)=>{const n=romano(r);return n?numIt(n)+'. ':m;});
+  for(const [a,b] of ABB) t=t.replace(a,b);
+  // parole tutte maiuscole
+  t=t.replace(/(?<!\p{L})\p{Lu}{4,}(?!\p{L})/gu,w=>/[AEIOUÀÈÉÌÒÙ]/.test(w)?w[0]+w.slice(1).toLowerCase():w);
+  // numeri
+  t=t.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\b(\d{1,2})[./](\d{1,2})[./](\d{4})\b/g,(m,g,k,a)=>+k>0&&+k<13?(+g===1?'primo':+g)+' '+MESI[k-1]+' '+a:m).replace(/(\d{1,2})\s?[°º](?=\s)/g,(m,a)=>ordIt(+a)).replace(/(\d+)\s?ª/g,(m,a)=>ordIt(+a,1)).replace(/(?<!\p{L})[Nn][°º]\s?/gu,'numero ')
+    .replace(/(?<=\d)[. ](?=\d{3}(?!\d))/g,'').replace(/(?<=\bore\s\d{1,2})[.:](?=\d\d)|(?<=\b\d{1,2}):(?=\d\d\b)/g,' e ').replace(/(?<!\p{L})'(\d0|\d00)\b/gu,'$1')
+    .replace(/(\d)\s?%/g,'$1 per cento').replace(/€\s?(\d+)/g,'$1 euro').replace(/(\d)\s?€/g,'$1 euro').replace(/(\d)\s?°\s?C\b/g,'$1 gradi').replace(/(\d)\s?°/g,'$1 gradi').replace(/(\d)\s?km\b/g,'$1 chilometri').replace(/(\d)\s?kg\b/g,'$1 chili').replace(/(\d)\s?cm\b/g,'$1 centimetri').replace(/(\d)\s?mm\b/g,'$1 millimetri').replace(/(\d)\s?m\b\.?(?=[\s,;)])/g,'$1 metri')
+    .replace(/§§?\s?(?=\d)/g,'paragrafo ').replace(/\s&\s/g,' e ').replace(/(\d)\s?\+\s?(?=\d)/g,'$1 più ').replace(/(\d)\s?[x×]\s?(?=\d)/g,'$1 per ').replace(/=/g,' uguale ').replace(/[+*#<>\\]/g,' ')
+    .replace(/(\d+)\s?[-–]\s?(?=\d)/g,(m,a)=>a+', ').replace(/(\d)\/(?=\d)/g,'$1 ').replace(/\s?\/\s?/g,', ')
+    .replace(/(\d+),(\d+)/g,(m,a,b)=>numIt(a)+' virgola '+(b[0]==='0'?[...b].map(c=>NU_U[c]).join(' '):numIt(b))).replace(/\b1\s(?=(\p{Ll}+))/gu,(m,w)=>/^[aeiou].*a$/.test(w)?"un'":/a$/.test(w)?'una ':/^(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)$/.test(w)?'primo ':/[oe]$/.test(w)?'un ':'uno ')
+    .replace(/\d+/g,(m,i,s)=>(/\p{L}/u.test(s[i-1]||'')?' ':'')+(m.length>1&&m[0]==='0'?[...m].map(c=>NU_U[c]).join(' '):numIt(m))+(/\p{L}/u.test(s[i+m.length]||'')?' ':''));
+  // punteggiatura: trattini e parentesi fanno una pausa, le virgolette solo se aprono o chiudono un discorso
+  t=t.replace(/\.{4,}/g,'…').replace(/\.{3}/g,'…').replace(/\.\./g,'…').replace(/^\s*[-–—]+\s*/,'').replace(/\s+[-–—]+\s*(?=[,.;:!?…])/g,'').replace(/\s+[-–—]+\s+|\s+[-–—]+(?=\p{L})|(?<=[\p{L},.;:!?…])[–—]+\s*/gu,(m,i,s)=>/[,.;:!?…]/.test(s[i-1]||'')?' ':', ')
+    .replace(/\s*\(\s*/g,(m,i)=>i?', ':'').replace(/\s*\)\s*([.,;:!?…])?/g,(m,p)=>p?p+' ':', ')
+    .replace(/[«“„"]([^«»“”„"]{25,}?)([»”"])(?=\s?\p{L})/gu,(m,a)=>a+(/[.,;:!?…]\s*$/.test(a)?'':','))
+    .replace(/[«»“”„"]/g,' ').replace(/(^|[\s(])'(?=\p{L})/gu,'$1').replace(/(?<=[.,;:!?…])'(?=\s|$)/g,'')
+    .replace(/\s+([,.;:!?…])/g,'$1').replace(/([;:!?…,]|(?<=\p{Ll}{2})\.)(?=\p{L})/gu,'$1 ').replace(/([!?…])[.,…]+/g,'$1').replace(/[.,]+(?=[!?…])/g,'').replace(/([,;:])[,;:]+/g,'$1').replace(/\.,/g,',').replace(/,\./g,'.').replace(/^[,.;:\s]+/,'').replace(/([,;:])\s+(?=[,;:.])/g,'').replace(/\s+/g,' ').trim();
+  return t;
+}
+/* parole uguali che si leggono in due modi: decide quello che c'è intorno */
+const PART='(?:\\p{L}+(?:ato|ito|uto|sto|tto|rso|eso|iso|uso|nto|lto|rto)|fatto|detto)';
+const OMO=[
+  [/(?<=(?:un'|(?<!\p{L})l'|dell'|all'|sull'|dall')\s?)ancora(?!\p{L})/giu,'àncora'],[/(?<!\p{L})ancora(?!\p{L})/giu,'ancóra'],
+  [/(?<=(?:in|di|al|nel|il|a|un|suo|loro|per il|e)\s)seguito(?!\p{L}|\s(?:da|dal|dalla|dai|dallo|dalle)(?!\p{L}))/giu,'séguito'],[/(?<!\p{L})seguito(?!\p{L})/giu,'seguìto'],
+  [new RegExp('(?<=(?:ho|hai|ha|abbiamo|avete|hanno|aveva|avevano|avevo|avesse|avessero|avere|aver|avendo|abbia|abbiano|avrebbe|avrebbero|avuto|averlo|averla|ebbe|torto|danno|dolore|oltraggio|supplizio|martirio)\\s)subito(?!\\p{L}|\\s(?:'+PART+'|dopo|dato|messo|preso|visto|voluto|corso)(?!\\p{L}))','giu'),'subìto'],[/(?<!\p{L})subito(?!\p{L})/giu,'sùbito'],
+  [/(?<=(?:si|che|non|li|le|la|lo|mi|ci|vi|e)\s)pagano(?!\p{L})/giu,'pàgano'],[/(?<=(?:un|il|del|al|dal|mondo|culto|era|rito|padre|uomo|popolo)\s)pagano(?!\p{L})/giu,'pagàno'],
+  [/(?<=(?:si|se|che|non|ne|quando|dove|e|mi)\s)perdono(?!\p{L})/giu,'pèrdono'],[/(?<!\p{L})perdono(?!\p{L}|\s(?:sangue|tempo|la|il|lo|le|i|gli|l'|ogni|tutto|di vista))/giu,'perdóno'],[/(?<!\p{L})perdono(?!\p{L})/giu,'pèrdono'],
+  [/(?<=(?:mi|ti|ci|vi|gli|le|che|non|cose|spesso)\s)capitano(?!\p{L}|\s\p{Lu})/giu,'càpitano'],[/(?<!\p{L})capitano(?!\p{L})/giu,'capitàno'],
+  [/(?<=(?:ha|ho|hai|aver|avere|aveva|abbiamo|hanno|è|era|essere|stato|modo)\s)compito(?!\p{L})/giu,'compìto'],[/(?<!\p{L})compito(?!\p{L})/giu,'cómpito'],
+  [/(?<=(?:tu|se|cosa|che|non|lo|la|li|le|ti|mi|quanto|come)\s)desideri(?!\p{L})/giu,'desìderi'],[/(?<!\p{L})desideri(?!\p{L})/giu,'desidèri'],
+  [/(?<!\p{L})principi(?=\s(?:e|ed|o)\s(?:principesse|re|duchi|cardinali|baroni|sovrani|nobili|conti|signori|vescovi)|\s(?:azzurri|ereditari|tedeschi|elettori|romani|italiani|cristiani d|di sangue|del sangue|della Chiesa|dei sacerdoti|degli apostoli))/giu,'prìncipi'],[/(?<=(?:re|duchi|sovrani|papi|nobili|regnanti|cardinali)(?:\s(?:e|ed)|,)\s(?:i\s|dei\s|ai\s)?)principi(?!\p{L})/giu,'prìncipi'],[/(?<!\p{L})principi(?!\p{L})/giu,'princìpi'],
+  [/(?<=(?:la|una|della|alla|nella|sulla|dalla|questa|sua|nuova|santa|antica|di|per|e la)\s)legge(?!\p{L})/giu,'légge'],[/(?<=(?:si|lo|li|le|che|chi|non|egli|lui|lei|ci|mi|gli|ne|e)\s)legge(?!\p{L})/giu,'lègge'],[/(?<=(?:le|delle|alle|nelle|sulle|dalle|sue|nuove|due|di)\s)leggi(?!\p{L})/giu,'léggi'],
+  [/(?<=(?:i|dei|ai|quattro|forti|coi|sui)\s)venti(?!\p{L}|\s\p{Ll}+(?:anni|mila))/giu,'vènti'],
+  [/(?<=(?:mi|ci|ti|si|vi|e|non|che)\s)agito(?!\p{L}|\s(?:da|in|con|per))/giu,'àgito'],[/(?<=(?:ha|ho|hai|hanno|aver|avere|aveva|abbiamo|avrebbe|abbia|avevano)\s)agito(?!\p{L})/giu,'agìto'],
+  [/(?<=(?:di|un|gran|dal|del|nel|il|mal)\s)mondano(?!\p{L})/giu,'mondàno'],[/(?<=^|[.!?…]\s)(ricord|ferm|fid|alz|guard|comport|spieg|figur|spogli|affrett|calm|inform|ascolt|procur|prepar|dimentic|immagin|accomod)ati(?=[\s!,.:])/giu,(m,a)=>({ricord:'ricòrd',ferm:'férm',fid:'fìd',alz:'àlz',guard:'guàrd',comport:'compòrt',spieg:'spièg',figur:'figùr',spogli:'spògli',affrett:'affrétt',calm:'càlm',inform:'infórm',ascolt:'ascólt',procur:'procùr',prepar:'prepàr',dimentic:'diméntic',immagin:'immàgin',accomod:'accòmod'})[a.toLowerCase()].replace(/^./,c=>m[0]===m[0].toUpperCase()?c.toUpperCase():c)+'ati'],
+];
+const omografi=t=>{for(const [a,b] of OMO) t=t.replace(a,typeof b==='function'?b:m=>m[0]!==m[0].toLowerCase()?b[0].toUpperCase()+b.slice(1):b);return t;};
 /* il testo come va detto a una voce italiana */
-const daDire=(t,l)=>l==='it'?paroleIt(t):t;
+const daDire=(t,l)=>l==='it'?omografi(paroleIt(leggibile(t)))||t:t;
 function voiceId(){
   if(tts.riserva!==undefined&&tts.riserva!==null) return tts.riserva;
   const m=cur&&cur.meta&&cur.meta.voice;
@@ -7905,7 +7996,7 @@ function speak(){
   if(nvDi(voiceId())){nvParla();return;}
   if(!('speechSynthesis' in window)){pauseTTS();toast('Qui manca la voce del telefono: scegli una voce di Biblessia');openVoices();return;}
   const base=bookLang(),lf=linguaFrase(ss[tts.si],base),vb=pickVoice(),alt=lf!==base&&lf!=='la'&&speechSynthesis.getVoices().filter(x=>vLang(x).startsWith(lf)&&x.localService)[0],v=alt||vb;
-  const testo=v&&vLang(v).startsWith('it')||!v&&base==='it'?paroleIt(ss[tts.si]):ss[tts.si],u=tts.u=new SpeechSynthesisUtterance(testo);   // tts.u: se il browser la butta via, non avvisa più quando finisce
+  const testo=v&&vLang(v).startsWith('it')||!v&&base==='it'?paroleIt(leggibile(ss[tts.si]))||ss[tts.si]:ss[tts.si],u=tts.u=new SpeechSynthesisUtterance(testo);   // tts.u: se il browser la butta via, non avvisa più quando finisce
   if(v) u.voice=v;
   u.lang=(v&&v.lang)||cur.lang||'it';
   u.rate=S.rate;segui();
@@ -8144,7 +8235,7 @@ async function nvPompa(){
       if(sec>1){NV.rit=NV.rit?NV.rit*.7+q*.3:q;NV.passi=pp;if(v.fam==='super'){const u=1/q/(pp+.7);NV.passo=NV.passo?NV.passo*.6+u*.4:u;}}
       if(giro!==NV.giro) continue;
       NV.errori=0;
-      const pausa=manca.fine?.45:.18;
+      const pausa=manca.fine?.45:.05;      // le altre pause le mette il motore, segno per segno
       NV.clip.set(manca.k,{sec:sec+pausa,voce:sec,bl:nvBlob(r.pcm,r.hz,pausa)});
       if(NV.attesa) nvSuona();
     }
