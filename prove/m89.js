@@ -12,7 +12,7 @@ await p.touchscreen.tap(270,q.b);await p.waitForTimeout(300);ok(await T()!==v0,'
 const inc=v=>p.evaluate(v=>{for(let i=0;i<40;i++) dispatchEvent(Object.assign(new Event('devicemotion'),{accelerationIncludingGravity:{x:v*9.8,y:6,z:6}}));},v);
 await p.evaluate(()=>{for(let i=0;i<6000;i++) NVB.passo();});await inc(.05);await p.waitForTimeout(500);const a=await som();ok(a>pieno*.8,'fermo in mano: resta');
 await inc(-.55);await p.waitForTimeout(250);await p.screenshot({path:OUT+'nv3.png'});await p.waitForTimeout(1500);const c=await som();console.log(a,c);ok(c<a*.35,'inclinato: cade');
-await p.evaluate(()=>{for(let i=0;i<7000;i++) NVB.passo();});ok(await som()>a*.7,'se lo tieni così, ricomincia a posarsi');
+await p.evaluate(()=>{for(let i=0;i<7000;i++) NVB.passo();});ok(await som()<a*.1&&await p.evaluate(()=>NVB.g.length>0),'finché è storto continua a cadere e non si posa');await inc(.08);await p.evaluate(()=>{for(let i=0;i<4000;i++) NVB.passo();});ok(await som()>a*.7,'dritto: si posa di nuovo');
 const ms=await p.evaluate(()=>{const t=performance.now();for(let i=0;i<300;i++) NVB.passo();return (performance.now()-t)/300;});console.log('ms',ms);
 await p.evaluate(()=>{S.theme='light';applyS();});ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#manto')).display)==='none','con gli altri colori non c’è');
 console.log('ERRORI',JSON.stringify(e));await b.close();})();
