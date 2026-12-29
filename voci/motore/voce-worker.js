@@ -64,9 +64,11 @@ function rifila(a,hz){
   return b;
 }
 async function dici(d){
-  let t=pulisci(d.testo);if(d.lingua==='it') t=await accenti(t,M.tutte);
+  let t=pulisci(d.testo);
+  // i pezzi fra \x01lingua\x02 e \x03 sono nomi in un'altra lingua: non si toccano
+  if(d.lingua==='it'){const q=t.split(/(\x01[a-z]+\x02[^\x03]*\x03)/);for(let i=0;i<q.length;i+=2) q[i]=q[i]&&await accenti(q[i],M.tutte);t=q.join('');}
   const P=pezzi(t);if(!P.length) P.push({t,p:0});const out=[];let n=0,hz=0;
-  for(const x of P){const r=await M(x.t.replace(/…/g,'...'),d.lingua,d.voce,d.vel||1,d.passi||8);hz=r.hz;const a=P.length>1||x.p?rifila(r.pcm,hz):r.pcm;out.push(a);n+=a.length;const z=Math.round(x.p*hz/Math.sqrt(d.vel||1));if(z){out.push(new Float32Array(z));n+=z;}}
+  for(const x of P){const r=await M(x.t.replace(/…/g,'...').replace(/\x01([a-z]+)\x02([^\x03]*)\x03/g,M.tutte?'<$1>$2</$1>':'$2'),d.lingua,d.voce,d.vel||1,d.passi||8);hz=r.hz;const a=P.length>1||x.p?rifila(r.pcm,hz):r.pcm;out.push(a);n+=a.length;const z=Math.round(x.p*hz/Math.sqrt(d.vel||1));if(z){out.push(new Float32Array(z));n+=z;}}
   const pcm=new Float32Array(n);let i=0;for(const a of out){pcm.set(a,i);i+=a.length;}
   return {pcm,hz};
 }
