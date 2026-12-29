@@ -345,7 +345,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.11</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.12</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -7856,11 +7856,13 @@ function linguaCognome(w,dom){
 }
 const nomeVero=w=>/^\p{Lu}\p{Ll}/u.test(w);
 /* mette fra due segni ogni nome straniero, con la sua lingua: «Arsène Lupin» è un pezzo solo */
+/* nomi che Fra Paolo vuole sentire così come sono scritti in LESS, con ogni voce */
+const FISSI=new Set(['lupin']);
 function nomiLingua(t){
   const dom=linguaNomi(),R=/\p{L}+(?:'(?=\p{Lu}))?/gu,W=[];let m;
   while((m=R.exec(t))){
     const w=m[0].replace(/'$/,''),k=w.toLowerCase();let l='';
-    if(nomeVero(w)){const q=lnomi(k);if(q) l=q.includes(dom)?dom:q[0];else if(t[R.lastIndex]!=="'"&&m[0]===w) l=linguaCognome(k,cur&&cur._ln&&cur._ln.certa?dom:'');if(q&&q.length>1&&!q.includes(dom)) l='?'+q.join('.');}
+    if(nomeVero(w)&&!FISSI.has(k)){const q=lnomi(k);if(q) l=q.includes(dom)?dom:q[0];else if(t[R.lastIndex]!=="'"&&m[0]===w) l=linguaCognome(k,cur&&cur._ln&&cur._ln.certa?dom:'');if(q&&q.length>1&&!q.includes(dom)) l='?'+q.join('.');}
     W.push({i:m.index,f:m.index+m[0].length,k,l,n:nomeVero(w)});
   }
   // un nome che esiste in più lingue prende quella del cognome accanto: Charles Dickens, Charles de Gaulle
