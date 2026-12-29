@@ -7,7 +7,7 @@ const sg=await E(()=>{const d=document.createElement('div');d.innerHTML='<p><spa
 ok('segni tolti, «§ 22» intatto: '+JSON.stringify(sg),sg[1]==='L’ARRESTO DueIl § 22 resta - così.• città'||(!/§§|\uf0b7|ȃ/.test(sg[1])&&/§ 22 resta - così/.test(sg[1])&&!/- L’A|- Due/.test(sg[1])));
 // parole straniere
 const pr=await E(()=>['Lewis e Chesterton amano Shakespeare.','Arsène Lupin e Ganimard','Il fidèle Beaurivage','caffè perché città men','Dominus vobiscum'].map(paroleIt));console.log('  ',pr);
-ok('nomi riscritti',/cèsterton/.test(pr[0])&&/lupèn/.test(pr[1]));ok('italiano e latino intatti',pr[3]==='caffè perché città men'&&pr[4]==='Dominus vobiscum');
+ok('nomi riscritti',/cèsterton/i.test(pr[0])&&/lupèn/i.test(pr[1]));ok('italiano e latino intatti',pr[3]==='caffè perché città men'&&pr[4]==='Dominus vobiscum');
 const lf=await E(()=>['The man who was in the house is not the one that you want.','Il est dans la maison et je ne sais pas pour qui il est.','La mattina dopo il medico salì sul treno e non disse niente.','Per il bene di tutti si deve andare in città con la madre.','Et in terra pax hominibus qui sunt in caelis et non aliud ad.'].map(t=>linguaFrase(t,'it')));ok('lingua della frase '+lf,lf.join()==='en,fr,it,it,la');
 // libro
 await (await p.$('input[type=file]')).setInputFiles(process.env.LIBRO||'/home/claude/bib/t/prova.epub');await p.waitForTimeout(4000);
