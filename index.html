@@ -345,7 +345,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.12</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.13</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -7007,7 +7007,7 @@ async function openBook(id){
     mostraBarre();
     history.pushState({r:1},'');
     await goChapter(Math.min(P(meta).ch||0,cur.spine.length-1),P(meta).idx||0);
-    backupBook(meta);sistemaIndice(cur,ep);nvPrima(cur);
+    backupBook(meta);sistemaIndice(cur,ep);nvPrima(cur);linguaLibro(cur);
     if(!localStorage.getItem('lettoreEpub.tourR')) setTimeout(()=>tour(TOUR_R,'lettoreEpub.tourR'),500);
   }catch(err){console.error(err);toast('Impossibile aprire il libro: '+err.message);}
   finally{lavoro('apri');}
@@ -7733,8 +7733,12 @@ function frIt(w){
   x=[...x].map((c,i)=>i===u?c:({'à':'a','è':'e','é':'e','ì':'i','ò':'o','ó':'o','ù':'u'})[c]||c).join('');
   return x.slice(0,u)+(({a:'à',e:'é',i:'ì',o:'ó',u:'ù'})[x[u]]||x[u])+x.slice(u+1);
 }
+/* gli stessi nomi, per le voci che sanno solo l'italiano, quando il libro è in quella lingua */
+const LESS2={fr:'robert=robèr charles=sciàrl richard=risciàr thomas=tomà joseph=giosèf arthur=artùr albert=albèr bernard=bernàr vincent=vansàn paul=pòl martin=martèn daniel=danièl simon=simòn gilbert=gilbèr victor=victòr david=davìd',en:'robert=ròbert charles=ciàrls richard=rìciard thomas=tòmas joseph=giòsef arthur=àrtur albert=àlbert bernard=bèrnard vincent=vìnsent paul=pòl martin=màrtin gilbert=ghìlbert victor=vìctor florence=flòrens',de:'robert=ròbert charles=sciàrl richard=rìcard thomas=tòmas joseph=iòsef arthur=àrtur albert=àlbert bernard=bèrnard paul=pàul martin=màrtin'};
+for(const k in LESS2) LESS2[k]=Object.fromEntries(LESS2[k].split(' ').map(x=>x.split('=')));
 const paroleIt=t=>t.replace(/\p{L}+/gu,(w,i)=>{
-  if(w.length<2) return w;const k=w.toLowerCase(),q=Object.prototype.hasOwnProperty.call(LESS,k)?LESS[k]:'';
+  if(w.length<2) return w;const k=w.toLowerCase(),d2=w[0]!==k[0]&&LESS2[linguaNomi()];if(d2&&Object.prototype.hasOwnProperty.call(d2,k)) return d2[k];
+  const q=Object.prototype.hasOwnProperty.call(LESS,k)?LESS[k]:'';
   if(q){const prop=/[wkyjxçêâîôûéñüöä]|sh|ck|th|ph|[^aeiouàèéìòùnrls]$/.test(k);return prop||w[0]!==k[0]||w.length>5?q:w;}
   return w.length>3&&/[çêâîôû]|[éè](?=.)|eau|œ/i.test(k)&&!/^(?:[a-zàèéìòù]+[éè])$/i.test(k)&&w[0]!==k[0]?frIt(w):w;
 });
@@ -7838,12 +7842,28 @@ const omografi=t=>{for(const [a,b] of OMO) t=t.replace(a,typeof b==='function'?b
 /* nomi stranieri: di che lingua sono. Le voci espressive li dicono in quella lingua; le altre, che sanno solo l'italiano, usano LESS */
 const LNOMI=Object.fromEntries('en:winston,chesterton,keith,cecil,belloc,lewis,clive,staples,tolkien,narnia,wright,shakespeare,dickens,scrooge,austen,jane,darcy,bennet,bingley,wickham,elizabeth,orwell,huxley,bradbury,shaw,wells,wilde,oscar,twain,kipling,stevenson,doyle,conan,sherlock,holmes,watson,agatha,christie,poirot,marple,carroll,joyce,eliot,byron,keats,blake,milton,newton,darwin,hawking,stephen,newman,wiseman,benson,merton,moore,john,jack,james,jim,jimmy,joe,george,mike,michael,peter,william,williams,bill,billy,henry,harry,tom,tommy,edward,edmund,edwin,frank,fred,philip,charlie,andrew,andy,matthew,luke,mark,steve,steven,brian,ryan,kevin,jason,jeremy,jeffrey,geoffrey,gregory,anthony,tony,donald,ronald,walter,wallace,wilson,howard,hugh,graham,gordon,nelson,roger,rupert,basil,allan,alan,raymond,jonathan,joshua,johnson,jackson,mary,margaret,catherine,kathleen,kate,alice,rachel,sarah,susan,lucy,emily,jenny,jill,helen,edith,ellen,betty,nelly,rosamund,judy,claire,ashley,wendy,smith,jones,taylor,miller,davis,clark,lee,scott,adams,baker,parker,morgan,cooper,chapman,armstrong,churchill,roosevelt,washington,lincoln,franklin,kennedy,reagan,nixon,bush,clinton,obama,trump,thatcher,einstein,cameron,robin,turnbull,macian,braintree,murrel,drake,halsey,spruance,nimitz,farragut,grant,jervis,hood,jellicoe,beatty,london,york,new,oxford,cambridge,canterbury,westminster,manchester,liverpool,birmingham,england,ireland,wales,boston,chicago,hollywood,harvard,princeton,yale,stanford,portsmouth,plymouth,trafalgar,midway,pearl,harbor,washingtoniano,wellington,cumberland,norfolk,essex,sussex,broadway,bang,baggins,gandalf,elrond,samvise,gamgee,merry,pippin,thorin,isengard,shire,eustace,caspian,tumnus,digory,polly,shasta,aravis,dent,ford,prefect,beeblebrox,trillian,marvin,screwtape,scarlett,alexander,christopher,douglas,duncan,eric,ernest,francis,gerald,harold,herbert,kenneth,lawrence,leonard,leslie,malcolm,norman,oliver,patrick,percy,ralph,reginald,roy,sidney,stanley,theodore,timothy,vernon,warren,emma,jessica,laura,lauren,olivia,ruby,rose,nancy,patricia,virginia,dorothy,barbara,hemingway,faulkner,steinbeck,melville,poe,hawthorne,whitman,emerson,thoreau,dickinson,wordsworth,coleridge,tennyson,browning,woolf,hardy,defoe,swift,fielding,thackeray,trollope,brontë,bronte,kingsley,marlowe,bacon,hobbes,locke,hume,russell,edison,jefferson,madison,monroe,truman,eisenhower,cromwell,blair,montgomery,patton,macarthur,texas,california,florida,arizona,nevada,oregon,seattle,houston,dallas,denver,detroit,philadelphia,baltimore,pittsburgh,yorkshire,devon,cornwall,kent,surrey,belfast,glasgow,edinburgh,cardiff,leeds,sheffield,bristol,southampton,dale,ainsworth,bowlby en.fr:gilbert,charles,charlotte en.fr.de:paul,robert,richard,thomas,arthur en.de.fr:joseph fr:jean,jacques,pierre,louis,françois,francois,henri,georges,jules,andré,rené,michel,philippe,alexandre,antoine,étienne,etienne,gérard,gerard,bertrand,laurent,gaston,maurice,marcel,arsène,arsene,lupin,leblanc,ganimard,sholmès,sholmes,herlock,béchoux,marescal,daubrecq,véronique,barnett,beautrelet,isidore,aurélie,rénine,siméon,mazeroux,félicien,desmalions,gorgeret,essarès,beaumagnan,lenormand,jérôme,joséphine,sauverand,mélamare,stéphane,léonard,goussot,sûreté,geneviève,élisabeth,elisabeth,régine,rodolphe,angélique,joséphin,thérèse,therese,jeanne,joan,clarisse,raoul,andrésy,yvonne,raymonde,château,chateau,champs,élysées,étoile,eiffel,louvre,paris,versailles,marseille,lyon,rouen,reims,lourdes,lisieux,orléans,orleans,bordeaux,calais,caen,cluny,chartres,tours,amiens,dieppe,étretat,etretat,havre,rousseau,voltaire,descartes,pascal,diderot,sartre,camus,hugo,balzac,flaubert,baudelaire,proust,verne,dumas,zola,maupassant,péguy,peguy,bernanos,claudel,mauriac,maritain,daniélou,lubac,bloy,guitton,blondel,teilhard,chardin,exupéry,eloi,éloi,leclerc,bollore,bolloré,bonnassies,renan,lemaître,poincaré,pasteur,curie,napoléon,bonaparte,suffren,villeneuve,foch,gaulle,richelieu,mirabeau,robespierre,mitterrand,chirac,macron,baudricourt,cauchon,vianney,alacoque,paray,monial,bernadette,soubirous,chantal,françoise,daudet,molière,racine,corneille,montaigne,stendhal,gide,malraux,debussy,ravel,bizet,monet,manet,renoir,cézanne,matisse,rodin,degas,colette,juliette,sylvie,nathalie,nicolas,gilles,yves,guillaume,hervé,benoît,benoit,denis,hortense,honorine,rolande,arlette,victoire,coralie,faustine,gaspard,gilberte,dominique,maxime,gustave,suzanne,élise,danton,marat,normandie,bretagne,provence,alsace,lorraine,seine,loire,rhône,montmartre,sorbonne,nantes,lille,toulouse,grenoble,strasbourg,montségur,dugrival,vaucheray,darcieux,fauville,altenheim,hergemont,vorski,levasseur,sernine,prasville,devanne,destange,ernemont,maguennoc,dudouis,folenfant,thibermesnil,imblevalle,crozon,velmont,edmond,adrien,lucien,denise,marie fr.es:josé fr.en:bernard,vincent,victor,florence fr.en.de:albert,martin,daniel,simon es:juan,iñigo,inigo,íñigo,xavier,javier,francisco,pedro,diego,jaime,jorge,ángel,miguel,manuel,rodrigo,rodríguez,rodriguez,fernández,fernandez,gonzález,gonzalez,hernández,hernandez,martínez,martinez,martín,lópez,lopez,pérez,perez,sánchez,sanchez,méndez,suárez,suarez,gómez,gomez,laínez,laynez,salmerón,salmeron,bobadilla,nájera,najera,cervantes,quijote,escrivá,escriva,castilla,montserrat,logroño,piers,jacinta,carlos,luis,alberto,fernando,ignacio,santiago,alonso,álvarez,alvarez,torres,ruiz,jiménez,jimenez,ramírez,ramirez,díaz,ortega,gasset,unamuno,lorca,machado,borges,garcía,garcia,márquez,marquez,neruda,goya,velázquez,velazquez,zaragoza,salamanca,valladolid,ávila,toledo,córdoba,bilbao,pamplona,azpeitia,manresa,josemaría,josemaria pt:lúcia,fátima,joão,aljustrel,ourém,valinhos,coimbra,lisboa,pessoa,lula de:nietzsche,goethe,schiller,kant,hegel,marx,engels,freud,jung,heidegger,husserl,schopenhauer,wittgenstein,leibniz,bach,beethoven,mozart,wagner,schubert,schumann,brahms,händel,haydn,strauss,hitler,himmler,göring,goebbels,eichmann,heydrich,bismarck,wilhelm,friedrich,heinrich,ludwig,johann,johannes,joachim,jakob,jürgen,karl,hans,franz,fritz,ernst,otto,rudolf,werner,wolfgang,klaus,günther,schmidt,müller,weber,schneider,fischer,schäfer,wolf,ratzinger,razinger,guardini,balthasar,rahner,küng,barth,bonhoeffer,luther,zwingli,münster,köln,münchen,berlin,hamburg,freiburg,würzburg,auschwitz,dachau,buchenwald,birkenau,wehrmacht,gestapo,luftwaffe,kriegsmarine,tirpitz,dönitz,raeder,spee,scheer,hipper,kesselbach,steinweg,malreich,gödel,planck,heisenberg,schrödinger,boltzmann,habsburg,hohenzollern,hohenstaufen,steiner,frankl,viktor,fromm,siegel,alzheimer,bernhard,gottfried,siegfried,manfred,helmut,heinz,uwe,dieter,horst,gerhard,gustav,konrad,leopold,ferdinand,matthias,stefan,andreas,georg,max,moritz,greta,gretel,hannah,liesel,anneliese,ulrich,eckhart,meister,fichte,schelling,dilthey,gadamer,habermas,adorno,horkheimer,rilke,heine,lessing,novalis,hölderlin,mann,hesse,brecht,kafka,stein,telemann,bruckner,mahler,dresden,leipzig,stuttgart,frankfurt,düsseldorf,nürnberg,bonn,bremen,hannover,tübingen,heidelberg,regensburg,augsburg,innsbruck,salzburg,wien pl:wojtyla,wojtyła,karol,kowalska,faustyna,popieluszko,popiełuszko,walesa,wałęsa,kraków,krakow,warszawa,częstochowa,czestochowa,wadowice,stanisław,stanislaw,piotr,paweł,pawel,sopocko,maksymilian,łódź,gdańsk,gdansk,lech,jaruzelski,wyszyński,wyszynski,glemp,niepokalanów,niepokalanow nl:kierkegaard,andersen,ibsen,bruegel,rembrandt,rubens,gogh,vermeer,haarlem,leiden,bruges,nouwen,ruyter,tromp,huygens,iuliano,schillebeeckx,utrecht,rutten en.de:benjamin'.split(' ').flatMap(g=>{const [l,n]=g.split(':'),q=l.split('.');return n.split(',').map(w=>[w,q]);}));
 const lnomi=w=>Object.prototype.hasOwnProperty.call(LNOMI,w)?LNOMI[w]:null;
-/* la lingua dei nomi del libro (o del capitolo): decide per Robert, Victor, Charles, che esistono in più lingue, e per i cognomi che non conosco */
+/* la lingua dei nomi si decide sul libro intero: francese in Lupin, inglese in Chesterton; in una vita di san Benedetto, dove quasi tutti i nomi sono italiani o latini, nessuna */
+const R_NOMI=/(?<=\p{Ll},?\s(?:[Dd]['’])?)\p{Lu}\p{Ll}{2,}/gu;
+function contaNomi(t,c){
+  for(const w of t.match(R_NOMI)||[]){const k=w.toLowerCase(),q=lnomi(k);if(q){if(q.length===1) c[q[0]]=(c[q[0]]||0)+1;}else if(/(?:[aeiouàèéìòù]|us|um)$/.test(k)&&!/[wkyjxçêâîôûëïœ]|eau|ille$|ette$|sch[^ei]|th|ph/.test(k)) c.it=(c.it||0)+1;}
+  return c;
+}
+function linguaDa(c){const it=c.it||0,o=Object.entries(c).filter(x=>x[0]!=='it').sort((a,b)=>b[1]-a[1]),n=o[0]?o[0][1]:0;return n>=10&&n>=2*((o[1]||[])[1]||0)&&n/(n+it)>=.05?o[0][0]:'';}
+function linguaLibro(me){
+  return me._lib||(me._lib=(async()=>{
+    const c={},d=new TextDecoder('utf-8'),passo=Math.max(1,Math.ceil(me.spine.length/60));let tot=0;
+    for(let i=0;i<me.spine.length&&tot<4e6;i+=passo){
+      try{const x=await me.zip.get(me.spine[i]);if(x){const h=d.decode(x);tot+=h.length;contaNomi(h.replace(/<(style|head|script)\b[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&#8217;|&rsquo;/g,"'").replace(/\s+/g,' '),c);}}catch(e){}
+      await new Promise(r=>setTimeout(r,0));
+    }
+    me.lnomi=linguaDa(c);return me.lnomi;
+  })());
+}
+/* finché il libro non è stato contato, vale il capitolo aperto */
 function linguaNomi(){
-  if(!cur) return '';if(cur._ln&&cur._ln.b===cur.blocks) return cur._ln.l;
-  const c={};for(const b of cur.blocks) for(const w of (b.text||'').match(/(?<!\p{L})\p{Lu}\p{Ll}{2,}/gu)||[]){const q=lnomi(w.toLowerCase());if(q&&q.length===1) c[q[0]]=(c[q[0]]||0)+1;}
-  const o=Object.entries(c).sort((a,b)=>b[1]-a[1]),l=o[0]&&o[0][1]>=3&&o[0][1]>=2*((o[1]||[])[1]||0)?o[0][0]:'';
-  cur._ln={b:cur.blocks,l,certa:!!l&&o[0][1]>=8};return l;
+  if(!cur) return '';if(cur.lnomi!==undefined) return cur.lnomi;
+  if(cur._ln&&cur._ln.b===cur.blocks) return cur._ln.l;
+  const l=linguaDa(contaNomi(cur.blocks.map(b=>b.text||'').join(' '),{}));cur._ln={b:cur.blocks,l};return l;
 }
 /* un cognome che non è nell'elenco: si guarda come è scritto; se non basta, vale la lingua del libro. Fuori i nomi della Bibbia, i latini e le parole ormai italiane */
 const NOSTRI=/^(?:.*(?:us|um|as|is|es|os|ath|eth|el|am|on|an|ar|er|or|al|il|un|in|en|ur|ul|ed|ad|ab|ob|aac|ech|per|con|non|del|nel|sul|dal|col)|nord|sud|ovest|dott|copyright|internet|ebook|kodak|nazaret|genesaret|genezaret|gen+esaret|iraq|kuwait|budapest|hawaii|talmud|covid|david|japhet|bibbia|sant|fiat|licet|stat|osanna|gulag|ramat|minsk)$/;
@@ -7852,6 +7872,7 @@ const fuori=w=>/oux$|w|(?:gh|ld|rt|rd|nd|nt|ng|rg|tz|tt|ff|ll|ss|ck|k|d|t|g|x|q|
 function linguaCognome(w,dom){
   if(w.length<4||NOSTRI.test(w)&&!/(?:ton|stein|mann|ley|ois|land)$/.test(w)||Object.prototype.hasOwnProperty.call(LESS,w)) return '';
   for(const [l,r] of FIRME) if(r.test(w)&&(l!=='en'||dom==='en'||/(?:shire|worth|wood|field)$/.test(w))) return l;
+  if(dom==='fr'&&/(?:ville|[^r]ry|ey|ay|oy|oise|aire|sne|cque|rgue|aine|eine|euve|euse)$/.test(w)||dom==='en'&&/(?:[^aeiou]y|ey|oo.*|ee.*|ough|ow|[^n]son)$/.test(w)) return dom;
   return /^(?:en|fr|de)$/.test(dom)&&fuori(w)?dom:'';
 }
 const nomeVero=w=>/^\p{Lu}\p{Ll}/u.test(w);
@@ -7862,7 +7883,7 @@ function nomiLingua(t){
   const dom=linguaNomi(),R=/\p{L}+(?:'(?=\p{Lu}))?/gu,W=[];let m;
   while((m=R.exec(t))){
     const w=m[0].replace(/'$/,''),k=w.toLowerCase();let l='';
-    if(nomeVero(w)&&!FISSI.has(k)){const q=lnomi(k);if(q) l=q.includes(dom)?dom:q[0];else if(t[R.lastIndex]!=="'"&&m[0]===w) l=linguaCognome(k,cur&&cur._ln&&cur._ln.certa?dom:'');if(q&&q.length>1&&!q.includes(dom)) l='?'+q.join('.');}
+    if(nomeVero(w)&&!FISSI.has(k)){const q=lnomi(k);if(q) l=q.includes(dom)?dom:q[0];else if(t[R.lastIndex]!=="'"&&m[0]===w) l=linguaCognome(k,dom);if(q&&q.length>1&&!q.includes(dom)) l='?'+q.join('.');}
     W.push({i:m.index,f:m.index+m[0].length,k,l,n:nomeVero(w)});
   }
   // un nome che esiste in più lingue prende quella del cognome accanto: Charles Dickens, Charles de Gaulle
@@ -8272,6 +8293,7 @@ async function nvPompa(){
       const giro=NV.giro,B=bookLang(),lf=linguaFrase(manca.t,B),sa=NVF[v.fam].lingue.split(' '),L=sa.includes(lf)?lf:sa.includes(B)?B:'it',pp=v.fam==='super'?nvPassi():1;
       await nvPronta(v.fam);
       const t0=performance.now();
+      if(L==='it'&&cur&&cur.lnomi===undefined) await linguaLibro(cur);
       const r=await nvChiama({a:'parla',testo:daDire(manca.t,L,v.fam==='super'),lingua:L,voce:v.voce,vel:v.fam==='super'?1.2:1,passi:pp});
       const sec=r.pcm.length/r.hz,q=sec/((performance.now()-t0)/1000);
       if(sec>1){NV.rit=NV.rit?NV.rit*.7+q*.3:q;NV.passi=pp;if(v.fam==='super'){const u=1/q/(pp+.7);NV.passo=NV.passo?NV.passo*.6+u*.4:u;}}
