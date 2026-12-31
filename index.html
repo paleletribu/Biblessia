@@ -362,7 +362,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.16</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.17</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -1000,12 +1000,14 @@ function attaccato(a){
 }
 /* il numero scritto due volte, una come testo e una come collegamento: ne resta uno */
 function viaDoppi(body){
+  const fatti=[];
   for(const a of body.querySelectorAll('a[href*="#"]')){
     const n=a.textContent.replace(/\D/g,'');if(!n||!eNota(a)) continue;const e=a.closest(BLKSEL+',div')||body,l=nodiTesto(e);let k=l.findIndex(t=>a.contains(t))-1;
     while(k>=0&&!l[k].nodeValue.trim()) k--;if(k<0) continue;
     let t=l[k];if(/^\s*[.,;:]\s*$/.test(t.nodeValue)) t=l[--k];if(!t||t.parentNode.closest('a[href]')) continue;
-    const m=new RegExp('^([\\s\\S]*?)'+n+'([.,;:]?\\s*)$').exec(t.nodeValue);if(m&&!/\d$/.test(m[1])&&(m[1].trim()?/[\p{L}\p{P}]\s*$/u.test(m[1]):k>0)) t.nodeValue=m[1]+m[2];
+    const m=new RegExp('^([\\s\\S]*?)'+n+'([.,;:]?\\s*)$').exec(t.nodeValue);if(m&&!/\d$/.test(m[1])&&(m[1].trim()?/[\p{L}\p{P}]\s*$/u.test(m[1]):k>0)) {t.nodeValue=m[1]+m[2];fatti.push([a,n.length]);}
   }
+  return fatti;
 }
 /* note senza collegamento: il testo della nota si cerca in fondo al capitolo, in mezzo alla pagina (libri fatti da un PDF) o nel capitolo delle note */
 const inizioNota=(t,n,punto)=>new RegExp('^\\s*[\\[(]?'+n+(punto?'[.:)\\]]\\s*':'(?:[\\])]\\s*|\\s+)')+'(?=[^\\s\\d])').test(t);
@@ -1032,21 +1034,85 @@ function noteFinali(zip,spine){
   })().catch(()=>[]));
   return FINE.get(zip);
 }
+/* il testo di un paragrafo con i numeri dei richiami coperti: un richiamo non deve trovare sé stesso */
+const copri=(e,q)=>nodiTesto(e).map(t=>q(t.parentNode)?t.nodeValue.replace(/\d/g,'·'):t.nodeValue).join('');
 const blocchiFoglia=doc=>[...doc.querySelectorAll(BLKSEL+',div')].filter(e=>!e.querySelector(BLKSEL+',div')&&!(e.localName.toLowerCase()==='div'&&e.closest(BLKSEL)));
 /* i numeri senza collegamento diventano richiami, ma solo se la nota c'è davvero */
 async function noteSciolte(body,me){
-  const E=blocchiFoglia(body);if(!E.length) return;
+  const senza=[],E=blocchiFoglia(body);if(!E.length) return senza;
   const sup=[...body.querySelectorAll('sup,span,small,font')].filter(x=>/^\s*[\[(]?\d{1,3}[\])]?\s*$/.test(x.textContent)&&!x.querySelector('a[href]')&&!x.closest('a[href]')&&!x.firstElementChild&&(x.localName.toLowerCase()==='sup'?/(?:\p{L}{3}|[.,;:!?…»”"’')])\s*$/u:/\p{L}{3}[.,;:!?…»”"’')]{0,3}$/u).test(testoPrima(x)));
   const R=/(\p{Ll}{3}[»”".,;:!?…)]{0,3})(\d{1,3})(?=[\s.,;:!?)»”]|$)/gu,nudi=[];
   for(const e of E){if(!/\p{Ll}[»”".,;:!?…)]{0,3}\d/u.test(e.textContent)) continue;for(const t of nodiTesto(e)) if(!t.parentNode.closest('a[href],sup,sub')){R.lastIndex=0;if(R.test(t.nodeValue)) nudi.push([t,e]);}}
-  if(!sup.length&&!nudi.length) return;
-  const T=E.map(e=>e.textContent),fine=await noteFinali(me.zip,me.spine||[]),fa=n=>{const a=body.ownerDocument.createElementNS(body.namespaceURI,'a');a.setAttribute('href','#~'+n);const q=body.ownerDocument.createElementNS(body.namespaceURI,'sup');q.textContent=n;a.append(q);return a;};
-  for(const x of sup){const n=+x.textContent.replace(/\D/g,''),e=x.closest(BLKSEL+',div');if(n&&trovaNota(n,T,E.indexOf(e),fine)) x.replaceWith(fa(n));}
+  if(!sup.length&&!nudi.length) return senza;
+  const ss=new Set(sup),T=E.map(e=>copri(e,x=>ss.has(x))),fine=await noteFinali(me.zip,me.spine||[]),fa=(n,tx)=>{const a=body.ownerDocument.createElementNS(body.namespaceURI,'a');a.setAttribute('href','#~'+n);const q=body.ownerDocument.createElementNS(body.namespaceURI,'sup');q.textContent=tx;a.append(q);return a;};
+  for(const x of sup){const n=+x.textContent.replace(/\D/g,''),e=x.closest(BLKSEL+',div');if(!n) continue;if(trovaNota(n,T,E.indexOf(e),fine)) x.replaceWith(fa(n,x.textContent));else if(x.localName.toLowerCase()==='sup') senza.push(n);}
   for(const [t,e] of nudi){
     const v=t.nodeValue,F=body.ownerDocument.createDocumentFragment();let p=0,m,c=0;R.lastIndex=0;
-    while((m=R.exec(v))){const n=+m[2],i=m.index+m[1].length;if(!n||m[2][0]==='0'||!trovaNota(n,T,E.indexOf(e),fine)) continue;F.append(v.slice(p,i),fa(n));p=i+m[2].length;c++;}
+    while((m=R.exec(v))){const n=+m[2],i=m.index+m[1].length;if(!n||m[2][0]==='0') continue;if(!trovaNota(n,T,E.indexOf(e),fine)){if(/[»”".,;!?…]$/.test(m[1])&&/^(?:\s+(?!gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)[^\s\d–-]|\s*$)/.test(v.slice(i+m[2].length))&&!/(?:pag|cap|vol|art|cann?|sal|fig|tav|pagg|segg|cfr)\.$/i.test(v.slice(0,i))) senza.push(n);continue;}F.append(v.slice(p,i),fa(n,m[2]));p=i+m[2].length;c++;}
     if(c){F.append(v.slice(p));t.replaceWith(F);}
   }
+  return senza;
+}
+/* ---------- le note scritte dentro il file, così si toccano anche nelle altre app ----------
+   D: i capitoli già letti ({p,d,b,mod}); si toccano solo i numeri dei richiami. Se cambia una sola lettera in più, si ferma */
+const soloCifre=(a,b,c)=>{let j=0,k=0;for(const x of a){if(x===b[j]) j++;else if(/\d/.test(x)) k++;else return false;}return j===b.length&&k===c;};
+function dopoNota(L,i,t,meta,n){      // la nota per intero: fino alla nota dopo, anche se ha più paragrafi
+  const pz=[];
+  if(meta){const f=new RegExp('\\s'+(n+1)+'\\s+(?=[\\p{Lu}“"«‘(]|https?:|www)','u').exec(t);if(f) t=t.slice(0,f.index);}
+  pz.push(t);
+  if(!meta){let j=i+1;while(j<L.length&&j<i+4&&!/^\s*[\[(]?\d{1,3}[\])]?[.:)]?\s/.test(L[j])) j++;if(j<L.length&&inizioNota(L[j],n+1)) for(let x=i+1;x<j;x++) if(L[x].trim()) pz.push(L[x]);}
+  return pz.map(x=>'<p>'+esc(x.trim())+'</p>').join('');
+}
+async function noteLibro(D,me,scrivi){
+  const o={doppi:0,sciolte:0,senza:[],perse:0},doc=new Map(D.map(x=>[x.p,x])),ids=new Map(),dec=new TextDecoder('utf-8'),NO='il controllo non torna, non ho cambiato niente';let k=0;
+  const segno=(x,el,da,n)=>{      // un punto d'arrivo invisibile davanti alla nota
+    const ch=x.p+'|'+blocchiFoglia(x.b).indexOf(el)+'|'+da+'|'+n;if(ids.has(ch)) return ids.get(ch);
+    const s=x.d.createElementNS(x.b.namespaceURI,'span');do k++;while(x.d.getElementById('bib-nota-'+n+'-'+k));s.id='bib-nota-'+n+'-'+k;
+    if(!da) el.insertBefore(s,el.firstChild);
+    else{
+      let t='',sp=false;const po=[];for(const q of nodiTesto(el)) for(let i=0;i<q.nodeValue.length;i++){const b=/\s/.test(q.nodeValue[i]);if(b&&sp) continue;t+=b?' ':q.nodeValue[i];po.push([q,i]);sp=b;}
+      const i=t.lastIndexOf(String(n),da-1);if(i<0) return '';const [q,z]=po[i];q.parentNode.insertBefore(s,z?q.splitText(z):q);
+    }
+    x.mod=true;ids.set(ch,s.id);return s.id;
+  };
+  const css=new Map(),alto=async x=>{      // le classi che il libro usa già per i numeri piccoli in alto
+    let c='';for(const l of x.d.querySelectorAll('link[href]')){if(!/css/.test((l.getAttribute('type')||'')+l.getAttribute('href'))) continue;const f=resolveFull(x.p.includes('/')?x.p.slice(0,x.p.lastIndexOf('/')+1):'',l.getAttribute('href')).path;if(!css.has(f)){const d=await me.zip.get(f);css.set(f,d?dec.decode(d):'');}c+=css.get(f);}
+    for(const l of x.d.querySelectorAll('style')) c+=l.textContent;
+    const si=new Set();for(const m of c.matchAll(/([^{}]+)\{[^{}]*vertical-align\s*:\s*(?:super|top|text-top|[1-9.])[^{}]*\}/g)) for(const q of m[1].matchAll(/\.([\w-]+)/g)) si.add(q[1]);return si;
+  };
+  for(let c=0;c<D.length;c++){
+    const x=D[c],t0=x.b.textContent,dp=viaDoppi(x.b),t1=x.b.textContent;if(dp.length&&!soloCifre(t0,t1,dp.reduce((a,q)=>a+q[1],0))) throw new Error(NO);
+    x.dp=dp.map(q=>q[0]);o.doppi+=dp.length;
+    o.senza.push(...await noteSciolte(x.b,me));if(x.b.textContent!==t1) throw new Error(NO);
+    x.sc=[...x.b.querySelectorAll('a[href^="#~"]')];o.sciolte+=x.sc.length;
+    if(c%8===7) await new Promise(f=>setTimeout(f,10));
+  }
+  for(const x of D) for(const a of x.b.querySelectorAll('a[href*="#"]')){      // collegamenti che non portano da nessuna parte
+    if(x.sc.includes(a)||!/\d/.test(a.textContent)||!eNota(a)) continue;const f=resolveFull(x.p.includes('/')?x.p.slice(0,x.p.lastIndexOf('/')+1):'',a.getAttribute('href')),y=a.getAttribute('href')[0]==='#'?x:doc.get(f.path),i=decodeURIComponent(a.getAttribute('href').split('#')[1]||'');
+    if(y?!y.d.getElementById(i)&&!y.d.querySelector('[name="'+CSS.escape(i)+'"]'):!await me.zip.get(f.path)) o.perse++;
+  }
+  if(!scrivi||!(o.doppi+o.sciolte)) return o;
+  const fine=await noteFinali(me.zip,me.spine);
+  for(const x of D){
+    if(x.sc.length){
+      const E=blocchiFoglia(x.b),T=E.map(e=>copri(e,y=>!!y.closest('a[href^="#~"]'))),mete=x.sc.map(a=>{const n=+a.getAttribute('href').slice(2);return [a,n,trovaNota(n,T,E.indexOf(a.closest(BLKSEL+',div')),fine)];});
+      // dal fondo: chi sta dopo nello stesso paragrafo non sposta chi sta prima
+      for(const [a,n,q] of mete.reverse()){
+        let h='';if(q&&!q.p) h='#'+segno(x,E[q.i],q.da,n);
+        else if(q&&doc.has(q.p)){const y=doc.get(q.p),e=blocchiFoglia(y.b).filter(z=>z.textContent.trim())[q.i];if(e&&inizioNota(e.textContent,n)) h=relativo(x.p,q.p)+'#'+segno(y,e,0,n);}
+        if(h.length>1&&!h.endsWith('#')) a.setAttribute('href',h);else{const q2=a.firstChild;a.replaceWith(q2);o.sciolte--;}
+        x.mod=true;
+      }
+    }
+    const si=x.b.querySelector('a[href*="#"]')?await alto(x):null;
+    if(si) for(const a of x.b.querySelectorAll('a[href*="#"]')){
+      const due=x.dp.includes(a);if(a.querySelector('sup')||a.closest('sup')||!/\d/.test(a.textContent)||!eNota(a)) continue;
+      if(!due){let su=false;for(let e=a;e&&e!==x.b&&!BLK.has(e.localName.toLowerCase());e=e.parentNode) if([...e.classList].some(q=>si.has(q))||/vertical-align\s*:\s*super/.test(e.getAttribute('style')||'')) su=true;if([...a.querySelectorAll('[class]')].some(e=>[...e.classList].some(q=>si.has(q)))) su=true;if(su) continue;}
+      else{a.removeAttribute('class');a.setAttribute('style','text-decoration:none');}      // quello collegato a volte era bianco, per non farsi vedere: ora è l'unico
+      const u=x.d.createElementNS(x.b.namespaceURI,'sup');while(a.firstChild) u.appendChild(a.firstChild);a.appendChild(u);x.mod=true;
+    }
+  }
+  return o;
 }
 /* segni che non vogliono dire niente: «§§§§ - » messi al posto dei titoli, simboli di Word, accenti finiti su lettere rumene */
 const SEGNI={'\uf0b7':'•','\uf0a7':'•','\uf0d8':'•','\uf0fc':'•','\uf02d':'–','ȃ':'à','ȇ':'è','ȋ':'ì','ȏ':'ò','ȗ':'ù'},SEGNI_R=/§{3,}|[\uf0b7\uf0a7\uf0d8\uf0fc\uf02dȃȇȋȏȗ]/;
@@ -6622,9 +6688,10 @@ function tagliata(a,b,sa){
 async function esaminaLibro(ep){
   let tag=0;
   const tr=[],sp=spazStat();let camp='',sa=null;try{sa=await dizionario();}catch(e){}
-  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];let sgn=0,nb=0,divise=0,mezzo=0,scambi=0,brutti=0,tot=0,img=0,pre=null,acc=null,dn=false;const rot=[],nu=[];
+  const dec=new TextDecoder('utf-8'),nullo={get:async()=>null},g=[];const D=[];let sgn=0,nb=0,divise=0,mezzo=0,scambi=0,brutti=0,tot=0,img=0,pre=null,acc=null,dn=false;const rot=[],nu=[];
   for(let c=0;c<ep.spine.length;c++){
     const d=await ep.zip.get(ep.spine[c]);if(!d) continue;const html=dec.decode(d);sgn+=(html.match(new RegExp(SEGNI_R.source,'g'))||[]).length;img+=(html.match(/<(?:img|image)\b/gi)||[]).length;pre=acc=null;dn=false;
+    if(/\d/.test(html)&&!D.some(x=>x.p===ep.spine[c])){const q=parseMarkup(html.replace(/^\uFEFF/,'')),w=q.getElementsByTagName('body')[0];if(w) D.push({p:ep.spine[c],d:q,b:w});}
     for(const b of await chapterBlocks(html,ep.spine[c],nullo,[])){
       if(!b.text) continue;const t=b.text;tot+=t.length;
       if(b.type==='p'&&/^\d{1,4}$/.test(t)){nu.push(+t);dn=true;continue;}
@@ -6659,6 +6726,13 @@ async function esaminaLibro(ep){
   if(scambi>6) g.push('lettere scambiate, come «lnferno» o «I’anima» (circa '+scambi+' volte)');
   if(brutti>2) g.push('lettere accentate rovinate');
   if(sgn) g.push('segni senza senso, come «§§§§» ('+sgn+')');
+  try{
+    const q=await noteLibro(D,{zip:ep.zip,spine:ep.spine});g.sapere=[];
+    if(q.sciolte) g.push('note che si toccano solo in Biblessia, nel file manca il collegamento ('+q.sciolte+')');
+    if(q.doppi) g.push('numeri delle note scritti due volte ('+q.doppi+')');
+    const l=[...new Set(q.senza)].sort((a,b)=>a-b);if(l.length>1) g.sapere.push(l.length+' numeri di nota senza il testo della nota: '+l.slice(0,12).join(', ')+(l.length>12?'…':'')+'. Nel file non c’è, o non l’ho riconosciuto.');
+    if(q.perse) g.sapere.push((q.perse===1?'1 nota ha':q.perse+' note hanno')+' un collegamento che non porta da nessuna parte.');
+  }catch(e){console.error(e);}
   return g;
 }
 /* l'indice stampato spezzato in tante pagine: file di fila con dentro solo un collegamento */
@@ -6737,6 +6811,10 @@ async function correggiEpub(blob){
   if(div>12) {for(const [x,t] of tutti){const v=t.nodeValue.replace(RD,'$1$2');if(v!==t.nodeValue){t.nodeValue=v;x.mod=true;}}un+=div;}
   if(un) fatto.push('parole divise dal trattino riunite ('+un+')');
   if(sc>6){for(const [x,t] of tutti){let v=t.nodeValue;for(const [a,b] of RS1) v=v.replace(a,b);if(v!==t.nodeValue){t.nodeValue=v;x.mod=true;}}fatto.push('lettere scambiate corrette, come «lnferno» ('+sc+')');}
+  await pausa();
+  /* note: si collegano al loro testo e il numero doppio resta uno solo */
+  {const ora=new Map(D0.filter(x=>x.mod).map(x=>[x.p,new TextEncoder().encode(scriviDoc(x.d))])),q=await noteLibro(D0,{spine:capi,zip:{get:async p=>ora.get(p)||zip.get(p)}},true);
+    if(q.sciolte) fatto.push('note collegate al loro testo ('+q.sciolte+')');if(q.doppi) fatto.push('numeri delle note scritti due volte, ne resta uno ('+q.doppi+')');}
   await pausa();
   const dopo=D0.reduce((a,x)=>a+LET(x.b.textContent),0);if(dopo!==prima) throw new Error('il controllo non torna, non ho cambiato niente');
   /* indice e pagine quasi vuote */
@@ -6899,7 +6977,7 @@ async function coPrepara(t,tit,g){
   const b=$('#coBib');$('#coDiag').innerHTML=(g.length?coLista('Ho trovato:',g):'')+barra('Preparo la correzione…');
   const r=g.length||g.nota?await correggiTutto(coF):{blob:null,fatto:[],resta:[]};if(coT!==t) return;
   let sbagl='';try{coP=(await cercaParole(r.blob||coF)).l.map(x=>Object.assign(x,{si:true}));}catch(e){console.error(e);coP=[];sbagl='<p class="muted">Non ho potuto controllare le parole: '+esc(e.message)+'.</p>';}
-  if(coT!==t) return;coM=coMsg(tit,r.resta,r.fatto,coP);
+  if(coT!==t) return;coM=coMsg(tit,r.resta,r.fatto,coP);if(g.sapere&&g.sapere.length) sbagl=coLista('Da sapere:',g.sapere)+sbagl;
   if(!r.blob&&!coP.length){
     if(!r.resta.length&&t.f&&nuoStato(t.f)!=='ok') nuoSegna(dKey(t.f),1);
     $('#coDiag').innerHTML=(r.resta.length?coLista('Ho trovato:',r.resta)+'<p>Questo da sola non lo so sistemare.</p>':'<p><b>Questo libro è già a posto.</b></p><p class="muted">Se hai visto un errore, tieni premuta la parola mentre leggi e scegli Correggi.</p>')+sbagl;
@@ -7668,15 +7746,16 @@ async function mostraNota(sup){
   try{
     if(q[0]==='~'){      // nota senza collegamento: si cerca il testo
       const n=+q.slice(1),b=sup.closest('.b'),T=cur.blocks.map(x=>x.text||''),k=trovaNota(n,T,b?cur.els.indexOf(b):-1,await noteFinali(cur.zip,cur.spine));if(!k) throw 0;
-      const L=k.T||T,pz=[];let t=L[k.i].replace(/\s+/g,' ').slice(k.da).replace(k.da?/^$/:/^\s*[\[(]?\d{1,3}[\])]?[.:)]?\s*/,'');
-      if(k.da){const f=new RegExp('\\s'+(n+1)+'\\s+(?=[\\p{Lu}“"«‘(]|https?:|www)','u').exec(t);if(f) t=t.slice(0,f.index);}
-      pz.push(t);
-      if(!k.da){let j=k.i+1;while(j<L.length&&j<k.i+8&&!/^\s*[\[(]?\d{1,3}[\])]?[.:)]?\s/.test(L[j])) j++;if(j<L.length&&inizioNota(L[j],n+1)) for(let x=k.i+1;x<j;x++) if(L[x].trim()) pz.push(L[x]);}
-      $('#ntN').textContent='Nota '+n;$('#ntT').innerHTML=pz.map(x=>'<p>'+esc(x.trim())+'</p>').join('');openSheet('#sheetNota');return;
+      const L=k.T||T,t=L[k.i].replace(/\s+/g,' ').slice(k.da).replace(k.da?/^$/:/^\s*[\[(]?\d{1,3}[\])]?[.:)]?\s*/,'');
+      $('#ntN').textContent='Nota '+n;$('#ntT').innerHTML=dopoNota(L,k.i,t,!!k.da,n);openSheet('#sheetNota');return;
     }
     const d=await cur.zip.get(p);if(!d) throw 0;
     const doc=parseMarkup(new TextDecoder('utf-8').decode(d)),id=decodeURIComponent(q);
     let el=doc.getElementById(id)||[...doc.querySelectorAll('[id],[name]')].find(x=>x.id===id||x.getAttribute('name')===id);if(!el) throw 0;
+    if(/^bib-nota-\d/.test(id)){      // collegata da Biblessia con «Correggi»: la nota può stare in mezzo al paragrafo o averne più d'uno
+      const n=+id.split('-')[2],E=blocchiFoglia(doc),b=el.closest(BLKSEL+',div'),i=E.indexOf(b),g=doc.createRange();if(i<0) throw 0;g.selectNodeContents(b);g.setEndBefore(el);const meta=/\S/.test(g.toString());g.selectNodeContents(b);g.setStartAfter(el);
+      $('#ntN').textContent='Nota '+n;$('#ntT').innerHTML=dopoNota(E.map(e=>e.textContent),i,g.toString().replace(/\s+/g,' ').replace(/^\s*[\[(]?\d{1,3}[\])]?[.:)]?\s*/,''),meta,n);openSheet('#sheetNota');return;
+    }
     const corto=x=>x.textContent.replace(/[\s\d.\[\]()*†‡^↑↩]/g,'').length<2;
     while(corto(el)&&el.parentNode&&el.parentNode.nodeType===1&&el.parentNode.localName.toLowerCase()!=='body') el=el.parentNode;
     if(corto(el)&&el.nextElementSibling) el=el.nextElementSibling;
