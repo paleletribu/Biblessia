@@ -362,7 +362,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.17</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.18</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -2596,8 +2596,39 @@ async function titCerca(t,a,blob,nome,veloce){
 }
 /* il risultato dei controlli resta su questo dispositivo */
 const titC=()=>'biblessia.tit.'+D.k;let titM=null,titMk='';
-function titS(){if(!titM||titMk!==D.k){titMk=D.k;try{titM=JSON.parse(localStorage.getItem(titC())||'{}');if(!titM['~r2']){for(const k in titM){const v=titM[k];if(v&&v.st&&!v.n) delete titM[k];}titM['~r2']=1;}}catch(e){titM={};}}return titM;}
-const titSalva=()=>{try{localStorage.setItem(titC(),JSON.stringify(titM));}catch(e){}};
+function titS(){if(!titM||titMk!==D.k){titMk=D.k;try{titM=JSON.parse(localStorage.getItem(titC())||'{}');if(!titM['~r2']){for(const k in titM){const v=titM[k];if(v&&v.st&&!v.n) delete titM[k];}titM['~r2']=1;}}catch(e){titM={};}titTi();}return titM;}
+const titSalva=()=>{titS();try{localStorage.setItem(titC(),JSON.stringify(titM));}catch(e){}titCambi();};
+/* il controllo dei titoli si fa una volta sola: il risultato passa agli altri miei dispositivi, come quello dei libri.
+   titT: per ogni libro quando è stato segnato e cosa, così si manda solo quello che cambia */
+const titTc=()=>'biblessia.titT.'+D.k;let titT={};
+const titCosa=k=>{const v=titM[k];return v===undefined?'0':JSON.stringify([v===1?1:{n:v.n,st:v.st,d:v.d,c:(v.c||[]).slice(0,4)},(titM['~ni']||{})[k]?1:0]);};
+function titTi(){      // quello che era già qui prima conta come vecchio: vince chi ha controllato dopo
+  let j=null;try{j=JSON.parse(localStorage.getItem(titTc())||'null');}catch(e){}
+  if(j){titT=j;return;}titT={};for(const k in titM) if(k[0]!=='~') titT[k]=[1,titCosa(k)];titTs();
+}
+const titTs=()=>{try{localStorage.setItem(titTc(),JSON.stringify(titT));}catch(e){}};
+function titManda(k){
+  if(!U||!dConfigured()||!canEdit()||D.v<3||!mioInvio(U.id)||!titT[k]) return;const x=JSON.parse(titT[k][1]);
+  pend['f@@'+U.id+'@@~tit~'+k]=Object.assign({n:U.name,c:x?x[0]:0,last:titT[k][0]},x&&x[1]?{ni:1}:{});clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),4000);
+}
+function titCambi(){
+  const qui=new Set((D.list||[]).map(dKey));let c=false;
+  for(const k of new Set([...Object.keys(titM),...Object.keys(titT)])){
+    if(k[0]==='~') continue;if(!qui.has(k)){if(titT[k]&&titM[k]===undefined){delete titT[k];c=true;}continue;}
+    const q=titCosa(k);if(titT[k]?titT[k][1]===q:q==='0') continue;
+    titT[k]=[Math.max(Date.now(),((titT[k]||[])[0]||0)+1),q];c=true;titManda(k);
+  }
+  if(c) titTs();
+}
+function titRicevi(pr){
+  if(!canEdit()) return;const m=titS(),su={};let ch=false;
+  for(const x in pr){const i=x.indexOf('@@~tit~'),e=pr[x];if(i<0||!x.startsWith('f@@')||!e||e.c===undefined) continue;const k=x.slice(i+7);if(!su[k]||(e.last||0)>(su[k].last||0)) su[k]=e;}
+  const qui=new Set(D.list.map(dKey));
+  for(const k in su){const e=su[k];if(!qui.has(k)||(e.last||0)<=((titT[k]||[])[0]||0)) continue;
+    if(e.c) m[k]=e.c;else delete m[k];if(e.ni) titNiM()[k]=1;else delete titNiM()[k];titT[k]=[e.last,titCosa(k)];ch=true;}
+  for(const k in titT) if(qui.has(k)&&(!su[k]||(su[k].last||0)<titT[k][0])) titManda(k);
+  if(ch){try{localStorage.setItem(titC(),JSON.stringify(m));}catch(e){}titTs();ridis(TIF);}
+}
 function titFatto(k,n){const m=titS();delete m[k];delete titNiM()[k];m[n]=1;titSalva();}
 const titLibri=()=>dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub'&&catOfName(f.name)==='book'):[];
 const titOra=f=>{const b=books.find(x=>x.key===dKey(f));return b?{t:b.title,a:b.author||''}:{t:remT(f),a:remA(f)};};
@@ -2624,8 +2655,8 @@ async function titGuarda(f,frasi){
 }
 function titEredita(){
   const m=titS(),qui=new Set(D.list.map(dKey)),per={};let c=0;for(const k in m) if(k[0]!=='~'&&!qui.has(k)) per[k.slice(0,k.lastIndexOf('|'))]=k;
-  for(const f of D.list){const k=dKey(f),v=per[f.name];if(v&&m[k]===undefined){m[k]=m[v];delete m[v];delete per[f.name];if(titNiM()[v]){titNiM()[k]=1;delete titNiM()[v];}c=1;}}
-  if(c) titSalva();
+  for(const f of D.list){const k=dKey(f),v=per[f.name];if(v&&m[k]===undefined){m[k]=m[v];delete m[v];if(titT[v]){titT[k]=titT[v];delete titT[v];}delete per[f.name];if(titNiM()[v]){titNiM()[k]=1;delete titNiM()[v];}c=1;}}
+  if(c){titSalva();titTs();}
 }
 function openTit(){document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));titEredita();titDis();giroVedi();openSheet('#sheetTit');}
 /* libri senza ISBN, o che l'ISBN non ha fatto trovare: si cercano più a fondo solo se lo chiedo */
@@ -4913,7 +4944,7 @@ async function dSync(quiet){
     if(typeof D.chL!=='object'||!D.chL) D.chL={};saveD();titoloBib();autAggiorna(j.au);trAggiorna(j.tr);setTimeout(()=>{avvisiTolti();if(consNuovi().length&&!cur&&$('#back').classList.contains('hidden')&&$('#who').classList.contains('hidden')) openCons();},900);
     const pr=j.progress||{};sgRicevi(pr);
     prPrendi(Object.assign({},pr,pend));
-    nuoRicevi(pr);grRicevi(pr);await allineaCopie();await applyRemoteProgress(pr);
+    nuoRicevi(pr);titRicevi(pr);grRicevi(pr);await allineaCopie();await applyRemoteProgress(pr);
     for(const b of books){
       for(const u of USERS){const r=pr[u.id+'||'+b.key],p=b.prog&&b.prog[u.id];if(p&&p.last>0&&(!r||p.last>(r.last||0))) queueProgress(b,u.id);}
       for(const uid in (b.flags||{})){const r=pr['f@@'+uid+'@@'+b.key],f=b.flags[uid];if(f.last&&(!r||f.last>(r.last||0))) queueFlags(b,uid);}
