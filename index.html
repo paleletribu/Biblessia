@@ -362,7 +362,7 @@ body.eink .seg button.on{outline:3px solid #000}
       <input id="bbCerca" type="search" placeholder="Cerca un libro" autocomplete="off" aria-label="Cerca un libro">
       <div id="bbChips"></div><div id="bbCart"></div><div id="bbLista"></div>
     </div>
-    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.18</footer>
+    <footer>CxAdGeM_Fp &nbsp;·&nbsp; Mk ⎊1.19</footer>
   </div>
   <div id="bbBarra" class="hidden" role="status"><span></span><div><button class="btn2" id="bbNo">Annulla</button><button class="btn" id="bbSi">Salva</button></div></div>
   <div id="manto" aria-hidden="true"></div>
@@ -623,7 +623,7 @@ body.eink .seg button.on{outline:3px solid #000}
   <div class="gbt"><button class="btn" id="edSave">Salva</button><button class="btn2" id="edCerca">Cercalo su internet</button></div>
   <div id="edL"></div>
 </div>
-<div id="sheetTit" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Titoli e autori</h2><p>Biblessia legge il codice ISBN dentro ogni libro e cerca il titolo giusto su internet. Poi ti mostra quelli da cambiare.</p><div id="tiL"></div></div>
+<div id="sheetTit" class="sheet hidden"><button class="btn2 hind" data-hind>‹ Gestisci</button><h2>Titoli e autori</h2><p>Biblessia legge il codice ISBN dentro ogni libro e cerca il titolo giusto su internet. Poi ti mostra quelli da cambiare. Quelli che scegli tu non li tocca più.</p><h3>Cambia un titolo</h3><div class="row2"><input id="tiCerca" type="search" autocomplete="off" placeholder="Scrivi il titolo o l’autore di un libro" aria-label="Cerca il libro da cambiare" style="width:100%"></div><div id="tiTr"></div><div id="tiL"></div></div>
 <div id="sheetQuote" class="sheet hidden">
   <h2 id="qWho"></h2>
   <p id="qText" style="font-size:17px;line-height:1.5;margin:4px 0 14px"></p>
@@ -2450,7 +2450,7 @@ $('#cmEdit').onclick=()=>{
   const t=tgt;if(!t) return;if(t.b&&!t.f) t.f=dFileOf(t.b)||t.f;edDopo=null;
   $('#edTitle').value=t.b?t.b.title:remT(t.f);
   $('#edAuthor').value=t.b?(t.b.author||''):remA(t.f);$('#edL').innerHTML='';
-  $('#edNote').textContent=t.f?(canEdit()?'Tutto viene scritto dentro il file su Drive: lo vedono tutti.':'Cambia solo qui.'):'Il libro non è su Drive: cambia solo su questo dispositivo.';
+  $('#edNote').textContent=t.f?(canEdit()?'Tutto viene scritto dentro il file su Drive: lo vedono tutti. Il titolo che scegli tu resta quello: non ti chiedo più di cambiarlo.':'Cambia solo qui.'):'Il libro non è su Drive: cambia solo su questo dispositivo.';
   closeSheets();openSheet('#sheetEdit');edIsbnDi(t);
 };
 /* l'ISBN che c'è già nel libro */
@@ -2509,8 +2509,8 @@ $('#edSave').onclick=async()=>{
   const t=tgt,b=$('#edSave');if(!t) return;const title=$('#edTitle').value.replace(/\s+/g,' ').trim(),author=$('#edAuthor').value.replace(/\s+/g,' ').trim();
   if(!title){toast('Scrivi il titolo');return;}
   const sI=$('#edI').classList.contains('hidden')?'':$('#edIsbn').value.trim(),nI=sI&&sI!==edIs?isbnDi(sI):'';if(sI&&sI!==edIs&&!nI){toast('L’ISBN non torna: ricontrolla i numeri. Sono 13 e cominciano per 978 o 979');$('#edIsbn').focus();return;}
-  const k=t.f&&dKey(t.f),dopo=edDopo,id='meta'+Date.now();closeSheets();if(dopo==='tm') openTrame();else if(dopo) openTit();lavoro(id,'Salvo «'+title+'» nel libro…',null);
-  try{await salvaMeta(t,Object.assign({title,author},nI?{isbn:nI}:{}));if(nI) edTrama(t.f);if(k&&t.f) titFatto(k,dKey(t.f));renderLib();toast(t.f&&canEdit()?'Salvato dentro il libro':'Salvato');if(t.f) dSync(true);ridis(TIF);ridis(TMF);}
+  const k=t.f&&dKey(t.f),dopo=edDopo,pr=t.f?titOra(t.f):null,mio=dopo===true||!!pr&&(pr.t!==title||(pr.a||'')!==author),id='meta'+Date.now();closeSheets();if(dopo==='tm') openTrame();else if(dopo) openTit();lavoro(id,'Salvo «'+title+'» nel libro…',null);
+  try{await salvaMeta(t,Object.assign({title,author},nI?{isbn:nI}:{}));if(nI) edTrama(t.f);if(k&&t.f) titFatto(k,dKey(t.f),mio);renderLib();toast(t.f&&canEdit()?'Salvato dentro il libro':'Salvato');if(t.f) dSync(true);ridis(TIF);ridis(TMF);}
   catch(e){console.error(e);toast('Non riuscito: '+e.message);}finally{lavoro(id);}
 };
 /* con l'ISBN nuovo si cerca subito la trama, se manca */
@@ -2601,7 +2601,9 @@ const titSalva=()=>{titS();try{localStorage.setItem(titC(),JSON.stringify(titM))
 /* il controllo dei titoli si fa una volta sola: il risultato passa agli altri miei dispositivi, come quello dei libri.
    titT: per ogni libro quando è stato segnato e cosa, così si manda solo quello che cambia */
 const titTc=()=>'biblessia.titT.'+D.k;let titT={};
-const titCosa=k=>{const v=titM[k];return v===undefined?'0':JSON.stringify([v===1?1:{n:v.n,st:v.st,d:v.d,c:(v.c||[]).slice(0,4)},(titM['~ni']||{})[k]?1:0]);};
+const titCosa=k=>{const v=titM[k];return v===undefined?'0':JSON.stringify([v===1?1:{n:v.n,st:v.st,d:v.d,c:(v.c||[]).slice(0,4)},(titM['~ni']||{})[k]?1:0].concat((titM['~mio']||{})[k]?[1]:[]));};
+/* i titoli scelti da me non si toccano più: nemmeno con «Ricontrolla tutti» */
+const titMio=()=>titS()['~mio']||(titS()['~mio']={});
 function titTi(){      // quello che era già qui prima conta come vecchio: vince chi ha controllato dopo
   let j=null;try{j=JSON.parse(localStorage.getItem(titTc())||'null');}catch(e){}
   if(j){titT=j;return;}titT={};for(const k in titM) if(k[0]!=='~') titT[k]=[1,titCosa(k)];titTs();
@@ -2609,7 +2611,7 @@ function titTi(){      // quello che era già qui prima conta come vecchio: vinc
 const titTs=()=>{try{localStorage.setItem(titTc(),JSON.stringify(titT));}catch(e){}};
 function titManda(k){
   if(!U||!dConfigured()||!canEdit()||D.v<3||!mioInvio(U.id)||!titT[k]) return;const x=JSON.parse(titT[k][1]);
-  pend['f@@'+U.id+'@@~tit~'+k]=Object.assign({n:U.name,c:x?x[0]:0,last:titT[k][0]},x&&x[1]?{ni:1}:{});clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),4000);
+  pend['f@@'+U.id+'@@~tit~'+k]=Object.assign({n:U.name,c:x?x[0]:0,last:titT[k][0]},x&&x[1]?{ni:1}:{},x&&x[2]?{mio:1}:{});clearTimeout(pushT);pushT=setTimeout(()=>flushPush(false),4000);
 }
 function titCambi(){
   const qui=new Set((D.list||[]).map(dKey));let c=false;
@@ -2625,11 +2627,11 @@ function titRicevi(pr){
   for(const x in pr){const i=x.indexOf('@@~tit~'),e=pr[x];if(i<0||!x.startsWith('f@@')||!e||e.c===undefined) continue;const k=x.slice(i+7);if(!su[k]||(e.last||0)>(su[k].last||0)) su[k]=e;}
   const qui=new Set(D.list.map(dKey));
   for(const k in su){const e=su[k];if(!qui.has(k)||(e.last||0)<=((titT[k]||[])[0]||0)) continue;
-    if(e.c) m[k]=e.c;else delete m[k];if(e.ni) titNiM()[k]=1;else delete titNiM()[k];titT[k]=[e.last,titCosa(k)];ch=true;}
+    if(e.c) m[k]=e.c;else delete m[k];if(e.ni) titNiM()[k]=1;else delete titNiM()[k];if(e.mio) titMio()[k]=1;else delete titMio()[k];titT[k]=[e.last,titCosa(k)];ch=true;}
   for(const k in titT) if(qui.has(k)&&(!su[k]||(su[k].last||0)<titT[k][0])) titManda(k);
   if(ch){try{localStorage.setItem(titC(),JSON.stringify(m));}catch(e){}titTs();ridis(TIF);}
 }
-function titFatto(k,n){const m=titS();delete m[k];delete titNiM()[k];m[n]=1;titSalva();}
+function titFatto(k,n,mio){const m=titS();if(titMio()[k]) mio=true;delete m[k];delete titNiM()[k];delete titMio()[k];m[n]=1;if(mio) titMio()[n]=1;titSalva();}
 const titLibri=()=>dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub'&&catOfName(f.name)==='book'):[];
 const titOra=f=>{const b=books.find(x=>x.key===dKey(f));return b?{t:b.title,a:b.author||''}:{t:remT(f),a:remA(f)};};
 async function titGuarda(f,frasi){
@@ -2655,10 +2657,19 @@ async function titGuarda(f,frasi){
 }
 function titEredita(){
   const m=titS(),qui=new Set(D.list.map(dKey)),per={};let c=0;for(const k in m) if(k[0]!=='~'&&!qui.has(k)) per[k.slice(0,k.lastIndexOf('|'))]=k;
-  for(const f of D.list){const k=dKey(f),v=per[f.name];if(v&&m[k]===undefined){m[k]=m[v];delete m[v];if(titT[v]){titT[k]=titT[v];delete titT[v];}delete per[f.name];if(titNiM()[v]){titNiM()[k]=1;delete titNiM()[v];}c=1;}}
+  for(const f of D.list){const k=dKey(f),v=per[f.name];if(v&&m[k]===undefined){m[k]=m[v];delete m[v];if(titT[v]){titT[k]=titT[v];delete titT[v];}delete per[f.name];if(titMio()[v]){titMio()[k]=1;delete titMio()[v];}if(titNiM()[v]){titNiM()[k]=1;delete titNiM()[v];}c=1;}}
   if(c){titSalva();titTs();}
 }
-function openTit(){document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));titEredita();titDis();giroVedi();openSheet('#sheetTit');}
+/* il titolo si cambia quando si vuole: si cerca il libro e si tocca */
+function tiTrova(){
+  const q=argNorma($('#tiCerca').value).split(' ').filter(Boolean),o=$('#tiTr');if(!q.length){o.innerHTML='';return;}
+  const l=dConfigured()?D.list.filter(f=>fmtOf(f.name)==='epub').map(f=>[f,titOra(f)]).filter(([f,x])=>{const t=argNorma(x.t+' '+(x.a||'')+' '+f.name);return q.every(w=>t.includes(w));}):[];
+  o.innerHTML=l.slice(0,20).map(([f,x])=>`<button class="lrow" data-tcam="${esc(f.id)}"><b>${esc(x.t)}</b><small>${esc(x.a||'senza autore')}${titMio()[dKey(f)]?' · scelto da te':''}</small></button>`).join('')+(l.length>20?`<p class="muted">Ce ne sono altri ${l.length-20}: scrivi qualche lettera in più.</p>`:'')||'<p class="muted">Non trovo nessun libro con queste parole.</p>';
+}
+$('#tiCerca').oninput=tiTrova;
+function titApri(f,dopo){tgt={b:books.find(x=>x.key===dKey(f))||null,f};$('#cmEdit').onclick();edDopo=dopo;}
+$('#tiTr').onclick=e=>{const b=e.target.closest('[data-tcam]'),f=b&&dalId(b.dataset.tcam);if(f) titApri(f,true);};
+function openTit(){document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));$('#tiCerca').value='';$('#tiTr').innerHTML='';titEredita();titDis();giroVedi();openSheet('#sheetTit');}
 /* libri senza ISBN, o che l'ISBN non ha fatto trovare: si cercano più a fondo solo se lo chiedo */
 const titNiM=()=>titS()['~ni']||(titS()['~ni']={}),titNi=()=>titLibri().filter(f=>titNiM()[dKey(f)]);
 const titPrima=l=>l.map(f=>{const o=titOra(f);return [titStrano(o.t,o.a,f.name,null).length?0:1,f];}).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -2726,18 +2737,18 @@ async function titGiro(l,nome,fa,insieme,F){
     }else toast(nome+': mi sono fermata, hai cambiato biblioteca');
   }
 }
-const titCambia=async(f,n)=>{const k=dKey(f),t={b:null,f};await salvaMeta(t,{title:n.t,author:n.a});titFatto(k,dKey(t.f));};
+const titCambia=async(f,n,mio)=>{const k=dKey(f),t={b:null,f};await salvaMeta(t,{title:n.t,author:n.a});titFatto(k,dKey(t.f),mio);};
 $('#tiL').onclick=async e=>{
   const b=e.target.closest('[data-ti]');if(!b) return;const a=b.dataset.ti,q=b.closest('[data-tk]'),f=q&&dalId(q.dataset.tk),k=f&&dKey(f);if(f) titEredita();
-  if(a==='via') titGiro(titPrima(titDa()),'Controllo i titoli',async f=>{const v=await titGuarda(f);titS()[dKey(f)]=v;titSalva();},4);
-  else if(a==='frasi') titGiro(titPrima(titNi()),'Cerco più a fondo',async f=>{const v=await titGuarda(f,true);titS()[dKey(f)]=v;delete titNiM()[dKey(f)];titSalva();},2);
+  if(a==='via') titGiro(titPrima(titDa()),'Controllo i titoli',async f=>{const v=await titGuarda(f);if(titMio()[dKey(f)]) return;titS()[dKey(f)]=v;titSalva();},4);
+  else if(a==='frasi') titGiro(titPrima(titNi()),'Cerco più a fondo',async f=>{const v=await titGuarda(f,true);if(titMio()[dKey(f)]) return;titS()[dKey(f)]=v;delete titNiM()[dKey(f)];titSalva();},2);
   else if(a==='nofrasi'){titS()['~ni']={};titSalva();titDis();giroVedi();}
-  else if(a==='rifai'){titM={'~r2':1};titSalva();titDis();giroVedi();}
+  else if(a==='rifai'){const q=titMio();titM={'~r2':1,'~mio':q};for(const x in q) titM[x]=1;titSalva();titDis();giroVedi();}
   else if(a==='tutti'){const l=titCamb();if(confirm((l.length===1?'Cambio questo titolo?':'Cambio '+l.length+' titoli?')+'\n\nLi scrivo dentro i libri, per tutti. Le copie vecchie vanno nel cestino di Drive: le recuperi per 30 giorni.')){await titGiro(l,'Cambio i titoli',f=>{const v=titS()[dKey(f)];return v&&v.n?titCambia(f,v.n):null;});dSync(true);}}
   else if(a==='cop'){const l=covDaDentro();await titGiro(l,'Metto le copertine',covEntra);dSync(true);}
   else if(!f){titDis();giroVedi();toast('Questo libro non c’è più');}
-  else if(a==='uno'||a==='cand'){const v=titS()[k];if(!v||v===1||(a==='uno'&&!v.n)){ridis(TIF);toast('Questo è già a posto');return;}const n=a==='uno'?v.n:{t:v.c[+b.dataset.i].t,a:v.c[+b.dataset.i].a||titOra(f).a};q.querySelectorAll('button').forEach(x=>{x.disabled=true;});b.textContent='Lo cambio…';try{await titCambia(f,n);toast('Cambiato: '+n.t);}catch(x){toast('Non riuscito: '+x.message);}renderLib();ridis(TIF);dSync(true);}
-  else if(a==='bene'){titS()[k]=1;delete titNiM()[k];titSalva();const y=$('#sheetTit').scrollTop;titDis();giroVedi();$('#sheetTit').scrollTop=y;}
+  else if(a==='uno'||a==='cand'){const v=titS()[k];if(!v||v===1||(a==='uno'&&!v.n)){ridis(TIF);toast('Questo è già a posto');return;}const n=a==='uno'?v.n:{t:v.c[+b.dataset.i].t,a:v.c[+b.dataset.i].a||titOra(f).a};q.querySelectorAll('button').forEach(x=>{x.disabled=true;});b.textContent='Lo cambio…';try{await titCambia(f,n,true);toast('Cambiato: '+n.t);}catch(x){toast('Non riuscito: '+x.message);}renderLib();ridis(TIF);dSync(true);}
+  else if(a==='bene'){titS()[k]=1;titMio()[k]=1;delete titNiM()[k];titSalva();const y=$('#sheetTit').scrollTop;titDis();giroVedi();$('#sheetTit').scrollTop=y;}
   else if(a==='mano'){const v=titS()[k];tgt={b:books.find(x=>x.key===k)||null,f};$('#cmEdit').onclick();edDopo=true;const n=v&&v.n;if(n){$('#edTitle').value=n.t;$('#edAuthor').value=n.a||'';}}
 };
 /* ---------- di cosa parla ogni libro ---------- */
@@ -2909,7 +2920,7 @@ let trF=null;
 function openTrama(f){
   trF=f;const b=books.find(x=>dFileOf(x)===f),o=titOra(f),t=trDi(f),da=b?F(b,'toread'):RS(f).toread,ar=argDi(b||null,f).map(argNome).filter(Boolean);
   $('#trI').src=remCover(dTitle(f.name),remT(f),remA(f));$('#trT').textContent=o.t;$('#trA').textContent=o.a||'';$('#trG').textContent=ar.join(', ');$('#trP').textContent=t||'Non c’è ancora la trama di questo libro.';$('#trP').classList.remove('hidden');$('#trM').classList.add('hidden');
-  $('#trB').innerHTML=`<button class="btn" data-tr="apri">Leggilo</button>${da?'':'<button class="btn2" data-tr="dopo">Da leggere</button>'}${canEdit()?`<button class="btn2" data-tr="mod">${t?'Modifica la trama':'Scrivi la trama'}</button>`:''}`;
+  $('#trB').innerHTML=`<button class="btn" data-tr="apri">Leggilo</button>${da?'':'<button class="btn2" data-tr="dopo">Da leggere</button>'}${canEdit()?`<button class="btn2" data-tr="mod">${t?'Modifica la trama':'Scrivi la trama'}</button>${fmtOf(f.name)==='epub'?'<button class="btn2" data-tr="tit">Cambia il titolo</button>':''}`:''}`;
   document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));openSheet('#sheetTrama');$('#sheetTrama').scrollTop=0;
 }
 function trScrivi(){$('#trP').classList.add('hidden');$('#trM').classList.remove('hidden');$('#trM').value=trDi(trF);$('#trB').innerHTML='<button class="btn" data-tr="salva">Salva</button><button class="btn2" data-tr="no">Annulla</button>';}
@@ -2917,6 +2928,7 @@ $('#trB').onclick=async e=>{
   const x=e.target.closest('[data-tr]'),f=trF;if(!x||!f) return;const a=x.dataset.tr,b=books.find(q=>dFileOf(q)===f);
   if(a==='apri'){closeSheets();if(b) openBook(b.id);else dDownload(f);}
   else if(a==='dopo'){if(b) await setF(b,'toread',true);else remSegna(f,{toread:true});x.remove();renderLib();toast('Messo in Da leggere');}
+  else if(a==='tit') titApri(f,null);
   else if(a==='mod') trScrivi();else if(a==='no') openTrama(f);
   else if(a==='salva'){const t=$('#trM').value.replace(/[ \t]+/g,' ').trim();x.disabled=true;trMetti(f,t);renderLib();openTrama(f);try{await trManda();toast((D.v||0)>=23?'Salvata: la vedono tutti':'Salvata. Per ora la vedi solo tu: serve lo script nuovo');}catch(q){toast('Salvata qui, ma non riesco a mandarla: '+q.message);}}
 };
@@ -5462,7 +5474,7 @@ async function nuoMetti0(f,vecchio,nuovo,resta,fermo){
   const nf=Object.assign({},f,{id:j.id,name:j.name||name,size:nuovo.size});D.list=D.list.filter(x=>x.id!==f.id&&x.id!==j.id).concat(nf);if(D.visti) D.visti.push(j.id);saveD();
   if(BB.k===D.k&&BB.files) BB.files=BB.files.filter(x=>x.id!==f.id);
   if(trdS()[old]){trdS()[k]=trdS()[old];delete trdS()[old];trdSalva();}
-  if(titS()[old]!==undefined&&titS()[k]===undefined){titS()[k]=titS()[old];delete titS()[old];if(titNiM()[old]){titNiM()[k]=1;delete titNiM()[old];}titSalva();}
+  if(titS()[old]!==undefined&&titS()[k]===undefined){titS()[k]=titS()[old];delete titS()[old];if(titMio()[old]){titMio()[k]=1;delete titMio()[old];}if(titNiM()[old]){titNiM()[k]=1;delete titNiM()[old];}titSalva();}
   const prec=nuoS()[old];delete nuoS()[old];nuoSegna(k,resta&&resta.length?{no:resta}:1);return prec;   // com'era segnato fino a un attimo fa
 }
 /* tutti insieme: quello che non riesce resta com'era e va a parte */

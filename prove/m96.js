@@ -38,5 +38,17 @@ await pc.evaluate(()=>{titM={'~r2':1};titSalva();});ok(await da(pc)===6,'ricontr
 // il libro cambia file ma non nome: lo stato lo segue e non torna indietro
 await tel.evaluate(()=>{for(const f of titDa()) titS()[dKey(f)]=1;titSalva();});await sync(tel);await sync(pc);
 await pc.evaluate(()=>{const f=D.list.find(x=>/Libro1/.test(x.name));f.size=+f.size+7;titEredita();});ok(await da(pc)===0,'un libro corretto non si ricontrolla');
+// i titoli scelti da me
+await sync(pc);await pc.evaluate(()=>{closeSheets();openTit();});await pc.fill('#tiCerca','libro3');await pc.waitForTimeout(200);ok(await pc.evaluate(()=>document.querySelectorAll('#tiTr [data-tcam]').length)===1,'cerco il libro da cambiare');
+await pc.screenshot({path:OUT+'ti1.png'});await pc.click('#tiTr [data-tcam]');await pc.waitForTimeout(700);ok(await pc.evaluate(()=>aperto('#sheetEdit')),'si apre la scheda');await pc.fill('#edTitle','Come Dico Io');await pc.fill('#edAuthor','Mio Autore');await pc.screenshot({path:OUT+'ti2.png'});await pc.click('#edSave');await pc.waitForFunction(()=>Object.keys(titMio()).length===1,null,{timeout:15000});await pc.waitForTimeout(1200);
+ok(await pc.evaluate(()=>D.list.some(f=>titOra(f).t==='Come Dico Io'&&titMio()[dKey(f)]&&titS()[dKey(f)]===1)),'salvato e segnato come mio');
+await pc.evaluate(()=>{titM['~mio']=titMio();document.querySelector('#tiL').onclick({target:{closest:q=>q==='[data-ti]'?{dataset:{ti:'rifai'},closest:()=>null}:null}});});
+ok(await pc.evaluate(()=>titDa().length===titLibri().length-1&&!titDa().some(f=>titOra(f).t==='Come Dico Io')),'«Ricontrolla tutti» non lo tocca');
+await sync(pc);await sync(tel);ok(await tel.evaluate(()=>!titDa().some(f=>titMio()[dKey(f)])&&Object.keys(titMio()).length===1&&titDa().length===titLibri().length-1),'e vale anche sul telefono');
+// un controllo in corso non lo sovrascrive; «Va bene così» blocca
+await tel.evaluate(()=>{const f=titDa()[0];titS()[dKey(f)]={n:{t:'X',a:'Y'},c:[],st:[],d:''};titSalva();openTit();});await tel.waitForTimeout(300);await tel.click('[data-ti=bene]');ok(await tel.evaluate(()=>Object.keys(titMio()).length)===2,'«Va bene così» vuol dire che l’ho scelto io');
+// dalla scheda del libro
+await tel.evaluate(()=>{closeSheets();openTrama(D.list.find(f=>/Libro5/.test(f.name)));});await tel.waitForTimeout(300);await tel.screenshot({path:OUT+'ti3.png'});await tel.click('[data-tr=tit]');await tel.waitForTimeout(500);ok(await tel.evaluate(()=>aperto('#sheetEdit')&&document.querySelector('#edTitle').value.length>0),'anche dalla scheda del libro');
+await a.evaluate(()=>{closeSheets();openTrama(D.list[0]);});ok(await a.evaluate(()=>!document.querySelector('[data-tr=tit]')),'chi legge non vede il pulsante');
 ok(await a.evaluate(()=>!canEdit()&&!Object.keys(pend).some(k=>k.includes('~tit~'))),'i lettori non c’entrano');
 console.log('ERRORI',JSON.stringify(e));await b.close();})();
